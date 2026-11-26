@@ -1,0 +1,6 @@
+{
+  "name": "compose-skip-talk",
+  "private": true,
+  "description": "探微 Compose — Kotlin 2026 中文开发者大会 · 40 分钟演讲幻灯片（GSAP 已放在 vendor/，无需安装依赖）",
+  "scripts": { "start": "npx --yes serve -l 4173 ." }
+}

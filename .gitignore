@@ -24,3 +24,12 @@ __pycache__/
 Thumbs.db
 
 .env
+# Upstream source references (sparse clones)
+ref/
+# Talk (slides + demo) build outputs
+talk/**/node_modules/
+talk/**/dist/
+talk/demo/.gradle/
+talk/demo/build/
+talk/demo/.kotlin/
+!talk/slides/media/*.mp4
