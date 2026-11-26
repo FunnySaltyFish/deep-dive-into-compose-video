@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>YouTube thumbnails</title>
+<style>
+:root {
+  --bg0: #070a12; --ink: #f1f5fb; --ink2: #a9b6cc;
+  --keep: #5eead4; --upd: #fbbf24; --gone: #fb7185; --a1: #7dd3fc; --a2: #c4b5fd; --a3: #fdba74; --new: #86efac;
+  --sans: "Segoe UI", "Arial", sans-serif;
+  --mono: "Cascadia Code", Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #000; }
+.cv { position: relative; width: 1920px; height: 1080px; overflow: hidden; font-family: var(--sans); color: var(--ink);
+  background: radial-gradient(1200px 900px at 72% 45%, #172540, var(--bg0) 70%); }
+.grid { position: absolute; inset: 0; background-image: radial-gradient(circle, rgba(148,163,184,.16) 2px, transparent 2.4px); background-size: 48px 48px;
+  mask-image: radial-gradient(900px 700px at 70% 50%, #000 30%, transparent 80%); }
+.glow { position: absolute; border-radius: 50%; }
+
+/* big, short, high-contrast text: it has to read at 240px wide */
+.t { position: absolute; z-index: 5; font-weight: 900; line-height: .92; letter-spacing: -.02em;
+  text-shadow: 0 10px 40px rgba(0,0,0,.7); }
+.t em { font-style: normal; color: var(--upd); }
+.t b { color: var(--keep); }
+.sub { position: absolute; z-index: 5; font: 800 64px/1.15 var(--sans); color: var(--ink); text-shadow: 0 6px 30px rgba(0,0,0,.7); }
+.tag { position: absolute; z-index: 6; display: inline-flex; align-items: center; gap: 16px; font: 700 42px var(--sans); color: #0b0f17;
+  background: var(--keep); padding: 10px 28px; border-radius: 14px; }
+.tag i { width: 26px; height: 26px; border-radius: 50%; background: #0b0f17; display: inline-block; }
+
+/* phone + tap (same Counter as the video) */
+.phone { position: absolute; width: 520px; height: 820px; border-radius: 70px; z-index: 3;
+  background: linear-gradient(145deg, #2c3548, #141924); box-shadow: 0 40px 120px rgba(0,0,0,.7), inset 0 0 0 4px #3a465e; }
+.screen { position: absolute; inset: 26px; border-radius: 50px; background: #f6f8fc; overflow: hidden; }
+.card { position: absolute; left: 44px; right: 44px; top: 90px; height: 200px; border-radius: 26px; background: #d6eef9;
+  border: 8px solid #3b82f6; display: flex; align-items: center; padding-left: 40px; font: 800 86px var(--sans); color: #0f172a; }
+.card span { color: #2563eb; margin-left: 22px; }
+.line2 { position: absolute; left: 44px; right: 44px; top: 330px; font: 600 38px/1.45 var(--sans); color: #334155; }
+.btn { position: absolute; left: 44px; right: 44px; top: 520px; height: 130px; border-radius: 26px; background: #e5e7eb;
+  font: 800 72px var(--sans); color: #111827; display: flex; align-items: center; padding-left: 70px; }
+.ring { position: absolute; border-radius: 50%; border: 6px solid var(--upd); z-index: 4; }
+.finger { position: absolute; width: 120px; height: 120px; border-radius: 50%; z-index: 4;
+  background: radial-gradient(circle, rgba(251,191,36,.95) 0 30%, rgba(251,191,36,.35) 31% 60%, transparent 61%); }
+
+.st { position: absolute; z-index: 4; font: 700 44px var(--mono); padding: 14px 30px; border-radius: 16px; white-space: nowrap; color: var(--c);
+  background: color-mix(in srgb, var(--c) 15%, #0b1120); box-shadow: inset 0 0 0 4px var(--c), 0 16px 40px rgba(0,0,0,.5); }
+svg { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<!-- A: the question. Phone right, giant hook left. -->
+<div class="cv" id="ytA">
+  <div class="grid"></div>
+  <div class="glow" style="left:1100px;top:80px;width:900px;height:900px;background:radial-gradient(circle,rgba(94,234,212,.18),transparent 62%)"></div>
+  <div class="tag" style="left:110px;top:120px"><i></i>Jetpack Compose</div>
+  <div class="t" style="left:100px;top:230px;font-size:250px">ONE<br><em>TAP.</em></div>
+  <div class="sub" style="left:110px;top:720px">What does Compose<br><b style="color:var(--keep)">actually</b> do?</div>
+  <div class="phone" style="left:1240px;top:130px">
+    <div class="screen">
+      <div class="card">Odd<span>1</span></div>
+      <div class="line2">Odd branch<br>Extra line</div>
+      <div class="btn">+1</div>
+    </div>
+  </div>
+  <div class="ring" style="left:1550px;top:670px;width:160px;height:160px;opacity:.9"></div>
+  <div class="ring" style="left:1505px;top:625px;width:250px;height:250px;opacity:.45"></div>
+  <div class="ring" style="left:1455px;top:575px;width:350px;height:350px;opacity:.2"></div>
+  <div class="finger" style="left:1570px;top:690px"></div>
+</div>
+
+<!-- B: exploded internals. The tap fans out into the machinery. -->
+<div class="cv" id="ytB">
+  <div class="grid"></div>
+  <div class="glow" style="left:540px;top:120px;width:900px;height:900px;background:radial-gradient(circle,rgba(251,191,36,.16),transparent 62%)"></div>
+  <svg viewBox="0 0 1920 1080">
+    <g stroke-width="6" fill="none" stroke-dasharray="4 18" stroke-linecap="round" opacity=".8">
+      <path d="M1070 690 C 1220 600, 1300 300, 1420 250" stroke="#7dd3fc"/>
+      <path d="M1070 690 C 1270 650, 1350 480, 1480 470" stroke="#c4b5fd"/>
+      <path d="M1070 690 C 1270 740, 1350 700, 1460 690" stroke="#5eead4"/>
+      <path d="M1070 690 C 1220 780, 1300 830, 1420 840" stroke="#fdba74"/>
+    </g>
+  </svg>
+  <div class="t" style="left:90px;top:120px;font-size:124px">INSIDE<br><em>ONE TAP</em></div>
+  <div class="sub" style="left:96px;top:410px;font-size:54px;color:var(--ink2)">Jetpack Compose,<br>source-level</div>
+  <div class="phone" style="left:740px;top:180px;transform:scale(.92);transform-origin:0 0">
+    <div class="screen">
+      <div class="card">Odd<span>1</span></div>
+      <div class="line2">Odd branch<br>Extra line</div>
+      <div class="btn">+1</div>
+    </div>
+  </div>
+  <div class="ring" style="left:990px;top:620px;width:150px;height:150px;opacity:.9"></div>
+  <div class="ring" style="left:950px;top:580px;width:230px;height:230px;opacity:.4"></div>
+  <div class="finger" style="left:1010px;top:640px;width:110px;height:110px"></div>
+  <div class="st" style="left:1410px;top:200px;--c:var(--a1)">SlotTable</div>
+  <div class="st" style="left:1470px;top:420px;--c:var(--a2)">Recomposer</div>
+  <div class="st" style="left:1450px;top:640px;--c:var(--keep)">LayoutNode</div>
+  <div class="st" style="left:1410px;top:800px;--c:var(--a3)">RenderNode</div>
+  <div class="tag" style="left:96px;top:880px;background:var(--upd)">+1 → pixels</div>
+</div>
+
+<!-- C: minimal. One giant button, one question. Strongest at tiny sizes. -->
+<div class="cv" id="ytC" style="background:radial-gradient(1000px 800px at 50% 55%, #1b2944, var(--bg0) 72%)">
+  <div class="grid" style="mask-image:radial-gradient(900px 700px at 50% 55%, #000 30%, transparent 80%)"></div>
+  <div class="t" style="left:0;right:0;top:90px;text-align:center;font-size:132px">What happens when<br>you tap <em>+1</em>?</div>
+  <div style="position:absolute;left:560px;top:520px;width:800px;height:300px;border-radius:60px;background:#e5e7eb;z-index:3;
+    display:flex;align-items:center;padding-left:150px;font:900 200px var(--sans);color:#111827;box-shadow:0 40px 120px rgba(0,0,0,.7)">+1</div>
+  <div class="ring" style="left:1130px;top:600px;width:180px;height:180px;opacity:.95"></div>
+  <div class="ring" style="left:1075px;top:545px;width:290px;height:290px;opacity:.45"></div>
+  <div class="ring" style="left:1010px;top:480px;width:420px;height:420px;opacity:.2"></div>
+  <div class="finger" style="left:1150px;top:620px;width:140px;height:140px"></div>
+  <div class="tag" style="left:110px;top:900px"><i></i>Jetpack Compose</div>
+</div>
+
+</body>
+</html>
