@@ -17,7 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
-private val labs = listOf("skip" to "跳过", "read" to "读取", "case" to "实战", "slot" to "SlotTable")
+private val labs = listOf("skip" to "跳过", "read" to "读取", "case" to "实战", "slot" to "SlotTable", "mod" to "Modifier")
 
 @Composable
 fun App() {
@@ -39,6 +39,7 @@ fun App() {
                 "read" -> ReadLab()
                 "case" -> CaseLab()
                 "slot" -> SlotLab()
+                "mod" -> ModLab()
             }
         }
     }

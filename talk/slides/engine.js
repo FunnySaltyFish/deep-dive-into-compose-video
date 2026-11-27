@@ -1,0 +1,241 @@
+/* Engine: builds every scene into the master timeline, then plays it step by step.
+   A step plays a stretch of the timeline and stops. The talk plan (plan.js) picks which stretches of
+   the video to show and in what order, and adds the deep dives that live after the video's end.
+
+   Keys  →/Space/PageDown: next (or finish the running step)   ←/PageUp: back
+         P: presenter window   O: outline   F: fullscreen   R: reset timer   B: blank   +/-: speed
+*/
+(function () {
+  const { tl, TM, C, el, div, discrete, applyDiscrete, scenes, IR } = H;
+  const TALK = window.TALK;
+  const presenter = new URLSearchParams(location.search).has('presenter');
+  const bc = 'BroadcastChannel' in window ? new BroadcastChannel('compose-talk') : null;
+
+  // ---------- build scenes ----------
+  const chs = TM.chapters;
+  const chap = (id) => chs.find((c) => c.id === id);
+  const ranges = { intro: [0, chs[0].t0] };
+  chs.forEach((c) => { ranges[c.id] = [c.t0, c.end]; });
+  for (const s of scenes) {
+    const L = div(H.world, 'layer', 0, 0);
+    const r = ranges[s.id];
+    if (!r) throw new Error('no chapter for scene ' + s.id);
+    s.build(L, { t0: r[0], t1: r[1], body: s.id === 'intro' ? 0 : chap(s.id).body });
+    discrete(L, 'none', (v) => { L.style.display = v; }).at(r[0] - 0.05, 'block').at(r[1] + 0.05, 'none');
+  }
+
+  // ---------- chapter cards ----------
+  const cards = document.getElementById('cards');
+  chs.forEach((c) => {
+    if (c.body - c.t0 < 1) return; // talk sections without a card
+    const card = div(cards, 'ccard' + (c.talk ? ' dive' : ''), 0, 0,
+      `${c.talk ? '<div class="kick">深挖</div>' : ''}<div class="n">${c.num}</div><div class="t">${c.name}</div>`);
+    const n = card.querySelector('.n'), t = card.querySelector('.t');
+    tl.fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.3, ...IR }, c.t0);
+    tl.fromTo(n, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out', ...IR }, c.t0);
+    tl.fromTo(t, { y: 30, opacity: 0, letterSpacing: '0.3em' }, { y: 0, opacity: 1, letterSpacing: '0.06em', duration: 0.8, ease: 'expo.out', ...IR }, c.t0 + 0.12);
+    tl.to(card, { opacity: 0, y: -30, duration: 0.45, ease: 'power2.in' }, c.body - 0.5);
+  });
+
+  // ---------- steps from the plan ----------
+  const cueIdx = new Map(TM.cues.map((c, i) => [c.id, i]));
+  const cue = (id) => { const c = TM.cues[cueIdx.get(id)]; if (!c) throw new Error('plan: no cue ' + id); return c; };
+  // a chapter card directly before a cue belongs to the step that starts with that cue
+  const startOf = (c) => {
+    const ch = chs.find((h) => Math.abs(c.start - h.body) < 0.01);
+    return ch ? ch.t0 : c.start;
+  };
+  const steps = [];
+  TALK.sections.forEach((sec, si) => {
+    sec.items.forEach((it) => {
+      const [a, b] = Array.isArray(it) ? it : [it, it];
+      const ca = cue(a), cb = cue(b);
+      const ids = TM.cues.slice(cueIdx.get(a), cueIdx.get(b) + 1);
+      steps.push({ sec: si, a, b, t0: startOf(ca), t1: cb.voiceEnd + 0.15, notes: ids.map((c) => c.notes), talk: ca.talk });
+    });
+  });
+  // planned speaking time per step: the video's lines are paraphrased, the talk's notes are spoken
+  const vRate = TALK.videoRate || 1;
+  steps.forEach((s) => {
+    s.rate = s.talk ? 1 : vRate;
+    s.sec_s = Math.max(s.notes.join('').length / (s.talk ? 4.3 : 5.2), (s.t1 - s.t0) / s.rate);
+  });
+
+  // ---------- HUD ----------
+  const hud = document.getElementById('hud');
+  const secEl = el('div', 'hsec', hud, '<span class="num"></span><span class="name"></span>');
+  const rail = el('div', 'hrail', hud, '');
+  const railItems = TALK.sections.filter((s) => s.rail).map((s) => {
+    const r = el('div', 'ri' + (s.star ? ' star' : ''), rail, `<i></i><span>${s.rail}</span>`);
+    r.sec = s; return r;
+  });
+  const prog = el('div', 'hprog', hud, '<i></i>');
+  const total = steps.reduce((a, s) => a + s.sec_s, 0);
+  let acc = 0;
+  TALK.sections.forEach((sec, si) => {
+    const first = steps.findIndex((s) => s.sec === si);
+    if (first > 0) el('b', '', prog).style.left = (100 * steps.slice(0, first).reduce((a, s) => a + s.sec_s, 0)) / total + '%';
+  });
+  const pageEl = el('div', 'hpage', hud, '');
+  function chrome(i) {
+    const s = steps[i], sec = TALK.sections[s.sec];
+    secEl.querySelector('.num').textContent = sec.num || '';
+    secEl.querySelector('.name').textContent = sec.name;
+    secEl.classList.toggle('star', !!sec.star);
+    secEl.style.opacity = sec.hud === false ? 0 : 1;
+    rail.style.opacity = sec.hud === false ? 0 : 1;
+    prog.style.opacity = sec.hud === false ? 0 : 1;
+    const cur = railItems.findIndex((r) => r.sec === sec);
+    const curIdx = cur >= 0 ? cur : railItems.findIndex((r) => TALK.sections.indexOf(r.sec) > s.sec) - 1;
+    railItems.forEach((r, j) => { r.className = 'ri' + (r.sec.star ? ' star' : '') + (j < curIdx ? ' done' : j === curIdx ? ' cur' : ''); });
+    prog.querySelector('i').style.width = (100 * steps.slice(0, i + 1).reduce((a, x) => a + x.sec_s, 0)) / total + '%';
+    pageEl.textContent = `${i + 1} / ${steps.length}`;
+  }
+
+  // ---------- playback ----------
+  let i = 0, now = 0, target = null, rate = 1, playing = false;
+  function seek(t) { now = t; applyDiscrete(t); tl.seek(t, false); }
+  function fire(from, to) { for (const a of H.ACTS) if (a.t > from && a.t <= to) a.fn(); }
+  let lastTs = null;
+  gsap.ticker.add(() => {
+    if (!playing) { lastTs = null; return; }
+    const ts = performance.now() / 1000;
+    const dt = lastTs == null ? 0 : Math.min(0.1, ts - lastTs);
+    lastTs = ts;
+    const nt = Math.min(target, now + dt * rate * (steps[i].rate || 1));
+    fire(now, nt);
+    seek(nt);
+    if (nt >= target) { playing = false; }
+  });
+  function preload(k) {
+    // load embeds that appear within the next few steps (wasm takes a moment to start)
+    const horizon = steps[Math.min(steps.length - 1, k + 4)].t1;
+    const lo = steps[Math.max(0, k)].t0;
+    H.EMBEDS.forEach((E) => { const t = +E.box.dataset.t || 0; if (t <= horizon + 1 && t >= lo - 600) E.load(); });
+  }
+  function go(k, { play = true } = {}) {
+    k = Math.max(0, Math.min(steps.length - 1, k));
+    const s = steps[k];
+    if (play) {
+      if (Math.abs(now - s.t0) > 0.05) seek(s.t0);
+      target = s.t1; playing = true; lastTs = null;
+    } else {
+      playing = false; seek(s.t1);
+    }
+    i = k;
+    chrome(i);
+    preload(i);
+    history.replaceState(null, '', '#' + (i + 1));
+    if (!timer.start && play && k > 0) timer.start = Date.now();
+    sync();
+  }
+  function next() {
+    if (playing) { fire(now, target); seek(target); playing = false; return; }
+    if (i < steps.length - 1) go(i + 1);
+  }
+  function prev() { playing = false; if (i > 0) go(i - 1, { play: false }); }
+
+  // ---------- presenter sync ----------
+  const timer = { start: null };
+  function payload() {
+    const s = steps[i], n = steps[i + 1];
+    const secIdx = s.sec, sec = TALK.sections[secIdx];
+    const secSteps = steps.filter((x) => x.sec === secIdx);
+    return {
+      i, n: steps.length, sec: `${sec.num || ''} ${sec.name}`.trim(), secMin: sec.min,
+      notes: s.notes, talk: s.talk, next: n ? (n.notes[0] || '').slice(0, 60) : '（最后一步）',
+      nextSec: n && n.sec !== s.sec ? `${TALK.sections[n.sec].num || ''} ${TALK.sections[n.sec].name}` : '',
+      start: timer.start, plannedUntil: steps.slice(0, i + 1).reduce((a, x) => a + x.sec_s, 0), plannedTotal: total,
+      secPos: `${secSteps.indexOf(s) + 1}/${secSteps.length}`,
+    };
+  }
+  function sync() { if (bc && !presenter) bc.postMessage({ type: 'state', ...payload() }); }
+  if (bc) bc.onmessage = (e) => {
+    const m = e.data;
+    if (presenter && m.type === 'state') renderPresenter(m);
+    if (!presenter && m.type === 'cmd') { if (m.cmd === 'next') next(); else if (m.cmd === 'prev') prev(); else if (m.cmd === 'hello') sync(); else if (m.cmd === 'reset') { timer.start = Date.now(); sync(); } }
+  };
+
+  // ---------- keyboard ----------
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT') return;
+    const k = e.key;
+    const send = (cmd) => bc && bc.postMessage({ type: 'cmd', cmd });
+    if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(k)) { e.preventDefault(); presenter ? send('next') : next(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); presenter ? send('prev') : prev(); }
+    else if (k === 'p' || k === 'P') window.open(location.pathname + '?presenter', 'presenter', 'width=1500,height=900');
+    else if (k === 'f' || k === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    else if (k === 'r' || k === 'R') { if (presenter) send('reset'); else { timer.start = Date.now(); sync(); } }
+    else if (k === 'b' || k === 'B') document.body.classList.toggle('blank');
+    else if (k === '+' || k === '=') { rate = Math.min(2, rate + 0.25); toast(`速度 ×${rate}`); }
+    else if (k === '-') { rate = Math.max(0.5, rate - 0.25); toast(`速度 ×${rate}`); }
+    else if (k === 'o' || k === 'O') toggleOutline();
+    else if (k === 'Home') go(0, { play: false });
+    else if (k === 'End') go(steps.length - 1, { play: false });
+  });
+  function toast(t) {
+    const d = el('div', 'toast', document.getElementById('stage'), t);
+    gsap.fromTo(d, { opacity: 0 }, { opacity: 1, duration: 0.2, yoyo: true, repeat: 1, repeatDelay: 0.8, onComplete: () => d.remove() });
+  }
+
+  // ---------- outline (jump to a section) ----------
+  let outline = null;
+  function toggleOutline() {
+    if (outline) { outline.remove(); outline = null; return; }
+    outline = el('div', 'outline', document.getElementById('stage'), '<h3>大纲 · 点击跳转</h3>');
+    TALK.sections.forEach((sec, si) => {
+      const first = steps.findIndex((s) => s.sec === si);
+      const r = el('div', 'orow' + (sec.star ? ' star' : ''), outline, `<span>${sec.num || ''}</span><b>${sec.name}</b><em>${sec.min} 分钟</em>`);
+      r.onclick = () => { toggleOutline(); go(first, { play: false }); };
+    });
+  }
+
+  // ---------- fit ----------
+  function fit() {
+    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const st = document.getElementById('stage');
+    st.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+  }
+
+  // ---------- presenter view ----------
+  function renderPresenter(m) {
+    const P = document.getElementById('presenter');
+    P.querySelector('.sec').textContent = `${m.sec} · ${m.secPos}`;
+    P.querySelector('.kind').textContent = m.talk ? '讲稿' : '原视频旁白（用自己的话讲）';
+    P.querySelector('.notes').innerHTML = m.notes.map((n) => `<p>${n}</p>`).join('');
+    P.querySelector('.next').textContent = (m.nextSec ? `下一段：${m.nextSec}　` : '') + `下一步：${m.next}`;
+    P.querySelector('.pos').textContent = `步骤 ${m.i + 1} / ${m.n}`;
+    P.state = m;
+  }
+  function presenterTick() {
+    const P = document.getElementById('presenter');
+    const m = P.state;
+    if (!m) return;
+    const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+    if (!m.start) { P.querySelector('.clock').textContent = '0:00'; P.querySelector('.pace').textContent = '按 → 开始计时'; return; }
+    const el2 = (Date.now() - m.start) / 1000;
+    P.querySelector('.clock').textContent = fmt(el2);
+    const diff = el2 - m.plannedUntil;
+    P.querySelector('.pace').textContent = `计划进度 ${fmt(m.plannedUntil)} / ${fmt(m.plannedTotal)} · ${diff > 30 ? `慢了 ${fmt(diff)}` : diff < -30 ? `快了 ${fmt(-diff)}` : '正好'}`;
+    P.querySelector('.pace').className = 'pace ' + (diff > 30 ? 'slow' : diff < -30 ? 'fast' : '');
+  }
+
+  if (presenter) {
+    document.body.classList.add('presenter');
+    setInterval(presenterTick, 500);
+    bc && bc.postMessage({ type: 'cmd', cmd: 'hello' });
+    return;
+  }
+
+  addEventListener('resize', fit); fit();
+  window.DECK = { steps, go, next, prev, seek: (t) => seek(t), get i() { return i; }, get playing() { return playing; } };
+  // embeds: remember when each first appears, so they can be preloaded just in time
+  H.EMBEDS.forEach((E) => {
+    const L = E.box.closest('.layer');
+    const sc = scenes.find((s, k) => H.world.children[k] === L);
+    E.box.dataset.t = sc ? ranges[sc.id][0] : 0;
+  });
+  const start = Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1);
+  go(start, { play: false });
+  document.body.classList.add('ready');
+})();

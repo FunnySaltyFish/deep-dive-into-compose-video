@@ -47,12 +47,12 @@ H.scene('intro', (L) => {
   const t4 = vs('c04');
   tl.to(coAll, { opacity: 0, duration: 0.35 }, t4 - 0.2);
   const ROWY = 520;
-  const st1 = el('div', 'station', L); st1.innerHTML = '<div class="ic"><span style="width:44px;height:44px;border-radius:50%;background:#e6edf7;display:block;box-shadow:0 0 0 8px rgba(230,237,247,.18)"></span></div><div class="lb">手指按下</div>';
+  const st1 = el('div', 'station', L); st1.innerHTML = '<div class="ic"><span style="width:44px;height:44px;border-radius:50%;background:var(--ink);display:block;box-shadow:0 0 0 8px color-mix(in srgb, var(--ink) 18%, transparent)"></span></div><div class="lb">手指按下</div>';
   const st3 = el('div', 'station', L); st3.innerHTML = '<div class="ic" style="background:none;box-shadow:none"></div><div class="lb">屏幕换上新画面</div>';
   gsap.set(st1, { left: 470, top: ROWY + 20 }); gsap.set(st3, { left: 1450, top: ROWY + 20 });
   const bb = el('div', 'blackbox', L, '?'); gsap.set(bb, { left: 960, top: ROWY });
-  const arrL = svgEl('path', { d: `M545,${ROWY} L870,${ROWY}`, stroke: '#475569', 'stroke-width': 4, fill: 'none', 'stroke-dasharray': '14 12', opacity: 0 }, ov);
-  const arrR = svgEl('path', { d: `M1050,${ROWY} L1375,${ROWY}`, stroke: '#475569', 'stroke-width': 4, fill: 'none', 'stroke-dasharray': '14 12', opacity: 0 }, ov);
+  const arrL = svgEl('path', { d: `M545,${ROWY} L870,${ROWY}`, stroke: C.dim, 'stroke-width': 4, fill: 'none', 'stroke-dasharray': '14 12', opacity: 0 }, ov);
+  const arrR = svgEl('path', { d: `M1050,${ROWY} L1375,${ROWY}`, stroke: C.dim, 'stroke-width': 4, fill: 'none', 'stroke-dasharray': '14 12', opacity: 0 }, ov);
   tl.to(phone, { x: 1450 - 40, y: ROWY - 62, scale: 0.16, duration: 0.9, ease: 'power3.inOut' }, t4);
   tl.fromTo(st1, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(2)', ...IR }, t4 + 0.1);
   tl.to(st3, { opacity: 1, duration: 0.5 }, t4 + 0.6);
@@ -216,15 +216,15 @@ H.scene('intro', (L) => {
   const edgeOf = (a, b) => {
     const A = NODES[a].pos, B = NODES[b].pos;
     const x1 = A[0] + NW / 2, y1 = A[1] + NH, x2 = B[0] + NW / 2, y2 = B[1];
-    return svgEl('path', { d: `M${x1},${y1} C${x1},${y1 + 55} ${x2},${y2 - 55} ${x2},${y2}`, stroke: '#4b5a75', 'stroke-width': 3, fill: 'none', 'stroke-dasharray': 600, 'stroke-dashoffset': 600 }, tov);
+    return svgEl('path', { d: `M${x1},${y1} C${x1},${y1 + 55} ${x2},${y2 - 55} ${x2},${y2}`, stroke: C.line, 'stroke-width': 3, fill: 'none', 'stroke-dasharray': 600, 'stroke-dashoffset': 600 }, tov);
   };
   const E = { CP: edgeOf('C', 'P'), CE: edgeOf('C', 'E'), CI: edgeOf('C', 'I'), PT: edgeOf('P', 'T'), IIT: edgeOf('I', 'IT'),
               CO: edgeOf('C', 'O'), OO1: edgeOf('O', 'O1'), OO2: edgeOf('O', 'O2') };
   const host = el('div', 'chip', L, 'Host（宿主）');
-  Object.assign(host.style, { background: 'transparent', color: '#64748b', border: '2px dashed #3a4458', fontSize: '18px', padding: '4px 14px' });
+  Object.assign(host.style, { background: 'transparent', color: C.mute, border: `2px dashed ${C.edge2}`, fontSize: '18px', padding: '4px 14px' });
   const hx = NODES.C.pos[0] + NW / 2;
   gsap.set(host, { left: hx, top: 180, xPercent: -50 });
-  const hostEdge = svgEl('path', { d: `M${hx},218 L${hx},258`, stroke: '#3a4458', 'stroke-width': 3, 'stroke-dasharray': '6 6', fill: 'none', opacity: 0 }, tov);
+  const hostEdge = svgEl('path', { d: `M${hx},218 L${hx},258`, stroke: C.edge2, 'stroke-width': 3, 'stroke-dasharray': '6 6', fill: 'none', opacity: 0 }, tov);
   const t10 = vs('c10');
   [['CP', 0], ['CE', 0.08], ['CI', 0.16], ['PT', 0.45], ['IIT', 0.53]].forEach(([k, d]) =>
     tl.to(E[k], { attr: { 'stroke-dashoffset': 0 }, duration: 0.55, ease: 'power2.inOut' }, t10 + 0.2 + d));
@@ -298,14 +298,14 @@ H.scene('intro', (L) => {
   tl.fromTo(NODES.T.de, { y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25, ease: 'power2.out', ...IR }, t13b + 0.18);
   tl.set(NODES.T.de, { color: C.upd }, t13b + 0.18);
   sfx(t13b, 'tick', 0.7);
-  badge(NODES.I, t13b + 0.3, '保留', '#64748b'); badge(NODES.IT, t13b + 0.4, '保留', '#64748b');
+  badge(NODES.I, t13b + 0.3, '保留', C.mute); badge(NODES.IT, t13b + 0.4, '保留', C.mute);
 
   const t14 = vs('c14');
   const legend = el('div', '', L);
   Object.assign(legend.style, { position: 'absolute', left: '700px', top: '820px', display: 'flex', gap: '18px', opacity: 0 });
   [['保留', C.keep], ['新建', C.nw], ['移除', C.gone]].forEach(([t, c]) => {
     const s = el('div', '', legend, `<i style="display:inline-block;width:16px;height:16px;border-radius:5px;background:${c};margin-right:10px;vertical-align:-1px"></i>${t}`);
-    Object.assign(s.style, { fontSize: '24px', color: '#cbd5e1', padding: '8px 18px', borderRadius: '12px', background: 'rgba(20,27,40,.9)', boxShadow: 'inset 0 0 0 1.5px #273246' });
+    Object.assign(s.style, { fontSize: '24px', color: C.soft, padding: '8px 18px', borderRadius: '12px', background: C.card, boxShadow: `inset 0 0 0 1.5px ${C.border}` });
   });
   tl.fromTo(legend, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.5, ...IR }, t14 + 0.2);
   const q = el('div', 'qmark', L, '?');

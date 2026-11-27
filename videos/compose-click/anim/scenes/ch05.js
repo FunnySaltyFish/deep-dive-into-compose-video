@@ -88,7 +88,7 @@ fun Counter(composer: Composer, changed: Int) {
   const nodeRef = tag(L, '→ LayoutNode 引用', C.keep, TX + 560, T.G_P.y + 6, { fs: 20 });
   show(kw('r07', 'LayoutNode'), nodeRef);
   const nodeSlots = ['G_Column', 'G_P', 'G_T', 'G_E', 'G_I', 'G_IT'].map((k) => T[k].sl[0]);
-  tl.fromTo(nodeSlots, { boxShadow: 'inset 0 0 0 1.5px #2b3850' }, { boxShadow: `inset 0 0 0 2.5px ${C.keep}`, duration: 0.3, stagger: 0.08, ...IR }, kw('r07', 'LayoutNode'));
+  tl.fromTo(nodeSlots, { boxShadow: `inset 0 0 0 1.5px ${C.edge}` }, { boxShadow: `inset 0 0 0 2.5px ${C.keep}`, duration: 0.3, stagger: 0.08, ...IR }, kw('r07', 'LayoutNode'));
 
   // ---- r08..r11: second execution with a reader cursor ----
   const t8 = vs('r08') - 0.2;
@@ -112,7 +112,7 @@ fun Counter(composer: Composer, changed: Int) {
   const tHit = kw('r09', '直接取回');
   tl.set(hit, { left: TX + 400, top: T.G_Counter.y - 34 }, t0);
   pop(tHit, hit, { sfx: 'ding', g: 0.45 });
-  tl.fromTo(s0, { boxShadow: 'inset 0 0 0 1.5px #2b3850' }, { boxShadow: `inset 0 0 0 3px ${C.nw}`, duration: 0.25, ...IR }, tHit);
+  tl.fromTo(s0, { boxShadow: `inset 0 0 0 1.5px ${C.edge}` }, { boxShadow: `inset 0 0 0 3px ${C.nw}`, duration: 0.25, ...IR }, tHit);
   const same2 = tag(L, '还是原来那个 S0', C.keep, 100, 660, { fs: 22 });
   show(kw('r09', '原来那个'), same2);
   // n = 1, even = false
@@ -126,7 +126,7 @@ fun Counter(composer: Composer, changed: Int) {
   const hit2 = tag(L, 'key = count 没变 ✓', C.nw, 0, 0, { fs: 18 });
   tl.set(hit2, { left: TX + 400, top: T.G_Counter.y - 66 }, t0);
   pop(kw('r11', '命中'), hit2, { sfx: 'ding', g: 0.4 });
-  tl.fromTo(inc, { boxShadow: 'inset 0 0 0 1.5px #2b3850' }, { boxShadow: `inset 0 0 0 3px ${C.nw}`, duration: 0.25, ...IR }, kw('r11', '命中'));
+  tl.fromTo(inc, { boxShadow: `inset 0 0 0 1.5px ${C.edge}` }, { boxShadow: `inset 0 0 0 3px ${C.nw}`, duration: 0.25, ...IR }, kw('r11', '命中'));
   tl.to(cur, { top: T.G_Counter.cy, duration: 0.2 }, t11);
 
   // ---- r12: position = identity ----

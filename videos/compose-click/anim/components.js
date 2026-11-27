@@ -6,9 +6,14 @@
   const TM = window.TIMING;
   const tl = gsap.timeline({ paused: true });
   const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  // Neutral tokens fall back to the video's dark palette; a theme stylesheet (e.g. the talk's light theme) can override them.
+  const tok = (v, dflt) => css(v) || dflt;
   const C = {
     keep: css('--keep'), nw: css('--new'), gone: css('--gone'), upd: css('--upd'),
-    a1: css('--a1'), a2: css('--a2'), a3: css('--a3'), col: '#94a3b8', ink: '#e6edf7', ink2: '#9aa7bd', dim: '#475569', line: '#4b5a75',
+    a1: css('--a1'), a2: css('--a2'), a3: css('--a3'),
+    col: tok('--col', '#94a3b8'), ink: tok('--ink', '#e6edf7'), ink2: tok('--ink2', '#9aa7bd'), dim: tok('--dim', '#475569'), line: tok('--wire', '#4b5a75'),
+    edge: tok('--edge', '#2b3850'), edge2: tok('--edge2', '#3a4458'), mute: tok('--mute', '#64748b'), soft: tok('--soft', '#cbd5e1'),
+    card: tok('--card-a', 'rgba(20,27,40,.9)'), border: tok('--line', '#273246'),
   };
 
   // ---------- DOM ----------

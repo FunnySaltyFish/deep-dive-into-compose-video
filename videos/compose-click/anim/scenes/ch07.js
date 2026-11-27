@@ -51,7 +51,7 @@ Column {
   show(kw('m03', 'key'), keyCode);
   const tOld = kw('m04', 'true');
   const kOld = T.G_Reuse.sl[0];
-  tl.fromTo(kOld, { boxShadow: 'inset 0 0 0 1.5px #2b3850' }, { boxShadow: `inset 0 0 0 3px ${C.a1}`, duration: 0.2, ...IR }, tOld);
+  tl.fromTo(kOld, { boxShadow: `inset 0 0 0 1.5px ${C.edge}` }, { boxShadow: `inset 0 0 0 3px ${C.a1}`, duration: 0.2, ...IR }, tOld);
   const kNew = tag(L, '新 key = false', C.gone, TX + 470, T.G_Reuse.y + 6, { fs: 20 });
   pop(kw('m04', 'false'), kNew, { sfx: 'tick' });
   const tRec = kw('m04', '回收模式');
@@ -76,7 +76,7 @@ Column {
   const t6 = vs('m06');
   curTo(t6, 'G_P');
   const keep = ['G_P', 'G_T'].map((k) => T[k].sl[0]);
-  tl.fromTo(keep, { boxShadow: 'inset 0 0 0 1.5px #2b3850' }, { boxShadow: `inset 0 0 0 3px ${C.keep}`, duration: 0.25, stagger: 0.15, ...IR }, kw('m06', 'LayoutNode'));
+  tl.fromTo(keep, { boxShadow: `inset 0 0 0 1.5px ${C.edge}` }, { boxShadow: `inset 0 0 0 3px ${C.keep}`, duration: 0.25, stagger: 0.15, ...IR }, kw('m06', 'LayoutNode'));
   const kT = tag(L, '可复用 · P / T 保留', C.keep, TX + 340, T.G_P.y + 6, { fs: 20 });
   show(kw('m06', '复用'), kT, { sfx: 'ding', g: 0.4 });
   const life = tag(L, '重置生命周期 → onReuse', C.upd, TX + 340, T.G_T.y + 6, { fs: 20 });

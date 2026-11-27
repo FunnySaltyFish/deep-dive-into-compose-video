@@ -199,7 +199,7 @@ H.scene('ch08', (L, { t0, t1, body }) => {
   badge(kw('a13', '原来那个'), n.I, '同一个对象', C.keep);
   const three2 = ['行号', '地址', '对象身份'].map((w, k) => tag(L, w, [C.upd, C.upd, C.keep][k], RX + k * 170, 820, { fs: 26 }));
   ['行号', '地址', '对象身份'].forEach((w, k) => show(kw('a13', w, w === '行号' ? 1 : 0), three2[k], { sfx: 'tick', g: 0.4 }));
-  const neq = div(L, 'lbl', RX, 880, '三回事'); neq.style.fontSize = '28px'; neq.style.color = '#e6edf7';
+  const neq = div(L, 'lbl', RX, 880, '三回事'); neq.style.fontSize = '28px'; neq.style.color = C.ink;
   show(kw('a13', '三回事'), neq, { sfx: 'ding', g: 0.4 });
 
   hide(t1 - 0.5, [...L.children]);

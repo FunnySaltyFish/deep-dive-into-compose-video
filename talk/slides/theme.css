@@ -1,0 +1,114 @@
+/* Light theme for the video's visual language (videos/compose-click/anim/style.css is loaded first).
+   Same semantics: teal = kept / skipped, green = new, rose = removed / re-executed, amber = updated / attention.
+   Accents are deepened so they read on paper and survive stream compression. */
+:root {
+  --bg0: #f3f1ec;
+  --bg1: #fbfaf7;
+  --paper: #fffefb;
+  --ink: #1b2230;
+  --ink2: #5b6576;
+  --ink3: #98a1b0;
+  --line: #e2e5eb;
+  --keep: #0d9488;
+  --new: #16a34a;
+  --gone: #e11d48;
+  --upd: #d97706;
+  --a1: #0284c7;
+  --a2: #7c3aed;
+  --a3: #ea580c;
+  /* neutral tokens read by components.js (C.*) */
+  --col: #64748b;
+  --dim: #b4bccb;
+  --wire: #9aa5b8;
+  --edge: #d5dae3;
+  --edge2: #c3cad6;
+  --mute: #8a94a6;
+  --soft: #3b4556;
+  --card-a: rgba(255, 255, 255, .94);
+  --shadow: 0 10px 28px rgba(28, 37, 54, .08), 0 2px 6px rgba(28, 37, 54, .05);
+  --shadow-lg: 0 24px 60px rgba(28, 37, 54, .12), 0 4px 12px rgba(28, 37, 54, .06);
+  --sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", "Cascadia Code", Menlo, Consolas, "PingFang SC", monospace;
+}
+
+html, body { background: #e9e6df; }
+#stage { background: radial-gradient(1500px 1000px at 62% 30%, var(--bg1), var(--bg0)); color: var(--ink); }
+#grid { background-image: radial-gradient(circle, rgba(60, 72, 96, .13) 1.4px, transparent 1.6px); }
+#glow { background: radial-gradient(circle, rgba(13, 148, 136, .07), transparent 65%); }
+
+/* ---------- phone: keep the dark hardware, lighten the shadow ---------- */
+.phone { box-shadow: 0 30px 70px rgba(28, 37, 54, .25), inset 0 0 0 2px #3a4458; }
+.phone .ol { --d: color-mix(in srgb, var(--c, #0284c7) 85%, #000); }
+.finger .dot { background: rgba(255, 255, 255, .95); box-shadow: 0 6px 20px rgba(28, 37, 54, .3), 0 0 0 3px rgba(27, 34, 48, .55); }
+.finger .ring { border-color: var(--ink); }
+
+/* ---------- callouts, chips, tags ---------- */
+.callout .k, .chip, .badge, .node .badge { color: #fff; }
+.chip { box-shadow: 0 6px 16px color-mix(in srgb, var(--c) 30%, transparent); }
+.tag { background: var(--paper); }
+.lbl, .plabel { color: var(--ink2); }
+
+/* ---------- code panel: light editor ---------- */
+.code { background: var(--paper); color: #24292f; box-shadow: var(--shadow-lg), inset 0 0 0 1.5px var(--line); }
+.code .bar i { background: #e3e6ec; }
+.code .bar i:nth-child(1) { background: #f6b0a8; } .code .bar i:nth-child(2) { background: #f5d48b; } .code .bar i:nth-child(3) { background: #a7dcb3; }
+.code .bar span { color: var(--ink3); }
+.code .ln::before { color: #c2c8d2; }
+.code .hl { background: color-mix(in srgb, var(--c) 11%, transparent); }
+.code .kw { color: #8b3fd9; } .code .st { color: #17803d; } .code .nu { color: #c2410c; }
+.code .an { color: #b45309; } .code .fn { color: #1d64d8; } .code .pr { color: #0369a1; }
+.code .cm { color: #98a1b0; }
+.code .fold { color: var(--ink3); background: #eef0f4; }
+
+/* ---------- tree / blocks ---------- */
+.node, .blk, .op, .lrow .g, .mini, .zc, .cell, .trow, .tbl .row.r, .cmd {
+  background: var(--paper);
+}
+.node { box-shadow: var(--shadow), inset 0 0 0 2.5px var(--c, #c3cad6); }
+.node .de { color: var(--ink2); }
+.blk { box-shadow: var(--shadow), inset 0 0 0 2.5px var(--c, #c3cad6); color: var(--ink); }
+.blk small { color: var(--ink2); }
+.blk.solid { background: color-mix(in srgb, var(--c) 10%, var(--paper)); }
+.panel { background: rgba(255, 255, 255, .7); box-shadow: var(--shadow), inset 0 0 0 1.5px var(--line); }
+.panel > .ph { color: var(--ink3); }
+.station .ic { background: var(--paper); box-shadow: var(--shadow), inset 0 0 0 2px var(--line); }
+.station .lb { color: var(--ink2); }
+.station .ic { position: relative; top: auto; } /* the strip's .ic rule would otherwise pull the icon over its label */
+.blackbox { background: #1b2230; box-shadow: 0 0 0 2px #1b2230, 0 20px 50px rgba(13, 148, 136, .25); color: #5eead4; }
+.piece { background: var(--paper); box-shadow: inset 0 0 0 2px var(--edge2); color: var(--edge2); }
+
+/* SlotTable */
+.tbl .hd { color: var(--ink3); }
+.tbl .row.r { box-shadow: inset 0 0 0 1.5px var(--line); }
+.cell { box-shadow: inset 0 0 0 1.5px var(--c, var(--edge)); color: var(--ink); }
+.lrow .g { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--c) 70%, transparent); }
+.lrow .g.nd { background: color-mix(in srgb, var(--c) 10%, var(--paper)); }
+.lrow .s { background: #f6f7f9; box-shadow: inset 0 0 0 1.5px var(--edge); color: var(--ink); }
+.ic { background: color-mix(in srgb, var(--c) 22%, var(--paper)); }
+.ic.sl { background: #f6f7f9; }
+.trow { box-shadow: inset 4px 0 0 var(--c), inset 0 0 0 1.5px var(--line); }
+.thead { color: var(--ink3); }
+.op { box-shadow: inset 0 0 0 2px var(--c, var(--edge)); color: var(--ink); }
+.op i { color: #fff; }
+.op.done { box-shadow: inset 0 0 0 2px var(--edge); color: var(--ink3); }
+.op.done i { background: var(--edge); color: var(--ink2); }
+.zc small { color: var(--ink3); } .zc b { color: var(--ink); } .zc em { color: var(--ink2); }
+.mcell.desc { background: var(--paper); }
+.mcell.node2 { background: color-mix(in srgb, var(--c) 10%, var(--paper)); }
+.mcell small { color: var(--ink2); }
+.cmd { box-shadow: inset 4px 0 0 var(--c), inset 0 0 0 1.5px var(--line); }
+.cmd span { color: var(--ink); }
+.disc { color: #92600e; background: rgba(217, 119, 6, .07); box-shadow: inset 0 0 0 1.5px rgba(217, 119, 6, .35); }
+.scan { box-shadow: inset 0 0 0 2px var(--edge2); color: var(--ink3); }
+.vtick { background: var(--edge2); }
+.chan .slot { background: var(--paper); }
+.mtxt { color: var(--ink); }
+.layerChip, .compiler span, .endcell, .curptr span { color: #fff; }
+.recycle { background: rgba(2, 132, 199, .05); }
+.delbox { background: rgba(225, 29, 72, .08); }
+.stmt { color: var(--ink); }
+.stmt small { color: var(--ink2); }
+.big h1 { color: var(--ink); }
+.big p { color: var(--ink2); }
+.ring > span em { color: var(--ink2); }
+.bigv { color: var(--keep); }

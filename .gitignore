@@ -33,3 +33,5 @@ talk/demo/.gradle/
 talk/demo/build/
 talk/demo/.kotlin/
 !talk/slides/media/*.mp4
+# Compose for Web embeds, built by `npm run labs` in talk/slides
+talk/slides/labs/

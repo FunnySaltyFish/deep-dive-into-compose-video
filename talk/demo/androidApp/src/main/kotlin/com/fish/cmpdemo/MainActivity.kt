@@ -18,6 +18,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // adb-driven benchmarks: keep drawing even when the phone is locked (frames are what we measure).
+        if (android.os.Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true) }
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         // Must happen before the first setContent and never change afterwards.
         if (intent.getBooleanExtra("linkbuffer", false)) {

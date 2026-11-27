@@ -84,7 +84,7 @@ H.scene('ch06', (L, { t0, t1, body }) => {
   const t3 = vs('t03');
   const sNames = ['RC', 'S0', 'S0', 'inc', 'C', 'U1', 'U2', 'U3', 'U4', 'true', '"Even"', 'P', '', '', '', '', 'T'];
   sNames.forEach((n, i) => { if (n) scells[i].textContent = n; });
-  tl.fromTo(scells.slice(0, 17), { color: 'rgba(0,0,0,0)' }, { color: '#e6edf7', duration: 0.3, stagger: 0.04, ...IR }, t3 + 0.2);
+  tl.fromTo(scells.slice(0, 17), { color: 'rgba(0,0,0,0)' }, { color: C.ink, duration: 0.3, stagger: 0.04, ...IR }, t3 + 0.2);
   sfx(t3 + 0.2, 'swoosh', 0.3);
   const dataArrow = path(ov, `M${720 + 4 * 210 + 100},${470 + 112} C${720 + 4 * 210 + 100},${620} ${gx0 + 4 * sw + 60},${640} ${gx0 + 4 * sw + 14},${sy + ch + 8}`, C.upd, { arrow: true, w: 3 });
   drawIn(kw('t03', '按顺序'), dataArrow, 0.6);
@@ -113,7 +113,7 @@ H.scene('ch06', (L, { t0, t1, body }) => {
   brk.style.setProperty('--c', C.col);
   const rowC = R[1];
   tl.to(rowC, { '--hl': 1, duration: 0.2 }, tSize - 0.4);
-  tl.fromTo(rowC.querySelector('.sz'), { color: '#e6edf7' }, { color: C.upd, duration: 0.2, ...IR }, tSize - 0.4);
+  tl.fromTo(rowC.querySelector('.sz'), { color: C.ink }, { color: C.upd, duration: 0.2, ...IR }, tSize - 0.4);
   tl.fromTo(brk, { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.6, ease: 'power3.out', transformOrigin: '50% 0%', ...IR }, tSize);
   sfx(tSize, 'swoosh', 0.4);
   const eight = tag(L, 'rows 1…8 都属于 Column', C.col, TX + 1190, TY + RH * 4.5 - 18, { fs: 22 });
@@ -127,7 +127,7 @@ H.scene('ch06', (L, { t0, t1, body }) => {
   tl.to(R.slice(1, 9), { backgroundColor: 'rgba(148,163,184,0)', duration: 0.3 }, t6);
   const gi = rowC.children[3];
   const tNc = kw('t06', '节点计数');
-  tl.fromTo(gi, { color: '#e6edf7' }, { color: C.upd, duration: 0.2, ...IR }, tNc);
+  tl.fromTo(gi, { color: C.ink }, { color: C.upd, duration: 0.2, ...IR }, tNc);
   const bits = blk(L, '0x4000000<b style="color:var(--upd)">3</b><small>NodeBit · node count = 3</small>', 1430, TY + RH - 10, C.upd, { cls: 'm', fs: 26 });
   show(tNc, bits, { sfx: 'tick' });
   const kids = [3, 5, 7].map((i) => R[i]);
