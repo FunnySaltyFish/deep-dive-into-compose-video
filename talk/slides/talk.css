@@ -252,3 +252,18 @@ body.presenter #presenter { display: flex; flex-direction: column; gap: 16px; po
 .thanks { position: absolute; opacity: 0; text-align: center; font: 900 120px var(--sans); color: var(--ink); }
 .repo { position: absolute; opacity: 0; text-align: center; }
 .repo b { display: block; font: 700 36px var(--mono); color: var(--keep); } .repo span { display: block; font-size: 24px; color: var(--ink2); margin-top: 12px; }
+
+/* overlays must not swallow clicks meant for the live embeds */
+#hud, #fade, #cards, #bg, svg.overlay { pointer-events: none; }
+
+/* bottom-left hover control (outside the scaled stage, so it keeps its size) */
+#navzone { position: fixed; left: 0; bottom: 0; width: 260px; height: 140px; z-index: 80; }
+#nav { position: absolute; left: 20px; bottom: 20px; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 16px;
+  background: rgba(255, 255, 255, .92); box-shadow: 0 10px 30px rgba(28, 37, 54, .18), inset 0 0 0 1px rgba(28, 37, 54, .08);
+  opacity: 0; transform: translateY(8px); transition: opacity .2s, transform .2s; font-family: var(--sans); }
+#navzone:hover #nav { opacity: 1; transform: none; }
+#nav button { width: 52px; height: 52px; border: 0; border-radius: 12px; background: #0d9488; color: #fff; font: 700 30px/1 var(--sans); cursor: pointer; }
+#nav button.prev { background: #e8ebef; color: #1b2230; }
+#nav button:hover { filter: brightness(1.08); }
+#nav .pos { min-width: 70px; text-align: center; font: 600 16px var(--mono); color: #5b6576; }
+body.presenter #navzone { display: none; }

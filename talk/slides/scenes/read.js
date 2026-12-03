@@ -8,7 +8,7 @@ H.scene('kD', (L) => {
   // ================= r_live =================
   let t = vs('r_live');
   keep(H.heading(L, t + 0.05, '同一个无限进度条，两种读法', '读在函数体里，<em>整页每帧重组</em>', { color: C.upd }));
-  const E = H.embed(L, { e: 'read', z: 1.5, x: 120, y: 280, w: 1180, h: 660 });
+  const E = H.embed(L, { e: 'read', z: 1.9, x: 120, y: 300, w: 1180, h: 580 });
   keep(E.box);
   show(t + 0.3, E.box, { dy: 18 });
   E.reset(t + 0.4);

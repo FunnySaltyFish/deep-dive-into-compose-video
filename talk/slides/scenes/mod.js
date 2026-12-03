@@ -65,7 +65,7 @@ fun Composer.materialize(modifier: Modifier): Modifier =
   t = vs('m_live') - 0.2;
   clear(t);
   head('m_live', '眼见为实 · 同一个高亮修饰符，两种写法', '父组件读了 count，<em>按三次 +1</em>');
-  const E = H.embed(L, { e: 'mod', z: 1.45, x: 120, y: 270, w: 1100, h: 760 });
+  const E = H.embed(L, { e: 'mod', z: 1.7, x: 120, y: 260, w: 1100, h: 790 });
   keep(E.box);
   show(t + 0.3, E.box, { dy: 18 });
   E.reset(t + 0.2);

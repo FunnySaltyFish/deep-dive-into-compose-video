@@ -157,7 +157,7 @@
   };
 
   // ---------- keyboard ----------
-  document.addEventListener('keydown', (e) => {
+  function onKey(e) {
     if (e.target.tagName === 'INPUT') return;
     const k = e.key;
     const send = (cmd) => bc && bc.postMessage({ type: 'cmd', cmd });
@@ -172,7 +172,8 @@
     else if (k === 'o' || k === 'O') toggleOutline();
     else if (k === 'Home') go(0, { play: false });
     else if (k === 'End') go(steps.length - 1, { play: false });
-  });
+  }
+  document.addEventListener('keydown', onKey);
   function toast(t) {
     const d = el('div', 'toast', document.getElementById('stage'), t);
     gsap.fromTo(d, { opacity: 0 }, { opacity: 1, duration: 0.2, yoyo: true, repeat: 1, repeatDelay: 0.8, onComplete: () => d.remove() });
@@ -237,5 +238,24 @@
   });
   const start = Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1);
   go(start, { play: false });
+  // Clicking a live embed moves keyboard focus into its iframe; forward its keys so → still pages.
+  H.EMBEDS.forEach((E) => E.frame.addEventListener('load', () => {
+    try { E.frame.contentWindow.addEventListener('keydown', onKey); } catch (_) { /* cross-origin: ignore */ }
+  }));
+  // Mouse: click = next, right-click = back (clicks inside embeds and the outline are left alone).
+  document.addEventListener('click', (e) => {
+    if (e.button !== 0 || e.target.closest('.embed, .outline, a, button, #navzone')) return;
+    next();
+  });
+  document.addEventListener('contextmenu', (e) => {
+    if (e.target.closest('.embed')) return;
+    e.preventDefault(); prev();
+  });
+  // Bottom-left hover control: previous / next without the keyboard.
+  const nav = document.getElementById('nav');
+  nav.querySelector('.prev').onclick = (e) => { e.stopPropagation(); prev(); };
+  nav.querySelector('.next').onclick = (e) => { e.stopPropagation(); next(); };
+  const navPos = nav.querySelector('.pos');
+  setInterval(() => { navPos.textContent = `${i + 1} / ${steps.length}`; }, 250);
   document.body.classList.add('ready');
 })();

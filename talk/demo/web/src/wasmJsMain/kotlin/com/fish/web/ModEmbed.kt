@@ -101,12 +101,12 @@ private fun ModCounter() {
         // Rows are inline: the Tile calls below belong to this (recomposing) scope.
         T("composed { }", 18, P.gone, FontWeight.Bold, mono = true)
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) { lane.forEach { Tile(Modifier.highlightComposed(it)) } }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) { lane.forEach { Tile(Modifier.weight(1f).highlightComposed(it)) } }
         Readout(frame, composed = true)
         Spacer(Modifier.height(18.dp))
         T("Modifier.Node", 18, P.keep, FontWeight.Bold, mono = true)
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) { lane.forEach { Tile(Modifier.highlightNode(it)) } }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) { lane.forEach { Tile(Modifier.weight(1f).highlightNode(it)) } }
         Readout(frame, composed = false)
     }
 }
@@ -117,8 +117,8 @@ private val lane = listOf(Color(0xFF0284C7), Color(0xFF7C3AED), Color(0xFFEA580C
 @Composable
 private fun Tile(modifier: Modifier) {
     val r = rememberRuns()
-    Box(modifier.size(118.dp, 76.dp), contentAlignment = Alignment.Center) {
-        T("×${r.n}", 26, if (r.n > 1) P.gone else P.keep, FontWeight.Bold, mono = true)
+    Box(modifier.height(88.dp), contentAlignment = Alignment.Center) {
+        T("×${r.n}", 32, if (r.n > 1) P.gone else P.keep, FontWeight.Bold, mono = true)
     }
 }
 
