@@ -29,7 +29,7 @@ H.scene('kB', (L) => {
   [1, 3].forEach((k) => tl.to(c2[k], { boxShadow: `0 0 0 4px ${C.keep}, 0 10px 24px rgba(13,148,136,.25)`, duration: 0.3 }, t + 4.2));
   const n2 = keep(div(L, 'note', 560, 660, '孩子是链表（<b style="color:var(--keep)">child</b> → <b style="color:var(--keep)">next</b> → …）· 删掉的 group 进 <b>free list</b> · slots <b>bump 分配</b>，不够再压缩'));
   show(t + 4.6, n2, { dy: 8 });
-  const src = keep(div(L, 'note', 140, 930, '来源：runtime 1.13.0 sources · <code>SlotTable</code>（GapBuffer）与 <code>LinkBuffer</code> 两套实现'));
+  const src = keep(div(L, 'note', 140, 930, 'Compose Runtime 1.13.0 · <code>SlotTable</code>（GapBuffer）与 <code>LinkBuffer</code>'));
   src.style.fontSize = '19px';
   show(t + 5.4, src, { dy: 6 });
 
@@ -106,7 +106,7 @@ H.scene('kB', (L) => {
     bb.push([lb, rows]);
   });
   bb.forEach(([lb, rows], i) => { show(t + 0.5 + i * 1.1, lb, { dx: -10, dy: 0 }); rows.forEach((r, k) => r.grow(t + 0.6 + i * 1.1 + k * 0.2)); });
-  const bn = keep(div(L, 'note', 140, 960, '动画阶段（重组 + 应用）中位数 · FrameMetrics · 非 lazy 的 Column，刻意放大的场景 · <b>没有结构变化时没有优势</b>'));
+  const bn = keep(div(L, 'note', 140, 960, '重组 + 应用耗时中位数 · 非 Lazy 的 Column（刻意放大的重排场景）· <b>没有结构变化时没有优势</b>'));
   bn.style.fontSize = '20px';
   show(t + 5.0, bn, { dy: 6 });
 
@@ -126,10 +126,10 @@ setContent { App() }`, { x: 120, y: 290, w: 860, fs: 21, title: 'debug · MainAc
 }`, { x: 120, y: 520, w: 860, fs: 20, title: 'release · proguard-linkbuffer.pro' });
   keep(k1.el, k2.el);
   show(t + 0.3, k1.el, { dy: 14 }); show(t + 1.4, k2.el, { dy: 14 });
-  const exp = keep(div(L, 'card2', 1040, 290, `<h3>我们实测过</h3><p>给 R8 包传了打开的参数，日志里依然是：</p><pre class="mini-code">SLOT[release+R8|<b class="hot">GapBuffer</b>] …</pre><p>源码：minified 时 getter 直接返回默认值，<b>赋值是 no-op</b>。只有 R8 规则能打开它</p>`, 760));
+  const exp = keep(div(L, 'card2', 1040, 290, `<h3>踩坑实测</h3><p>开启 R8 的 release 包里，代码里赋值 <code>= true</code> 后，实际跑的<b>依然是 GapBuffer</b>。</p><p>原因：R8 混淆优化时 getter 会直接返回默认值，<b>运行时赋值失效</b>，只能靠左侧的 R8 <code>-assumevalues</code> 规则开启。</p>`, 760));
   exp.style.setProperty('--c', C.gone);
   show(t + 2.6, exp, { dx: 16, dy: 0 });
-  const now = keep(div(L, 'depnote', 120, 860, '<b>现状</b>：Compose 1.13.0 和 2026-11 的 androidx-main，默认都还<b>关闭</b>，属于 <code>@ExperimentalComposeApi</code>', 1680));
+  const now = keep(div(L, 'depnote', 120, 860, '<b>现状</b>：截至 Compose 1.13.0，默认仍为<b>关闭</b>状态，属于 <code>@ExperimentalComposeApi</code>', 1680));
   show(t + 4.2, now, { dy: 8 });
 
   // ================= b_take =================

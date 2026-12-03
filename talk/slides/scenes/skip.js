@@ -15,7 +15,7 @@ H.scene('kA', (L) => {
   const kids = keep(['CounterTile', 'Branch', 'IncrementControl'].map((n, i) => blk(L, `${n}<small>参数没变？</small>`, 470 + i * 350, 620, C.a1, { fs: 28, w: 300 })));
   const edges = keep(kids.map((k) => path(ov, `M${counter.cx},${counter.by + counter.bh + 6} C${counter.cx},${counter.by + 260} ${k.cx},${k.by - 120} ${k.cx},${k.by - 10}`, C.wire || C.line, { arrow: true, w: 3 })));
   show(t + 0.3, counter, { s: 0.9 });
-  glow(t + 0.9, counter, C.gone, null);
+  tl.to(counter, { boxShadow: `0 0 0 4px ${C.gone}, 0 12px 32px rgba(225,29,72,.28)`, duration: 0.35 }, t + 0.9);
   const q1 = keep(div(L, 'note', 1200, 290, '<b style="color:var(--gone)">① 失效 invalidate</b><br>谁读了被改的状态，谁必须重来<br>只看“谁读了什么”，<b>和参数无关</b>'));
   show(t + 1.0, q1, { dx: -16, dy: 0 });
   edges.forEach((e, i) => { drawIn(t + 2.4 + i * 0.15, e, 0.4); travel(t + 2.4 + i * 0.15, e, 0.45, C.upd); });
@@ -24,7 +24,7 @@ H.scene('kA', (L) => {
   doors.forEach((d, i) => pop(t + 3.6 + i * 0.12, d, { sfx: false }));
   const q2 = keep(div(L, 'note', 470, 800, '<b style="color:var(--a1)">② 跳过 skip</b>：每个子组件在门口比较参数，都没变 → <b>连同整棵子树一起跳过</b>'));
   show(t + 4.2, q2, { dy: 10 });
-  const q3 = keep(div(L, 'note', 470, 860, '今天挖的是第 ② 个问题：<b>这扇门是怎么判定的</b>'));
+  const q3 = keep(div(L, 'note', 470, 860, '接下来要看的就是第 ② 步：<b>门口到底怎么比？</b>'));
   show(t + 5.2, q3, { dy: 10 });
 
   // ================= a_quiz =================
@@ -48,7 +48,7 @@ H.scene('kA', (L) => {
     Button(onClick = { count.intValue++ })       // ⑥
     Log(onClick = { history.add(count.intValue) })  // ⑦
     Badge(style)                                 // ⑧
-}`, { x: 120, y: 280, w: 1090, fs: 22, title: 'SkipLab.kt · 同一个计数器' });
+}`, { x: 120, y: 280, w: 1090, fs: 22, title: 'Counter.kt · 8 个子组件' });
   keep(quiz.el);
   show(t + 0.3, quiz.el, { dy: 16 });
   const hlCalls = keep(quiz.hl(9, 16, C.a1));
@@ -82,10 +82,10 @@ fun Badge(style: UnstableStyle, $composer: Composer, $changed: Int) {
     $composer.endRestartGroup()?.updateScope { c, _ ->
         Badge(style, c, updateChangedFlags($changed or 1))
     }
-}`, { x: 120, y: 270, w: 1240, fs: 21, title: '从 APK 里 javap 反编译、整理 · Kotlin 2.4.21' });
+}`, { x: 120, y: 270, w: 1240, fs: 21, title: '反编译后的 Badge() · Kotlin 2.4.21' });
   keep(gen.el);
   show(t + 0.3, gen.el, { dy: 16 });
-  const G = [[4, 6, C.a1, '① 比较', '调用方没给情报，就自己比：<br><code>changedInstance</code> → 置“不同”或“相同”'],
+  const G = [[4, 6, C.a1, '① 比较', '调用方没传比较结果，就自己比：<br><code>changedInstance</code> → 置“不同”或“相同”'],
     [7, 12, C.keep, '② 门', '有参数“不同”，或现在不许跳过 → 执行<br>否则 <code>skipToGroupEnd()</code>，一行都不跑'],
     [13, 15, C.upd, '③ 重启入口', '失效后，单独重新调用自己<br><code>$changed or 1</code>：强制执行']];
   G.forEach(([a, b, c, k, d], i) => {
@@ -100,21 +100,23 @@ fun Badge(style: UnstableStyle, $composer: Composer, $changed: Int) {
   // ================= a_bits: $changed =================
   t = vs('a_bits') - 0.2;
   clear(t);
-  head('a_bits', '$changed：调用方递来的情报', '每个参数 <em>3 个比特</em>，最低位是“强制执行”');
+  head('a_bits', '$changed：调用方传下来的状态位', '每个参数 <em>3 个比特</em>，最低位是“强制执行”');
   const bits = keep(H.bitfield(L, 300, 380, [
     { label: '… 参数 1', bits: ['0', '0', '0'], color: C.a2 },
     { label: '参数 0（style）', bits: ['0', '0', '0'], color: C.a1 },
     { label: '强制', bits: ['0'], color: C.gone },
   ], { cw: 84, gap: 40 }));
-  keep([...new Set(bits.map((b) => b.head))]);
-  bits.forEach((b, i) => show(t + 0.4 + i * 0.05, [b, b.head], { dy: 10 }));
+  const bitHeads = [...new Set(bits.map((b) => b.head))];
+  keep(bitHeads);
+  bitHeads.forEach((h, i) => show(t + 0.4 + i * 0.1, h, { dy: 10 }));
+  bits.forEach((b, i) => show(t + 0.4 + i * 0.05, b, { dy: 10 }));
   const sub = keep(div(L, 'note', 300, 300, ''));
   const rows = [
     ['000', 'Uncertain', '调用方也不知道', '被调用方自己比', C.col],
     ['001', 'Same', '父组件已确认没变', '不用比 · <b>比较传播</b>', C.keep],
     ['010', 'Different', '父组件已确认变了', '不用比，直接执行', C.gone],
     ['011', 'Static', '字面量、常量', '永远不比，<b>连 slot 都不占</b>', C.a1],
-    ['1xx', '稳定位', '调用方认为这个值不稳定', '运行时决定 equals 还是 ===', C.upd],
+    ['1xx', '不稳定标记', '调用方传入的值不稳定', '运行时决定 equals 还是 ===', C.upd],
   ];
   const tbl = keep(rows.map(([b, n, w, d, c], i) => {
     const r = div(L, 'bitrow', 300, 520 + i * 84, `<code>${b}</code><b>${n}</b><span>${w}</span><em>${d}</em>`, 1320);
@@ -132,7 +134,7 @@ fun Badge(style: UnstableStyle, $composer: Composer, $changed: Int) {
   // ================= a_cmp: equals vs === =================
   t = vs('a_cmp') - 0.2;
   clear(t);
-  head('a_cmp', 'runtime 里的比较，非常朴素', '<em>changed</em> 用 equals，<em>changedInstance</em> 用 ===');
+  head('a_cmp', '源码里怎么比？其实就两行', '<em>changed</em> 用 equals，<em>changedInstance</em> 用 ===');
   const rt = codeBox(L, `
 override fun changed(value: Any?): Boolean =
     if (nextSlot() != value) { updateValue(value); true } else false
@@ -156,13 +158,13 @@ override fun changedInstance(value: Any?): Boolean =
   // ================= a_stab: inference order =================
   t = vs('a_stab') - 0.2;
   clear(t);
-  head('a_stab', '稳定性推断：编译器按这个顺序给类型“定性”', 'Stability.kt · Kotlin <em>2.4.21</em>');
+  head('a_stab', '编译器怎么判断一个类型稳不稳定？', '按 <em>Stability.kt</em> 源码顺序判定（Kotlin 2.4.21）');
   const R = [
     ['@Stable / @Immutable', 'Stable', C.keep], ['enum · object · 基本类型 · String · protobuf', 'Stable', C.keep],
     ['已知清单：Pair · Triple · kotlinx.collections.immutable · Guava Immutable* · BigDecimal …', 'Stable', C.keep],
     ['stabilityConfigurationFiles 里列出的类', 'Stable', C.keep], ['Java 类', 'Unstable', C.gone],
     ['接口：List · Map · 你自己的 interface', 'Unknown', C.upd],
-    ['别的模块、没用 Compose 编译器（没有稳定性元数据）', 'Unstable', C.gone],
+    ['其他模块，且没开 Compose 编译器（没有稳定性元数据）', 'Unstable', C.gone],
     ['JVM 上，别的文件里的 public / internal 类 → 读 $stable 字段', 'Runtime', C.a1],
     ['自己的类：有 var → Unstable；否则逐字段合并；非 final → Unknown', '逐字段', C.a2],
   ];
@@ -187,7 +189,7 @@ override fun changedInstance(value: Any?): Boolean =
     <tr><td>lambda</td><td>捕获了不稳定值就不 remember</td><td class="ok"><b>一律 remember</b>，捕获值作 key</td></tr></table>`));
   show(t + 0.4, st, { dy: 14 });
   tl.fromTo(st.querySelector('tr.key'), { backgroundColor: 'rgba(217,119,6,0)' }, { backgroundColor: 'rgba(217,119,6,.10)', duration: 0.4, ...IR }, t + 2.0);
-  const dep = keep(div(L, 'depnote', 160, 790, `<b>🧭 Kotlin 2.4：</b>Gradle DSL <code>ComposeFeatureFlag.StrongSkipping</code> 已是 <b style="color:var(--gone)">ERROR</b> 级弃用（“will be removed with Kotlin 2.5.0”）<br>关闭它只剩编译器参数：<code>-P plugin:androidx.compose.compiler.plugins.kotlin:featureFlag=-StrongSkipping</code>`, 1600));
+  const dep = keep(div(L, 'depnote', 160, 790, `<b>注意：</b>Kotlin 2.4 起，Gradle 里关闭 Strong Skipping 的开关已是 <b style="color:var(--gone)">ERROR</b> 级弃用，将在 Kotlin 2.5 移除 —— 以后它就是唯一默认行为。`, 1600));
   show(t + 4.6, dep, { dy: 10 });
 
   // ================= a_live: the same counter, two compilations =================
@@ -197,8 +199,8 @@ override fun changedInstance(value: Any?): Boolean =
   const lA = H.embed(L, { app: 'classic', e: 'skip', z: 1.6, x: 150, y: 300, w: 760, h: 600 });
   const lB = H.embed(L, { app: 'strong', e: 'skip', z: 1.6, x: 1010, y: 300, w: 760, h: 600 });
   keep(lA.box, lB.box);
-  const capA = keep(div(L, 'ecap', 150, 255, '<b>关闭</b> · Kotlin 2.0.20 以前的世界', 760));
-  const capB = keep(div(L, 'ecap', 1010, 255, '<b style="color:var(--keep)">默认</b> · Kotlin 2.0.20+', 760));
+  const capA = keep(div(L, 'ecap', 150, 255, '<b>关闭 Strong Skipping</b>（旧行为）', 760));
+  const capB = keep(div(L, 'ecap', 1010, 255, '<b style="color:var(--keep)">开启 Strong Skipping</b>（当前默认）', 760));
   show(t + 0.3, [lA.box, lB.box], { dy: 20, st: 0.15 });
   show(t + 0.5, [capA, capB], { dy: 8 });
   [lA, lB].forEach((E) => E.reset(t + 0.2));
@@ -212,7 +214,7 @@ override fun changedInstance(value: Any?): Boolean =
   // ================= a_why: the matrix =================
   t = vs('a_why') - 0.2;
   clear(t);
-  head('a_why', '真机 release + R8：和网页里一模一样', '点 3 次 +1，函数体<em>各执行了几次</em>');
+  head('a_why', '逐个拆解：为什么只有 ② 重组了？', '点 3 次 +1，每个子组件函数体<em>各执行了几次</em>');
   const M = [
     ['①', 'Badge(StableStyle(…))', 1, 1, 'Stable → equals 相等'],
     ['②', 'Badge(UnstableStyle(…))', 4, 4, '=== 比较，每次都是新对象'],
@@ -229,14 +231,14 @@ override fun changedInstance(value: Any?): Boolean =
   const trs = [...mt.querySelectorAll('tr')].slice(1);
   tl.fromTo(trs.map((r) => r.children[4]), { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.45, ...IR }, t + 1.0);
   tl.fromTo(trs[7], { backgroundColor: 'rgba(225,29,72,0)' }, { backgroundColor: 'rgba(225,29,72,.08)', duration: 0.4, ...IR }, t + 5.6);
-  const foot = keep(div(L, 'note', 150, 980, '1 = 只有首次组合 · 4 = 首次 + 3 次点击都执行 · 数据：<code>adb … --es lab skip --ez auto true</code>'));
+  const foot = keep(div(L, 'note', 150, 980, '1 = 仅首次组合 · 4 = 首次 + 3 次点击都重新执行（真机 release + R8 实测结果一致）'));
   foot.style.fontSize = '20px';
   show(t + 1.0, foot, { dy: 6 });
 
   // ================= a_traps =================
   t = vs('a_traps') - 0.2;
   clear(t);
-  head('a_traps', '矩阵里藏着三个反直觉', 'Strong skipping 让“不稳定”变快了，<em>也让原地修改变危险了</em>');
+  head('a_traps', '这里面藏着三个容易踩的坑', 'Strong Skipping 让不稳定类型变快了，<em>也让原地修改更隐蔽了</em>');
   const tp1 = card(`<h3>⑧ 原地修改<small>跳过了，但界面是错的</small></h3><div class="stale"><div><small>count</small><b>3</b></div><div><small>界面上的 tint</small><b class="hot">0</b></div></div><p>=== 只认实例。改了对象里的 var，实例没变 → 跳过 → <b>显示旧值</b></p>`, 120, 290, 540, C.gone);
   const tp2 = card(`<h3>⑤ 新 List 也跳过了<small>代价是 equals</small></h3><pre class="mini-code">if ($changed and 0b1000 == 0)
     changed(tags)          // equals
@@ -298,7 +300,7 @@ restartable skippable fun Tags(
 )</pre>`, 120, 500, 1100, C.upd);
   const d3 = card(`<h3>3 · 找原因</h3><pre class="mini-code">// :model 模块 —— 没有 Compose 编译器
 data class Message(val id: Long, val author: String,
-                   val text: String, val read: Boolean, …)</pre><p>全是 val，但<b>别的模块 + 没有稳定性元数据 → 规则 6 → Unstable</b>；仓库每次 new → === 永远不等</p>`, 120, 730, 1100, C.gone);
+                   val text: String, val read: Boolean, …)</pre><p>全是 val，但<b>跨模块且没开 Compose 编译器 → Unstable</b>；仓库每次 new → === 永远不等</p>`, 120, 730, 1100, C.gone);
   [d1, d2, d3].forEach((c, i) => show(t + 0.4 + i * 2, c, { dx: -18, dy: 0 }));
 
   // ================= c_fix =================

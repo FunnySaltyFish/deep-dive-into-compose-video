@@ -37,6 +37,25 @@
     tl.to(card, { opacity: 0, y: -30, duration: 0.45, ease: 'power2.in' }, c.body - 0.5);
   });
 
+  // Hide any element whose earliest opacity tween is a delayed fromTo(0 -> ...) so it never flashes
+  // at opacity: 1 while its parent fades in before its own entrance tween starts.
+  {
+    const firstOp = new Map();
+    for (const tw of tl.getChildren(true, true, false)) {
+      const hasOp = (tw.vars && 'opacity' in tw.vars) || (tw.vars?.startAt && 'opacity' in tw.vars.startAt);
+      if (!hasOp) continue;
+      const st = tw.startTime();
+      for (const tgt of tw.targets()) {
+        if (!(tgt instanceof Element)) continue;
+        const prev = firstOp.get(tgt);
+        if (!prev || st < prev.st) firstOp.set(tgt, { st, tw });
+      }
+    }
+    for (const [tgt, { tw }] of firstOp) {
+      if (tw.vars?.startAt?.opacity === 0) gsap.set(tgt, { opacity: 0 });
+    }
+  }
+
   // ---------- steps from the plan ----------
   const cueIdx = new Map(TM.cues.map((c, i) => [c.id, i]));
   const cue = (id) => { const c = TM.cues[cueIdx.get(id)]; if (!c) throw new Error('plan: no cue ' + id); return c; };

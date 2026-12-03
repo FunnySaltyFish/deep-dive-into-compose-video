@@ -77,7 +77,7 @@ fun Composer.materialize(modifier: Modifier): Modifier =
   // ================= m_node =================
   t = vs('m_node') - 0.2;
   clear(t);
-  head('m_node', 'Modifier.Node 的两半', '<em>Element</em> 负责比较，<em>Node</em> 负责活着');
+  head('m_node', 'Modifier.Node 的两半', '<em>Element</em> 负责比较，<em>Node</em> 长期复用');
   const code = codeBox(L, `
 private data class HighlightElement(val color: Color) :
     ModifierNodeElement<HighlightNode>() {
@@ -94,7 +94,7 @@ private class HighlightNode(var color: Color) :
         drawRoundRect(color.copy(alpha = .16f))
         drawContent()
     }
-}`, { x: 120, y: 280, w: 900, fs: 20, title: 'ModEmbed.kt' });
+}`, { x: 120, y: 280, w: 900, fs: 20, title: 'HighlightModifier.kt' });
   keep(code.el);
   show(t + 0.3, code.el, { dy: 14 });
   const hE = keep(code.hl(1, 8, C.a1)), hN = keep(code.hl(10, 16, C.keep));
@@ -119,7 +119,7 @@ private class HighlightNode(var color: Color) :
   t = vs('m_bench') - 0.2;
   clear(t);
   head('m_bench', '真机 · 200 行 · 父组件每帧重组 · release + R8', 'composed 的最大代价：<em>让比较失效</em>');
-  const s1 = keep(div(L, 'bsub', 140, 290, '行本来可以跳过 · 重组 + 应用（ms，两轮中位数的均值）'));
+  const s1 = keep(div(L, 'bsub', 140, 290, '子项本可跳过 · 重组 + 应用耗时（ms）'));
   const B1 = H.bars(L, 140, 330, 1640, [
     { label: '不带 key 的 composed', v: 4.46, color: C.gone, text: '4.46 <small>200 行/帧</small>' },
     { label: '带 key 的 composed', v: 2.16, color: C.upd, text: '2.16 <small>0 行</small>' },
@@ -136,7 +136,7 @@ private class HighlightNode(var color: Color) :
   B1.forEach((b, i) => b.grow(t + 0.5 + i * 0.3));
   show(t + 2.6, s2, { dy: 6 });
   B2.forEach((b, i) => b.grow(t + 2.8 + i * 0.3));
-  const mn = keep(div(L, 'note', 140, 870, '工厂本身不贵（R8 + strong skipping 会 remember 工厂里的 lambda）· 贵的是<b>不带 key → 不相等 → 整行跳不过</b><br>数据：<code>adb … --es lab mod --ez auto true</code> · Redmi K30 Ultra'));
+  const mn = keep(div(L, 'note', 140, 870, '工厂本身不贵（R8 + Strong Skipping 会缓存里面的 lambda），真正贵的是<b>不带 key 导致不相等、整行无法跳过</b>'));
   mn.style.fontSize = '21px';
   show(t + 4.4, mn, { dy: 6 });
 

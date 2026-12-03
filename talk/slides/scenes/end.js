@@ -7,7 +7,7 @@ H.scene('kZ', (L) => {
 
   // ================= z_list =================
   let t = vs('z_list');
-  keep(H.heading(L, t + 0.05, '把今天的“所以”收到一起', '明天上班就能做的 <em>6 件事</em>'));
+  keep(H.heading(L, t + 0.05, '今天的实践清单', '回去就能用上的 <em>6 条建议</em>'));
   const items = [
     ['先测量，再优化', 'Inspector 看重组 / 跳过次数定性；帧耗时只在 release + R8 上测', C.a1],
     ['打开编译器报告，盯住 unstable', '数据层模块的类型：UI 模型或 stability_config.conf', C.keep],
@@ -38,6 +38,6 @@ H.scene('kZ', (L) => {
   const ty = keep(div(L, 'thanks', 0, 300, '谢谢 · Q&amp;A', 1920));
   const tq = keep(div(L, 'four', 0, 470, '下次写 <code>remember</code>，想想它住在<em>表里的哪一格</em>', 1920));
   tq.style.fontSize = '40px';
-  const repo = keep(div(L, 'repo', 0, 640, '<b>github.com/FunnySaltyFish/deep-dive-into-compose-video</b><span>源码 · Demo · 全部数据 · 19 分钟原视频 · 代码 MIT · 内容 CC BY-NC 4.0</span>', 1920));
+  const repo = keep(div(L, 'repo', 0, 640, '<b>github.com/FunnySaltyFish/deep-dive-into-compose-video</b><span>源码 · Demo · 19 分钟完整视频</span>', 1920));
   show(t + 0.3, ty, { dy: 24, d: 0.7 }); show(t + 1.0, tq, { dy: 14 }); show(t + 1.8, repo, { dy: 10 });
 });

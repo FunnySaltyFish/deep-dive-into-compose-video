@@ -25,6 +25,7 @@ body:not(.ready) #stage { visibility: hidden; }
 
 /* ---------- chapter cards ---------- */
 .ccard { background: radial-gradient(900px 500px at 50% 50%, rgba(13, 148, 136, .08), transparent 70%); }
+.ccard .n, .ccard .t { opacity: 0; }
 .ccard .t { color: var(--ink); }
 .ccard.dive { background: radial-gradient(900px 520px at 50% 50%, rgba(217, 119, 6, .10), transparent 70%); }
 .ccard.dive .n { color: var(--upd); }
