@@ -4,6 +4,7 @@
   "description": "Kotlin 2026 talk deck. Serve the repository root: the deck reuses the video's scenes from videos/compose-click/anim.",
   "scripts": {
     "labs": "cd ../demo && ./gradlew :web:wasmJsBrowserDistribution :webClassic:wasmJsBrowserDistribution -q && cd ../slides && rm -rf labs && mkdir -p labs && cp -R ../demo/web/build/dist/wasmJs/productionExecutable labs/strong && cp -R ../demo/webClassic/build/dist/wasmJs/productionExecutable labs/classic",
-    "start": "echo 'open http://localhost:4173/talk/slides/' && npx --yes serve ../.. -l 4173"
+    "start": "echo 'open http://localhost:4173/talk/slides/' && npx --yes serve ../.. -l 4173",
+    "review": "node server/review.mjs --static ../.."
   }
 }

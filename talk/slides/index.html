@@ -15,7 +15,12 @@
   <div id="hud"><div id="chapter"><span class="num"></span><span class="name"></span></div><div id="cards"></div></div>
   <div id="fade" style="opacity:0"></div>
 </div>
-<div id="navzone"><div id="nav"><button class="prev" title="上一步（←）">‹</button><span class="pos"><input class="pg" type="text" inputmode="numeric" aria-label="跳转到页码" title="输入页码按回车跳转"><span class="tot"></span></span><button class="next" title="下一步（→）">›</button></div></div>
+<div id="navzone"><div id="nav"><button class="prev" title="上一步（←）">‹</button><span class="pos"><input class="pg" type="text" inputmode="numeric" aria-label="跳转到页码" title="输入页码按回车跳转"><span class="tot"></span></span><button class="next" title="下一步（→）">›</button><button class="notes" title="备注视图：本页要点与讲稿（N）">备注</button></div></div>
+<div id="notespanel">
+  <div class="nhead"><span class="nsec"></span><span class="npos"></span><button class="nclose" title="关闭备注（N）">×</button></div>
+  <div class="nbody"><div class="npoint"></div><div class="nkind"></div><div class="ntext"></div></div>
+  <div class="nnext"></div>
+</div>
 <div id="presenter">
   <div class="top"><span class="sec"></span><span class="pos"></span></div>
   <div class="kind"></div>
@@ -25,6 +30,7 @@
 </div>
 <script src="vendor/gsap.min.js"></script>
 <script src="plan.js"></script>
+<script src="notes.js"></script>
 <script src="boot.js"></script>
 </body>
 </html>

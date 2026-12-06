@@ -275,3 +275,80 @@ body.presenter #presenter { display: flex; flex-direction: column; gap: 16px; po
 #nav .pg:focus { border-color: #0d9488; background: #fff; box-shadow: 0 0 0 3px rgba(13, 148, 136, .16); }
 #nav .tot { white-space: nowrap; }
 body.presenter #navzone { display: none; }
+#nav button.notes { width: auto; padding: 0 14px; font: 600 16px var(--sans); background: #e8ebef; color: #1b2230; }
+body.notes #nav button.notes { background: #d97706; color: #fff; }
+#navzone { width: 340px; }
+
+/* ---------- notes view (N): what this page is for + the script, under the slide ---------- */
+#notespanel { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: clamp(200px, 33vh, 400px); z-index: 75;
+  flex-direction: column; background: #fffefb; border-top: 1px solid rgba(28, 37, 54, .12); box-shadow: 0 -10px 30px rgba(28, 37, 54, .08);
+  font-family: var(--sans); color: var(--ink); }
+body.notes #notespanel { display: flex; }
+body.presenter #notespanel { display: none !important; }
+#notespanel .nhead { display: flex; align-items: center; gap: 16px; padding: 10px 20px 8px; font-size: 14px; color: var(--ink3); border-bottom: 1px dashed rgba(28, 37, 54, .1); }
+#notespanel .nsec { color: var(--keep); font-weight: 700; }
+#notespanel .npos { font-family: var(--mono); }
+#notespanel .nclose { margin-left: auto; width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--ink3); font-size: 20px; cursor: pointer; }
+#notespanel .nclose:hover { background: rgba(28, 37, 54, .07); color: var(--ink); }
+#notespanel .nbody { flex: 1; overflow: auto; padding: 12px 20px 14px; }
+#notespanel .npoint { font-size: 18px; line-height: 1.6; padding: 8px 14px; border-radius: 10px; background: rgba(217, 119, 6, .08); box-shadow: inset 3px 0 0 #d97706; margin-bottom: 12px; }
+#notespanel .npoint:empty { display: none; }
+#notespanel .npoint b { color: #b45309; margin-right: 10px; }
+#notespanel .nkind { font-size: 13px; color: var(--ink3); letter-spacing: .08em; margin-bottom: 4px; }
+#notespanel .ntext { font-size: 17px; line-height: 1.75; color: var(--ink2); }
+#notespanel .ntext p + p { margin-top: 6px; }
+#notespanel .nnext { padding: 7px 20px; font-size: 13px; color: var(--ink3); background: #f6f4ef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- review comments (?review) ---------- */
+#reviewball { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 85; width: 56px; height: 56px; border: 0; border-radius: 50%;
+  background: #0d9488; color: #fff; cursor: pointer; box-shadow: 0 10px 26px rgba(13, 148, 136, .35), 0 0 0 4px rgba(255, 255, 255, .8);
+  display: grid; place-items: center; font: 700 14px var(--sans); transition: transform .15s, right .2s; }
+#reviewball:hover { transform: translateY(-50%) scale(1.06); }
+#reviewball svg { width: 26px; height: 26px; }
+#reviewball .bd { position: absolute; right: -4px; top: -4px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #e11d48; color: #fff;
+  font: 700 12px/22px var(--mono); box-shadow: 0 0 0 2px #fff; }
+#reviewball .bd:empty { display: none; }
+body.review-open #reviewball { display: none; }
+#review { display: none; position: fixed; right: 0; top: 0; bottom: 0; width: 400px; z-index: 84; flex-direction: column; background: #fffefb;
+  border-left: 1px solid rgba(28, 37, 54, .12); box-shadow: -10px 0 30px rgba(28, 37, 54, .08); font-family: var(--sans); color: var(--ink); }
+body.review-open #review { display: flex; }
+#review .rhead { padding: 16px 18px 10px; border-bottom: 1px solid rgba(28, 37, 54, .08); }
+#review .rtitle { display: flex; align-items: center; gap: 10px; }
+#review .rtitle b { font-size: 17px; }
+#review .rtitle .rpage { font: 13px var(--mono); color: var(--ink3); }
+#review .rtitle button { margin-left: auto; }
+#review .rpoint { margin-top: 8px; font-size: 13px; line-height: 1.55; color: var(--ink2); }
+#review .rpoint:empty { display: none; }
+#review .rtabs { display: flex; gap: 6px; margin-top: 10px; }
+#review .rbtn { border: 0; border-radius: 8px; padding: 5px 11px; font: 600 13px var(--sans); background: #eef0f3; color: var(--ink2); cursor: pointer; }
+#review .rbtn:hover { filter: brightness(.97); }
+#review .rbtn.on { background: #0d9488; color: #fff; }
+#review .rbtn.warm.on { background: #d97706; }
+#review .rbtn.x { background: transparent; font-size: 20px; padding: 0 8px; color: var(--ink3); }
+#review .rlist { flex: 1; overflow: auto; padding: 10px 14px; }
+#review .rempty { padding: 40px 10px; text-align: center; color: var(--ink3); font-size: 14px; line-height: 1.7; }
+#review .rgroup { margin: 12px 4px 4px; font-size: 12px; color: var(--ink3); cursor: pointer; }
+#review .rgroup:hover { color: var(--keep); }
+#review .rgroup b { font-family: var(--mono); color: var(--keep); margin-right: 6px; }
+#review .rc { padding: 10px 12px; border-radius: 12px; background: #f6f7f9; margin-bottom: 8px; }
+#review .rc.done { opacity: .55; }
+#review .rc .rm { display: flex; gap: 8px; align-items: baseline; font-size: 12px; color: var(--ink3); }
+#review .rc .rm b { font-size: 13px; color: var(--ink); }
+#review .rc .rm .tag { padding: 0 6px; border-radius: 6px; background: rgba(13, 148, 136, .12); color: var(--keep); }
+#review .rc .rm .acts { margin-left: auto; display: flex; gap: 8px; }
+#review .rc .rm .acts a { color: var(--ink3); cursor: pointer; text-decoration: none; }
+#review .rc .rm .acts a:hover { color: #e11d48; }
+#review .rc .rt { margin-top: 4px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+#review .rform { border-top: 1px solid rgba(28, 37, 54, .08); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+#review .rwho { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink3); }
+#review .rwho b { color: var(--ink); }
+#review .rwho a { color: var(--keep); cursor: pointer; }
+#review input, #review textarea { width: 100%; border: 1.5px solid rgba(28, 37, 54, .14); border-radius: 10px; padding: 8px 10px; font: 14px/1.5 var(--sans);
+  color: var(--ink); background: #fff; outline: none; resize: none; }
+#review input:focus, #review textarea:focus { border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, .14); }
+#review textarea { height: 84px; }
+#review .rsend { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--ink3); }
+#review .rsend .rbtn { margin-left: auto; background: #0d9488; color: #fff; padding: 7px 16px; }
+#review .rsend .rbtn:disabled { opacity: .5; cursor: default; }
+#review .rerr { color: #e11d48; font-size: 12px; }
+#review .rerr:empty { display: none; }

@@ -79,6 +79,8 @@
   await load('kit.js');
   for (const s of window.TALK.scenes) await load(`scenes/${s}.js`);
   await load('engine.js');
+  // ?review: comment panel for reviewers (needs the comment server, see talk/slides/server/README.md)
+  if (new URLSearchParams(location.search).has('review')) await load('review.js');
 })().catch((e) => {
   document.body.insertAdjacentHTML('beforeend', `<pre style="position:fixed;left:20px;top:20px;color:#e11d48;font:16px monospace;z-index:99">${e.stack || e}\n\n请从仓库根目录启动静态服务器：cd talk/slides && npm start</pre>`);
   throw e;

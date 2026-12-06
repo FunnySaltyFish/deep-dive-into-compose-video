@@ -4,6 +4,7 @@
 
    Keys  →/Space/PageDown: next (or finish the running step)   ←/PageUp: back
          P: presenter window   O: outline   F: fullscreen   R: reset timer   B: blank   +/-: speed
+         N: notes view (what this page is for + the script, under the slide)
 */
 (function () {
   const { tl, TM, C, el, div, discrete, applyDiscrete, scenes, IR } = H;
@@ -70,7 +71,8 @@
       const [a, b] = Array.isArray(it) ? it : [it, it];
       const ca = cue(a), cb = cue(b);
       const ids = TM.cues.slice(cueIdx.get(a), cueIdx.get(b) + 1);
-      steps.push({ sec: si, a, b, t0: startOf(ca), t1: cb.voiceEnd + 0.15, notes: ids.map((c) => c.notes), talk: ca.talk });
+      steps.push({ sec: si, a, b, t0: startOf(ca), t1: cb.voiceEnd + 0.15, notes: ids.map((c) => c.notes), talk: ca.talk,
+        point: (window.TALK_NOTES || {})[a] || '' });
     });
   });
   // planned speaking time per step: the video's lines are paraphrased, the talk's notes are spoken
@@ -176,7 +178,9 @@
     i = k;
     chrome(i);
     preload(i);
-    history.replaceState(null, '', '#' + (i + 1));
+    history.replaceState(null, '', location.pathname + location.search + '#' + (i + 1));
+    renderNotes();
+    document.dispatchEvent(new CustomEvent('deck:step', { detail: { i } }));
     if (!timer.start && play && k > 0) timer.start = Date.now();
     sync();
   }
@@ -209,7 +213,8 @@
 
   // ---------- keyboard ----------
   function onKey(e) {
-    if (e.target.tagName === 'INPUT') return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     const k = e.key;
     const send = (cmd) => bc && bc.postMessage({ type: 'cmd', cmd });
     if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(k)) { e.preventDefault(); presenter ? send('next') : next(); }
@@ -221,6 +226,7 @@
     else if (k === '+' || k === '=') { rate = Math.min(2, rate + 0.25); toast(`速度 ×${rate}`); }
     else if (k === '-') { rate = Math.max(0.5, rate - 0.25); toast(`速度 ×${rate}`); }
     else if (k === 'o' || k === 'O') toggleOutline();
+    else if ((k === 'n' || k === 'N') && !presenter) toggleNotes();
     else if (k === 'Home') go(0, { play: false });
     else if (k === 'End') go(steps.length - 1, { play: false });
   }
@@ -243,10 +249,41 @@
   }
 
   // ---------- fit ----------
+  // Side panels (notes below, review comments on the right) take room from the window; the slide
+  // scales into what is left.
+  const insets = { right: 0 };
   function fit() {
-    const s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    const np = document.getElementById('notespanel');
+    const bottom = document.body.classList.contains('notes') && np ? np.offsetHeight : 0;
+    const W = innerWidth - insets.right, Hh = innerHeight - bottom;
+    const s = Math.min(W / 1920, Hh / 1080);
     const st = document.getElementById('stage');
-    st.style.transform = `translate(${(innerWidth - 1920 * s) / 2}px, ${(innerHeight - 1080 * s) / 2}px) scale(${s})`;
+    st.style.transform = `translate(${(W - 1920 * s) / 2}px, ${(Hh - 1080 * s) / 2}px) scale(${s})`;
+    document.getElementById('navzone').style.bottom = bottom + 'px';
+    if (np) np.style.right = insets.right + 'px';
+  }
+
+  // ---------- notes view ----------
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function renderNotes() {
+    const np = document.getElementById('notespanel');
+    if (!np || !document.body.classList.contains('notes')) return;
+    const s = steps[i], sec = TALK.sections[s.sec], n = steps[i + 1];
+    const secSteps = steps.filter((x) => x.sec === s.sec);
+    np.querySelector('.nsec').textContent = `${sec.num ? sec.num + ' · ' : ''}${sec.name}${sec.star ? ' ★ 深挖' : ''} · 本段第 ${secSteps.indexOf(s) + 1}/${secSteps.length} 步`;
+    np.querySelector('.npos').textContent = `第 ${i + 1} / ${steps.length} 页`;
+    np.querySelector('.npoint').innerHTML = s.point ? `<b>本页要点</b>${esc(s.point)}` : '';
+    np.querySelector('.nkind').textContent = s.talk ? '讲稿' : '原视频旁白（现场用自己的话讲）';
+    np.querySelector('.ntext').innerHTML = s.notes.map((t) => `<p>${esc(t)}</p>`).join('');
+    np.querySelector('.nnext').textContent = n ? `下一页：${n.point || n.notes[0] || ''}` : '（最后一页）';
+    np.querySelector('.nbody').scrollTop = 0;
+  }
+  function toggleNotes(on) {
+    on = on ?? !document.body.classList.contains('notes');
+    document.body.classList.toggle('notes', on);
+    try { localStorage.setItem('talk.notes', on ? '1' : '0'); } catch (_) { /* private mode */ }
+    renderNotes();
+    fit();
   }
 
   // ---------- presenter view ----------
@@ -280,7 +317,11 @@
   }
 
   addEventListener('resize', fit); fit();
-  window.DECK = { steps, go, next, prev, seek: (t) => seek(t), get i() { return i; }, get playing() { return playing; } };
+  window.DECK = { steps, sections: TALK.sections, go, next, prev, seek: (t) => seek(t), toggleNotes, fit,
+    setInsetRight: (px) => { insets.right = px; fit(); },
+    get i() { return i; }, get playing() { return playing; } };
+  try { if (localStorage.getItem('talk.notes') === '1') document.body.classList.add('notes'); } catch (_) { /* private mode */ }
+  fit();
   // embeds: remember each scene's timeline range so they can be preloaded just in time
   H.EMBEDS.forEach((E) => {
     const L = E.box.closest('.layer');
@@ -303,16 +344,19 @@
   }));
   // Mouse: click = next, right-click = back (clicks inside embeds, HUD controls, and the outline are left alone).
   document.addEventListener('click', (e) => {
-    if (e.button !== 0 || e.target.closest('.embed, .outline, a, button, input, #navzone, .hprog, .hpage')) return;
+    if (e.button !== 0 || e.target.closest('.embed, .outline, a, button, input, textarea, #navzone, .hprog, .hpage, #notespanel, #review, #reviewball')) return;
+    if (getSelection && String(getSelection()).length) return; // selecting notes/comment text
     next();
   });
   document.addEventListener('contextmenu', (e) => {
-    if (e.target.closest('.embed')) return;
+    if (e.target.closest('.embed, #notespanel, #review, #reviewball')) return;
     e.preventDefault(); prev();
   });
   // Bottom-left hover control: previous / next and direct page-number jump.
   nav.querySelector('.prev').onclick = (e) => { e.stopPropagation(); prev(); };
   nav.querySelector('.next').onclick = (e) => { e.stopPropagation(); next(); };
+  nav.querySelector('.notes').onclick = (e) => { e.stopPropagation(); toggleNotes(); };
+  document.querySelector('#notespanel .nclose').onclick = (e) => { e.stopPropagation(); toggleNotes(false); };
   function commitPageInput() {
     const n = parseInt(navInput.value.trim(), 10);
     if (Number.isFinite(n)) {

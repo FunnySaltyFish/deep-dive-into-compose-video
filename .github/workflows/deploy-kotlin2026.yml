@@ -69,6 +69,7 @@ jobs:
           # Copy slides (excluding dev metadata and source maps)
           rsync -a \
             --exclude='package.json' \
+            --exclude='server' \
             --exclude='node_modules' \
             --exclude='*.map' \
             talk/slides/ _deploy/

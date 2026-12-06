@@ -20,7 +20,10 @@ talk/
   slides/       幻灯片：原视频场景 + 新的深挖场景，GSAP，无需构建
     plan.js       讲稿与分步计划（选哪些视频片段、深挖讲什么）
     boot.js       由视频脚本合成时间轴，加载视频场景和深挖场景
-    engine.js     分步播放、演讲者视图、大纲
+    engine.js     分步播放、演讲者视图、大纲、备注视图
+    notes.js      每页要点（备注视图）
+    review.js     ?review 留言面板
+    server/       留言服务（零依赖 Node）
     kit.js        现场 Compose 嵌入、录屏、标题、结论卡片、柱状图等
     scenes/       深挖场景（open / skip / link / mod / read / end）
     theme.css     视频组件的浅色主题
@@ -57,6 +60,13 @@ npm start            # 在仓库根目录起静态服务，打开 http://localho
 | P | 打开演讲者视图（讲稿、下一步、计时、快慢提醒，和主窗口同步） |
 | O | 大纲，点击跳到某一段 |
 | F | 全屏 · B 黑场 · R 计时归零 · + / - 调整播放速度 |
+| N | 备注视图：幻灯片下方显示本页要点 + 讲稿（左下角“备注”按钮同效，状态会记住） |
+| C | 留言面板（仅 `?review` 模式） |
+
+### 备注与留言
+
+- **备注**：每页的“本页要点”在 `slides/notes.js`（按该页第一个 cue id），下面接着是讲稿或原视频旁白（来自 `plan.js` / 视频脚本）。
+- **留言**：地址加 `?review`（如 `…/talk/slides/?review#21`），右侧中部出现留言按钮；第一次留言填昵称，之后记在浏览器里。评审者也能打开备注看每页要讲什么。需要留言服务，见 [slides/server/README.md](slides/server/README.md)，本地用 `npm run review`。
 
 URL 里的 `#29` 表示第 29 步。视频片段默认以 1.3 倍速播放（`plan.js` 的 `videoRate`），演讲者视图里会显示原视频旁白，用自己的话讲即可；深挖部分显示的是讲稿。
 
