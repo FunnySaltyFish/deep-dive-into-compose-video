@@ -38,35 +38,15 @@ H.scene('kA', (L) => {
   show(t + 0.4, def, { dy: 14 });
   const kinds = [
     ['Stable · 稳定', C.keep, 'Int · String · enum<br>data class(<b>val</b> a: String)<br>MutableState&lt;T&gt;<br>标了 @Stable / @Immutable'],
-    ['Unstable · 不稳定', C.gone, 'data class(<b class="hot">var</b> tint: Long)<br>Java 类<br>别的模块、没开 Compose 编译器的类'],
+    ['Unstable · 不稳定', C.gone, 'data class(<b class="hot">var</b> tint: Long)<br>Java 类<br><b class="hot">别的模块、没开 Compose 编译器的类</b>'],
     ['Unknown · 说不准', C.upd, 'List&lt;T&gt; · Map&lt;K, V&gt;<br>你自己的 interface<br><span style="color:var(--ink3)">编译期不知道实际实现</span>'],
   ].map(([h, c, body], i) => card(`<h3>${h}</h3><p class="mono-list">${body}</p>`, 160 + i * 545, 540, 510, c));
   show(t + 3.2, kinds, { st: 1.1, dy: 14 });
-  const so = keep(div(L, 'note', 160, 860, '<b style="color:var(--keep)">稳定</b> → 放心用 <b>equals</b> 比，相等就整个跳过　·　<b style="color:var(--gone)">不稳定</b> → 怎么比，取决于 <b>Strong Skipping</b>（马上讲）'));
+  const so = keep(div(L, 'note', 160, 860, '<b style="color:var(--keep)">稳定</b> → 放心用 <b>equals</b> 比，相等就整个跳过　·　<b style="color:var(--gone)">不稳定</b> → 怎么比，取决于 <b>Strong Skipping</b>'));
   show(t + 7.6, so, { dy: 10 });
-
-  // ================= a_stab: inference order =================
-  t = vs('a_stab') - 0.2;
-  clear(t);
-  head('a_stab', '编译器怎么判断一个类型稳不稳定？', '按 <em>Stability.kt</em> 源码顺序判定（Kotlin 2.4.21）');
-  const R = [
-    ['@Stable / @Immutable', 'Stable', C.keep], ['enum · object · 基本类型 · String · protobuf', 'Stable', C.keep],
-    ['已知清单：Pair · Triple · kotlinx.collections.immutable · Guava Immutable* · BigDecimal …', 'Stable', C.keep],
-    ['stabilityConfigurationFiles 里列出的类', 'Stable', C.keep], ['Java 类', 'Unstable', C.gone],
-    ['接口：List · Map · 你自己的 interface', 'Unknown', C.upd],
-    ['其他模块，且没开 Compose 编译器（没有稳定性元数据）', 'Unstable', C.gone],
-    ['JVM 上，别的文件里的 public / internal 类 → 读 $stable 字段', 'Runtime', C.a1],
-    ['自己的类：有 var → Unstable；否则逐字段合并；非 final → Unknown', '逐字段', C.a2],
-  ];
-  const rr = keep(R.map(([a, v, c], i) => {
-    const r = div(L, 'rule', 160, 270 + i * 76, `<span class="i">${i}</span><span class="a">${a}</span><b>${v}</b>`, 1600);
-    r.style.setProperty('--c', c);
-    return r;
-  }));
-  rr.forEach((r, i) => show(t + 0.5 + i * 0.55, r, { dx: -18, dy: 0, d: 0.35 }));
-  const warn = keep(div(L, 'warnflag', 1390, 270 + 6 * 76 + 13, '⚠ 实战最常见'));
-  pop(t + 6.2, warn, { s: 0.6 });
-  tl.to(rr[6], { boxShadow: `0 0 0 3px ${C.gone}, var(--shadow)`, duration: 0.3 }, t + 6.2);
+  const wf = keep(div(L, 'warnflag', 1010, 516, '⚠ 实战最常见'));
+  pop(t + 6.4, wf, { s: 0.6 });
+  tl.to(kinds[1], { boxShadow: `0 0 0 3px ${C.gone}, var(--shadow)`, duration: 0.3 }, t + 6.4);
 
   // ================= a_strong: strong skipping =================
   t = vs('a_strong') - 0.2;
@@ -85,7 +65,7 @@ H.scene('kA', (L) => {
   // ================= a_gen: generated code =================
   t = vs('a_gen') - 0.2;
   clear(t);
-  head('a_gen', '打开门看看', '编译器生成的代码：<em>$dirty</em> 与 <em>shouldExecute</em>');
+  head('a_gen', '这扇门在代码里长什么样', '编译器生成的代码：<em>$dirty</em> 与 <em>shouldExecute</em>');
   const gen = codeBox(L, `
 fun Badge(style: UnstableStyle, $composer: Composer, $changed: Int) {
     $composer.startRestartGroup(-1188042364)
@@ -105,9 +85,9 @@ fun Badge(style: UnstableStyle, $composer: Composer, $changed: Int) {
 }`, { x: 120, y: 270, w: 1240, fs: 21, title: '反编译后的 Badge() · Kotlin 2.4.21' });
   keep(gen.el);
   show(t + 0.3, gen.el, { dy: 16 });
-  const G = [[4, 6, C.a1, '① 比较', '调用方没传比较结果，就自己比：<br><code>changedInstance</code> → 置“不同”或“相同”'],
+  const G = [[4, 6, C.a1, '① 比较', '调用方没给结论，就自己比：<br>稳定 → <code>changed</code>（equals）<br>不稳定 → <code>changedInstance</code>（===）'],
     [7, 12, C.keep, '② 门', '有参数“不同”，或现在不许跳过 → 执行<br>否则 <code>skipToGroupEnd()</code>，一行都不跑'],
-    [13, 15, C.upd, '③ 重启入口', '失效后，单独重新调用自己<br><code>$changed or 1</code>：强制执行']];
+    [5, 5, C.gone, 'equals 还是 ===', '内容一样、但新 new 出来的对象：<br><code>equals</code> → 相同 ✓　<code>===</code> → 不同 ✗']];
   G.forEach(([a, b, c, k, d], i) => {
     const h = keep(gen.hl(a, b, c));
     const n = keep(div(L, 'gnote', 1400, [330, 560, 790][i], `<b>${k}</b><span>${d}</span>`));
@@ -116,64 +96,6 @@ fun Badge(style: UnstableStyle, $composer: Composer, $changed: Int) {
     fade(tt, h, 1, 0.3);
     show(tt + 0.1, n, { dx: -16, dy: 0 });
   });
-
-  // ================= a_bits: $changed =================
-  t = vs('a_bits') - 0.2;
-  clear(t);
-  head('a_bits', '$changed：调用方传下来的状态位', '每个参数 <em>3 个比特</em>，最低位是“强制执行”');
-  const bits = keep(H.bitfield(L, 300, 380, [
-    { label: '… 参数 1', bits: ['0', '0', '0'], color: C.a2 },
-    { label: '参数 0（style）', bits: ['0', '0', '0'], color: C.a1 },
-    { label: '强制', bits: ['0'], color: C.gone },
-  ], { cw: 84, gap: 40 }));
-  const bitHeads = [...new Set(bits.map((b) => b.head))];
-  keep(bitHeads);
-  bitHeads.forEach((h, i) => show(t + 0.4 + i * 0.1, h, { dy: 10 }));
-  bits.forEach((b, i) => show(t + 0.4 + i * 0.05, b, { dy: 10 }));
-  const sub = keep(div(L, 'note', 300, 300, ''));
-  const rows = [
-    ['000', 'Uncertain', '调用方也不知道', '被调用方自己比', C.col],
-    ['001', 'Same', '父组件已确认没变', '不用比 · <b>比较传播</b>', C.keep],
-    ['010', 'Different', '父组件已确认变了', '不用比，直接执行', C.gone],
-    ['011', 'Static', '字面量、常量', '永远不比，<b>连 slot 都不占</b>', C.a1],
-    ['1xx', '不稳定标记', '调用方传入的值不稳定', '运行时决定 equals 还是 ===', C.upd],
-  ];
-  const tbl = keep(rows.map(([b, n, w, d, c], i) => {
-    const r = div(L, 'bitrow', 300, 520 + i * 84, `<code>${b}</code><b>${n}</b><span>${w}</span><em>${d}</em>`, 1320);
-    r.style.setProperty('--c', c);
-    return r;
-  }));
-  rows.forEach(([b], i) => {
-    const tt = t + 1.4 + i * 1.25;
-    show(tt, tbl[i], { dx: -14, dy: 0, d: 0.35 });
-    const v = b === '1xx' ? ['1', '0', '0'] : b.split('');
-    v.forEach((ch, k) => H.swap(tt, bits[3 + k], ch, { sfx: false }));
-    tl.to(bits.slice(3, 6), { boxShadow: `0 0 0 3px ${rows[i][4]}, 0 10px 28px rgba(28,37,54,.08)`, duration: 0.2 }, tt);
-  });
-
-  // ================= a_cmp: equals vs === =================
-  t = vs('a_cmp') - 0.2;
-  clear(t);
-  head('a_cmp', '源码里怎么比？其实就两行', '<em>changed</em> 用 equals，<em>changedInstance</em> 用 ===');
-  const rt = codeBox(L, `
-override fun changed(value: Any?): Boolean =
-    if (nextSlot() != value) { updateValue(value); true } else false
-
-override fun changedInstance(value: Any?): Boolean =
-    if (nextSlot() !== value) { updateValue(value); true } else false`, { x: 120, y: 270, w: 1100, fs: 22, title: 'ComposerImpl.kt · runtime 1.13.0' });
-  keep(rt.el);
-  show(t + 0.3, rt.el, { dy: 14 });
-  const hA = keep(rt.hl(2, 2, C.keep)), hB = keep(rt.hl(5, 5, C.gone));
-  fade(t + 1.0, hA, 1); fade(t + 1.6, hB, 1);
-  const old = keep(blk(L, 'StableStyle("badge", 0xFF3B82F6)<small>SlotTable 里，上一次的参数</small>', 160, 620, C.col, { fs: 24, w: 560 }));
-  const neu = keep(blk(L, 'StableStyle("badge", 0xFF3B82F6)<small>这一次，新 new 出来的</small>', 160, 780, C.a1, { fs: 24, w: 560 }));
-  show(t + 2.2, old, { dx: -20, dy: 0 }); show(t + 2.5, neu, { dx: -20, dy: 0 });
-  const eqA = keep(div(L, 'verdict', 860, 640, '<code>equals</code><b>相同 ✓</b><small>内容一样 → 跳过</small>'));
-  const eqB = keep(div(L, 'verdict', 860, 790, '<code>===</code><b>不同 ✗</b><small>不是同一个对象 → 执行</small>'));
-  eqA.style.setProperty('--c', C.keep); eqB.style.setProperty('--c', C.gone);
-  pop(t + 3.3, eqA, { s: 0.8 }); pop(t + 3.9, eqB, { s: 0.8 });
-  const why = keep(div(L, 'bigq', 1360, 690, '用哪一个？<br><b>就是前面的稳定性</b>'));
-  show(t + 5.2, why, { dx: -20, dy: 0 });
 
   // ================= a_quiz =================
   t = vs('a_quiz') - 0.2;
@@ -229,7 +151,7 @@ data class UnstableStyle(
   fade(t + 0.7, hlRun, 0.9, 0.3);
   show(t + 0.8, runMarks, { st: 0.12, dx: -10, dy: 0 });
   show(t + 2.4, ansB, { dx: 20, dy: 0 });
-  const right = keep(div(L, 'note', 1250, 850, '<b style="color:var(--a2)">你想对了吗？</b><br>接下来：现场验证，再逐个拆原因'));
+  const right = keep(div(L, 'note', 1250, 850, '<b style="color:var(--a2)">你想对了吗？</b><br>口说无凭，现场跑一遍'));
   show(t + 4.2, right, { dy: 10 });
 
   // ================= a_live: the same counter, two compilations =================
@@ -322,33 +244,6 @@ Tags(all.filter { it.isNotEmpty() })
   keep(snips.map((c) => c.el));
   [tp1, tp2, tp3].forEach((c, i) => { show(t + 0.4 + i * 2.4, snips[i].el, { dy: 12 }); show(t + 0.8 + i * 2.4, c, { dy: 18 }); });
 
-  // ================= a_report =================
-  t = vs('a_report') - 0.2;
-  clear(t);
-  head('a_report', '别猜，让编译器把判定打印出来', 'Compose Compiler <em>Reports</em>');
-  const g1 = codeBox(L, `
-composeCompiler {
-    reportsDestination = layout.buildDirectory.dir("compose-reports")
-    metricsDestination = layout.buildDirectory.dir("compose-metrics")
-}`, { x: 120, y: 280, w: 1000, fs: 22, title: 'build.gradle.kts' });
-  const g2 = codeBox(L, `
-unstable class UnstableStyle {
-  stable val label: String
-  stable var tint: Long
-  <runtime stability> = Unstable
-}`, { x: 120, y: 560, w: 760, fs: 21, title: '*-classes.txt' });
-  const g3 = codeBox(L, `
-restartable skippable fun MessageRow(
-  unstable message: Message
-)
-restartable skippable fun Tags(
-  tags: List<String>          // 空白 = 编译期说不准
-)`, { x: 920, y: 560, w: 880, fs: 21, title: '*-composables.txt' });
-  keep(g1.el, g2.el, g3.el);
-  show(t + 0.3, g1.el, { dy: 14 }); show(t + 1.4, g2.el, { dy: 14 }); show(t + 2.6, g3.el, { dy: 14 });
-  const kw = keep(div(L, 'note', 1180, 300, '<b>restartable</b> 有重启入口<br><b>skippable</b> 能跳过<br><b>stable / unstable</b> / 空白 = 说不准'));
-  show(t + 0.8, kw, { dx: -14, dy: 0 });
-
   // ================= c_case: the case =================
   t = vs('c_case') - 0.2;
   clear(t);
@@ -368,7 +263,7 @@ restartable skippable fun Tags(
   hide(t, all.filter((x) => x !== raw.box)); all.length = 0; keep(raw.box);
   head('c_diag', '排查三步', '看计数 → 看报告 → <em>找原因</em>');
   const d1 = card(`<h3>1 · 看计数</h3><p>Layout Inspector → Show Recomposition Counts</p><div class="insp"><span>MessageRow</span><b class="hot">↻ 240</b><em>跳过 0</em></div>`, 120, 290, 1100, C.a1);
-  const d2 = card(`<h3>2 · 看报告</h3><pre class="mini-code">restartable skippable fun MessageRow(
+  const d2 = card(`<h3>2 · 看报告<small>composeCompiler { reportsDestination = … } → *-composables.txt</small></h3><pre class="mini-code">restartable skippable fun MessageRow(
   <b class="hot">unstable</b> message: Message      // 能跳过，但用 ===
 )</pre>`, 120, 500, 1100, C.upd);
   const d3 = card(`<h3>3 · 找原因</h3><pre class="mini-code">// :model 模块 —— 没有 Compose 编译器

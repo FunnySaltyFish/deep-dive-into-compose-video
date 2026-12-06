@@ -1,4 +1,4 @@
-/* 深挖二：LinkBuffer —— 内存布局、反转对比、真机数据、怎么打开 */
+/* SlotTable 段里的一页：LinkBuffer —— 反转一个列表，搬家 vs 改链接 */
 H.scene('kB', (L) => {
   const { tl, C, el, div, overlay, svgEl, vs, show, pop, hide, fade, path, drawIn, travel, blk, tag, codeBox, swap, IR } = H;
   const ov = overlay(L);
@@ -7,36 +7,9 @@ H.scene('kB', (L) => {
   const clear = (t) => { hide(t, all.slice()); all.length = 0; };
   const head = (id, k, h) => keep(H.heading(L, vs(id) + 0.05, k, h, { color: C.upd }));
 
-  // ================= b_struct: memory layout =================
-  let t = vs('b_struct');
-  head('b_struct', '两种 SlotTable，在内存里长什么样', '多花 <em>1 个 Int</em>，换来“放在哪儿都行”');
-  const F1 = [['key', C.col], ['flags', C.col], ['parent', C.a1], ['size', C.gone], ['data', C.col]];
-  const F2 = [['key', C.col], ['next', C.keep], ['parent', C.a1], ['child', C.keep], ['flags', C.col], ['slotRange', C.col]];
-  const row = (y, title, sub, F, color) => {
-    const h = keep(div(L, 'structh', 140, y, `<b>${title}</b><small>${sub}</small>`));
-    h.style.setProperty('--c', color);
-    const cells = keep(F.map(([n, c], i) => { const e = div(L, 'field', 560 + i * 200, y, n, 188, 76); e.style.setProperty('--c', c); return e; }));
-    return [h, cells];
-  };
-  const [h1, c1] = row(310, 'GapBuffer', '每个 group 5 个 Int', F1, C.gone);
-  const [h2, c2] = row(560, 'LinkBuffer', '每个 group 6 个 Int', F2, C.keep);
-  show(t + 0.3, h1, { dx: -16, dy: 0 });
-  c1.forEach((c, i) => pop(t + 0.5 + i * 0.1, c, { s: 0.7, sfx: false }));
-  const n1 = keep(div(L, 'note', 560, 410, '位置 = 数组下标 · 子树靠 <b style="color:var(--gone)">size</b> 表示 → <b>整棵子树必须连续</b>'));
-  show(t + 1.6, n1, { dy: 8 });
-  show(t + 3.0, h2, { dx: -16, dy: 0 });
-  c2.forEach((c, i) => pop(t + 3.2 + i * 0.1, c, { s: 0.7, sfx: false }));
-  [1, 3].forEach((k) => tl.to(c2[k], { boxShadow: `0 0 0 4px ${C.keep}, 0 10px 24px rgba(13,148,136,.25)`, duration: 0.3 }, t + 4.2));
-  const n2 = keep(div(L, 'note', 560, 660, '孩子是链表（<b style="color:var(--keep)">child</b> → <b style="color:var(--keep)">next</b> → …）· 删掉的 group 进 <b>free list</b> · slots <b>bump 分配</b>，不够再压缩'));
-  show(t + 4.6, n2, { dy: 8 });
-  const src = keep(div(L, 'note', 140, 930, 'Compose Runtime 1.13.0 · <code>SlotTable</code>（GapBuffer）与 <code>LinkBuffer</code>'));
-  src.style.fontSize = '19px';
-  show(t + 5.4, src, { dy: 6 });
-
   // ================= b_rev: reverse, side by side =================
-  t = vs('b_rev') - 0.2;
-  clear(t);
-  head('b_rev', '反转一个列表', 'GapBuffer <em>搬家</em>，LinkBuffer <em>改链接</em>');
+  let t = vs('b_rev');
+  head('b_rev', '新一代 SlotTable · LinkBuffer · 反转一个列表', 'GapBuffer <em>搬家</em>，LinkBuffer <em>改链接</em>');
   // GapBuffer: groups with subtrees of different sizes, laid out contiguously
   const G = [['A', 2, C.a1], ['B', 1, C.a2], ['C', 4, C.a3], ['D', 1, C.keep], ['E', 3, C.gone]];
   const U = 78, GX = 470, GY = 320;
@@ -89,57 +62,6 @@ H.scene('kB', (L) => {
   const lc = keep(div(L, 'copyc', 1100, LY + 130, '改 <b>5</b> 个链接 · 复制 <b>0</b>'));
   lc.style.setProperty('--c', C.keep);
   show(T2 + 1.5, lc, { dx: -10, dy: 0 });
-  const fair = keep(div(L, 'depnote', 140, 940, '公平地说：组合大多是<b>从头到尾顺序读写</b>，连续内存最快 —— 这正是 gap buffer 当初被选中的原因', 1640));
+  const fair = keep(div(L, 'depnote', 140, 940, '真机 · 600 行反转：<b>112 ms → 7.8 ms</b>　·　Compose 1.13.0 里默认<b>关闭</b>，仍是实验性 API　·　能马上做的：<b>列表给稳定的 key</b>', 1640));
   show(T2 + 2.6, fair, { dy: 8 });
-
-  // ================= b_bench =================
-  t = vs('b_bench') - 0.2;
-  clear(t);
-  head('b_bench', '真机实测 · 600 个带 key 的行 · release + R8', '反转：<em>112.3 → 7.8 ms</em>，14 倍');
-  const ops = [['反转', 112.3, 7.8, '14×'], ['删前 100 / 加回', 82.2, 9.9, '8×'], ['末尾移到开头', 4.45, 3.11, ''], ['只改文字（对照）', 17.2, 23.2, '略慢']];
-  const bb = [];
-  ops.forEach(([n, g, l, r], i) => {
-    const y = 300 + i * 158;
-    const lb = keep(div(L, 'opname', 140, y + 18, `${n}${r ? `<em>${r}</em>` : ''}`));
-    const rows = H.bars(L, 480, y, 1240, [{ label: 'GapBuffer', v: g, color: C.gone, text: `${g} ms` }, { label: 'LinkBuffer', v: l, color: C.keep, text: `${l} ms` }], { lw: 160, rh: 58, max: 112.3 });
-    keep(rows, lb);
-    bb.push([lb, rows]);
-  });
-  bb.forEach(([lb, rows], i) => { show(t + 0.5 + i * 1.1, lb, { dx: -10, dy: 0 }); rows.forEach((r, k) => r.grow(t + 0.6 + i * 1.1 + k * 0.2)); });
-  const bn = keep(div(L, 'note', 140, 960, '重组 + 应用耗时中位数 · 非 Lazy 的 Column（刻意放大的重排场景）· <b>没有结构变化时没有优势</b>'));
-  bn.style.fontSize = '20px';
-  show(t + 5.0, bn, { dy: 6 });
-
-  // ================= b_how =================
-  t = vs('b_how') - 0.2;
-  clear(t);
-  head('b_how', '想试试？', 'R8 包里，<em>运行时开关是无效的</em>');
-  const k1 = codeBox(L, `
-// 必须在第一次 setContent 之前，之后不能再改
-ComposeRuntimeFlags.isLinkBufferComposerEnabled = true
-setContent { App() }`, { x: 120, y: 290, w: 860, fs: 21, title: 'debug · MainActivity.kt' });
-  const k2 = codeBox(L, `
--assumevalues public class
-        androidx.compose.runtime.ComposeRuntimeFlags {
-    static boolean isLinkBufferComposerEnabled()
-        return true;
-}`, { x: 120, y: 520, w: 860, fs: 20, title: 'release · proguard-linkbuffer.pro' });
-  keep(k1.el, k2.el);
-  show(t + 0.3, k1.el, { dy: 14 }); show(t + 1.4, k2.el, { dy: 14 });
-  const exp = keep(div(L, 'card2', 1040, 290, `<h3>踩坑实测</h3><p>开启 R8 的 release 包里，代码里赋值 <code>= true</code> 后，实际跑的<b>依然是 GapBuffer</b>。</p><p>原因：R8 混淆优化时 getter 会直接返回默认值，<b>运行时赋值失效</b>，只能靠左侧的 R8 <code>-assumevalues</code> 规则开启。</p>`, 760));
-  exp.style.setProperty('--c', C.gone);
-  show(t + 2.6, exp, { dx: 16, dy: 0 });
-  const now = keep(div(L, 'depnote', 120, 860, '<b>现状</b>：截至 Compose 1.13.0，默认仍为<b>关闭</b>状态，属于 <code>@ExperimentalComposeApi</code>', 1680));
-  show(t + 4.2, now, { dy: 8 });
-
-  // ================= b_take =================
-  t = vs('b_take') - 0.2;
-  clear(t);
-  const tk = H.takeaway(L, [
-    ['列表一定给稳定的 key', 'key 让 Compose 认出“同一个 group 换了位置”，才能只改链接 —— GapBuffer 下一样重要'],
-    ['大量重排的页面，评估 LinkBuffer', 'debug 里开开关对比，release 用 R8 规则；它仍是实验性的，先别无脑全开'],
-  ], 260, 300, 1400);
-  keep(tk.card);
-  show(t + 0.3, tk.card, { dy: 20 });
-  tk.rows.forEach((r, i) => show(t + 0.9 + i * 0.9, r, { dx: -14, dy: 0 }));
 });

@@ -1,4 +1,4 @@
-/* 收尾：6 件事 · 4 句话 · 谢谢 */
+/* 收尾：6 件事 · 谢谢 */
 H.scene('kZ', (L) => {
   const { tl, C, el, div, vs, show, pop, hide, IR } = H;
   const all = [];
@@ -14,22 +14,13 @@ H.scene('kZ', (L) => {
     ['不要原地修改传给 Composable 的对象', 'Strong skipping 下会跳过、显示旧值：copy() 或放进 State', C.gone],
     ['高频变化，推迟读取', '传 () -> T，在 offset { } / graphicsLayer { } / drawBehind { } 里读', C.upd],
     ['自定义 Modifier 用 Modifier.Node', '只组合现有修饰符就写普通扩展函数；别用不带 key 的 composed', C.a2],
-    ['列表给 key，大量重排评估 LinkBuffer', 'debug 开开关对比，release 用 R8 规则；仍是实验性的', C.a3],
+    ['列表给稳定的 key', '让 Compose 认出“同一个东西换了位置”：GapBuffer 和 LinkBuffer 下都重要', C.a3],
   ];
   items.forEach(([a, b, c], i) => {
     const x = 140 + (i % 2) * 830, y = 290 + Math.floor(i / 2) * 230;
     const e = keep(div(L, 'todo', x, y, `<span>${i + 1}</span><div><b>${a}</b><small>${b}</small></div>`, 790));
     e.style.setProperty('--c', c);
     show(t + 0.5 + i * 0.7, e, { dy: 14 });
-  });
-
-  // ================= z_four =================
-  t = vs('z_four') - 0.2;
-  clear(t);
-  const S = [['读在哪里，', '哪里重来'], ['用 equals 还是 ===，', '由类型决定'], ['Modifier ', '要能比较'], ['先 release + R8，', '再谈性能']];
-  S.forEach(([a, b], i) => {
-    const e = keep(div(L, 'four', 0, 220 + i * 170, `${a}<em>${b}</em>`, 1920));
-    show(t + 0.3 + i * 0.8, e, { dy: 20, d: 0.6 });
   });
 
   // ================= z_thanks =================

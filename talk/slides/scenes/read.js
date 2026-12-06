@@ -1,4 +1,4 @@
-/* 深挖四：读取位置 —— 同一个进度条，在函数体里读 vs 在 drawBehind 里读 */
+/* 深挖三：读取位置 —— 同一个进度条，在函数体里读 vs 在 drawBehind 里读 */
 H.scene('kD', (L) => {
   const { tl, C, el, div, vs, show, pop, hide, IR } = H;
   const all = [];

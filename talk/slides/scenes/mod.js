@@ -1,4 +1,4 @@
-/* 深挖三：自己写 Modifier —— composed 还是 Modifier.Node */
+/* 深挖二：自己写 Modifier —— composed 还是 Modifier.Node */
 H.scene('kC', (L) => {
   const { tl, C, el, div, overlay, vs, show, pop, hide, fade, path, drawIn, travel, blk, tag, codeBox, swap, IR } = H;
   const ov = overlay(L);

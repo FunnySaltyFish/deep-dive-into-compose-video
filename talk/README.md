@@ -1,18 +1,17 @@
 # 探微 Compose：从点下按钮到页面加一，背后发生了什么
 
-Kotlin 2026 中文开发者大会 · 线上专场 · 40 分钟（计划 39.5 分钟，讲稿估算约 35 分钟，余量留给小测验和现场演示）
+Kotlin 2026 中文开发者大会 · 线上专场 · 40 分钟（各段计划合计 35 分钟，讲稿按每分钟 260 字估算约 32 分钟，余量留给小测验、现场演示和提问）
 
-幻灯片直接复用已发布视频 `videos/compose-click/anim` 的场景和动画，换成浅色主题，再沿着这次点击停下来深挖四处：
+幻灯片直接复用已发布视频 `videos/compose-click/anim` 的场景和动画，换成浅色主题，再沿着这次点击停下来深挖三处：
 
 | 段落 | 内容 | 计划 |
 | --- | --- | --- |
-| 开场 | 浏览器里跑的真 Compose 计数器 · 版本 · 路线图 | 2.5′ |
-| 旅程（原视频精华，约 10 分钟，分四段穿插） | 点击 → 状态 → 调度 → 重组 → SlotTable → 应用 → Modifier → 布局绘制 | 10′ |
-| ★ 跳过判定与稳定性 | `$changed` / `$dirty` · equals 与 === · Stability.kt 推断顺序 · Strong Skipping · 同一份源码编译两次的现场对照 · 实战：数据层模块导致列表全量重组 | 12.5′ |
-| ★ LinkBuffer | 内存布局 · 反转对比 · 真机数据 · R8 下怎么打开 | 4.5′ |
-| ★ 自己写 Modifier | 普通扩展函数 / composed / Modifier.Node · 现场对照 · 真机数据 | 5′ |
-| ★ 读取位置 | 函数体读 vs drawBehind 读（现场） | 2.5′ |
-| 收尾 | 6 件事 · 4 句话 | 2.5′ |
+| 开场 | 浏览器里跑的真 Compose 计数器 · 版本 · 路线图 | 2′ |
+| 旅程（原视频精华，分四段穿插） | 点击 → 状态 → 调度 → 重组 → SlotTable（含一页 LinkBuffer）→ 应用 → Modifier → 布局绘制 | 13′ |
+| ★ 跳过判定与稳定性 | Stability 三类 · Strong Skipping · `changed` / `changedInstance` 与 `shouldExecute` · 小测验与同一份源码编译两次的现场对照 · 实战：数据层模块导致列表全量重组 | 11′ |
+| ★ 自己写 Modifier | 普通扩展函数 / composed / Modifier.Node · 现场对照 · 真机数据 | 4.5′ |
+| ★ 读取位置 | 函数体读 vs drawBehind 读（现场）· inline 不是重组作用域 | 2.5′ |
+| 收尾 | 6 条实践建议 | 2′ |
 
 ```text
 talk/
@@ -25,7 +24,7 @@ talk/
     review.js     ?review 留言面板
     server/       留言服务（零依赖 Node）
     kit.js        现场 Compose 嵌入、录屏、标题、结论卡片、柱状图等
-    scenes/       深挖场景（open / skip / link / mod / read / end）
+    scenes/       讲稿自己的场景（open / skip / link / mod / read / end；link 是 SlotTable 段里的一页 LinkBuffer）
     theme.css     视频组件的浅色主题
   demo/         KMP Demo App：Android 跑真机数据，web / webClassic 是嵌进幻灯片的 Compose for Web
 ```
@@ -65,10 +64,10 @@ npm start            # 在仓库根目录起静态服务，打开 http://localho
 
 ### 备注与留言
 
-- **备注**：每页的“本页要点”在 `slides/notes.js`（按该页第一个 cue id），下面接着是讲稿或原视频旁白（来自 `plan.js` / 视频脚本）。视频片段如果在 `notes.js` 的 `TALK_SCRIPT` 里写了自己的讲稿，就显示讲稿，原视频旁白缩小放在下面作参考；演讲者视图同样显示这份讲稿。
+- **备注**：每页的“本页要点”在 `slides/notes.js`（按该页第一个 cue id），下面接着是讲稿：深挖页的讲稿在 `plan.js`，视频片段的讲稿在 `notes.js` 的 `TALK_SCRIPT`（原视频旁白缩小放在下面作参考）。演讲者视图显示同一份讲稿。
 - **留言**：地址加 `?review`（如 `…/talk/slides/?review#21`），右侧中部出现留言按钮；第一次留言填昵称，之后记在浏览器里。评审者也能打开备注看每页要讲什么。需要留言服务，见 [slides/server/README.md](slides/server/README.md)，本地用 `npm run review`。
 
-URL 里的 `#29` 表示第 29 步。视频片段默认以 1.3 倍速播放（`plan.js` 的 `videoRate`），演讲者视图里会显示原视频旁白，用自己的话讲即可；深挖部分显示的是讲稿。
+URL 里的 `#29` 表示第 29 步。视频片段默认以 1.3 倍速播放（`plan.js` 的 `videoRate`），每一页都有自己的讲稿。
 
 ### 现场 Compose 嵌入
 

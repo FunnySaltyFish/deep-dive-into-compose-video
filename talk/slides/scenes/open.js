@@ -9,7 +9,7 @@ H.scene('k0', (L) => {
   kick.style.cssText += 'font-size:26px;color:var(--keep);font-weight:600;letter-spacing:.12em';
   const title = div(L, 'covert', 146, 300, '探微 Compose');
   const sub = div(L, 'coversub', 150, 470, '从点下按钮到页面加一，<br>背后发生了什么');
-  const tags = div(L, 'covertags', 150, 650, ['跳过判定', '稳定性', 'LinkBuffer', 'Modifier.Node', '真机数据'].map((x) => `<span>${x}</span>`).join(''));
+  const tags = div(L, 'covertags', 150, 650, ['跳过判定', '稳定性', 'Modifier.Node', '读取位置', '真机数据'].map((x) => `<span>${x}</span>`).join(''));
   const who = div(L, 'coverwho', 150, 800, '<b>FunnySaltyFish</b><span>Kotlin 2.4.21 · Compose 1.13.0</span>');
   show(t0, kick, { dy: 10 });
   show(t0 + 0.1, title, { dy: 30, d: 0.8, ease: 'expo.out' });
@@ -53,7 +53,7 @@ H.scene('k0', (L) => {
   // to avoid flashing o_live's phone when jumping back from c05 to o_map.
   tl.set([phone, liveTag, liveNote, ...marks], { opacity: 0 }, vs('o_map') - 0.25);
   const t3 = vs('o_map') - 0.2;
-  H.heading(L, t3 + 0.1, '今天的路线', '沿着一次点击走完全程，<em>停下来挖四处</em>');
+  H.heading(L, t3 + 0.1, '今天的路线', '沿着一次点击走完全程，<em>停下来挖三处</em>');
   const ST = ['点击', '状态', '调度', '重组', 'SlotTable', '应用', 'Modifier', '布局', '绘制'];
   const X0 = 170, GX = 197, Y = 470;
   const line = path(ov, `M${X0 - 40},${Y} L${X0 + GX * 8 + 40},${Y}`, C.edge2, { w: 6 });
@@ -64,8 +64,8 @@ H.scene('k0', (L) => {
     return d;
   });
   // [station, name, desc, card x, card y] — two rows so the drop lines never cross a card
-  const DIG = [[3, '跳过判定', '$changed · 稳定性 · Strong Skipping · 实战排查', 430, 760], [4, 'LinkBuffer', '新一代 SlotTable · 真机实测', 860, 590],
-    [6, '写 Modifier', 'composed vs Modifier.Node', 1190, 760], [8, '读取位置', '读在哪里，哪里重来', 1510, 590]];
+  const DIG = [[3, '跳过判定', '稳定性 · Strong Skipping · 实战排查', 430, 760],
+    [6, '写 Modifier', 'composed vs Modifier.Node', 1080, 590], [8, '读取位置', '读在哪里，哪里重来', 1510, 760]];
   DIG.forEach(([k, name, desc, cx, cy], j) => {
     const x = X0 + k * GX;
     const p = path(ov, `M${x},${Y + 18} L${x},${cy - 6}`, C.upd, { w: 3, dash: '6 7' });
@@ -75,6 +75,6 @@ H.scene('k0', (L) => {
     show(tt + 0.15, d, { dy: 12 });
     tl.to(stations[k], { '--c': C.upd, duration: 0.2 }, tt);
   });
-  const legend = div(L, 'note', 120, 610, '<b>主线</b><br>沿着一次点击走完全程<br><br><b style="color:var(--upd)">深挖 × 4</b><br>停下来看原理和实战<br>每处都落回日常怎么写');
+  const legend = div(L, 'note', 120, 610, '<b>主线</b><br>沿着一次点击走完全程<br><br><b style="color:var(--upd)">深挖 × 3</b><br>停下来看原理和实战<br>每处都落回日常怎么写');
   show(t3 + 4.2, legend, { dy: 10 });
 });

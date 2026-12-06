@@ -3,125 +3,237 @@
    reviewer can tell what a page is meant to say without hearing the talk. */
 window.TALK_NOTES = {
   // 开场
-  o_cover: '封面与自我介绍。抛出主题：点一下按钮、数字加一，背后发生了什么。说明全场基于 Kotlin 2.4.21 / Compose 1.13.0。',
-  o_live: '现场演示：手机里跑的是 Compose for Web 编译的真 Compose。点 +1，让观众先看到这次点击的“结果”。',
-  c04: '用原视频的开场把问题聚焦：手指按下到画面刷新，这一瞬间里发生了什么。',
-  o_map: '路线图：主线沿着点击走完全程，途中停下来深挖四处（跳过判定、LinkBuffer、Modifier.Node、读取位置），每处都落到日常写法。',
+  o_cover: '自我介绍，抛出主题：点一下按钮、数字加一，背后发生了什么。说明版本：Kotlin 2.4.21 / Compose 1.13.0。',
+  o_live: '现场演示：幻灯片里跑的是 Compose for Web 编译的真 Compose。点 +1，先让大家看到这次点击的结果。',
+  c04: '把问题聚焦到这一瞬间：从手指按下到画面刷新，Compose 做了什么。',
+  o_map: '路线图：主线沿着点击走完全程，途中深挖三处（跳过判定、写 Modifier、读取位置），每处都落到日常写法。',
 
   // 01 旅程 · 从点击到重组
-  c06: '介绍贯穿全场的示例代码：Counter 用 remember 保存 count，Column 里有卡片、分支文字和 +1 按钮。',
-  c09: '建立心智模型：屏幕上的每个方块都是 LayoutNode，按父子关系组成 UI 树。',
-  c11: '再点一次，对比 UI 树的变化：分支被替换，但卡片节点被复用、只改了内容。后面要解释“凭什么”。',
-  p01: '点击的入口：整个 Compose 界面只有一个 View（AndroidComposeView），按钮、卡片都不是 View。',
-  p07: '真正处理点击的是 clickable 留在节点上的 ClickableNode（为深挖三埋伏笔）。',
+  c06: '贯穿全场的示例代码：Counter 用 remember 保存 count，Column 里有卡片、分支文字和 +1 按钮。',
+  c09: '心智模型：屏幕上的每个方块都是 LayoutNode，按父子关系组成 UI 树。',
+  c11: '再点一次，看 UI 树的变化：分支被替换，卡片节点被复用、只改了内容。引出问题：Compose 怎么决定留哪些、换哪些。',
+  p01: '整个 Compose 界面只有一个 View（AndroidComposeView）；事件转成指针事件后，沿 LayoutNode 树做命中测试。',
+  p07: '真正处理点击的是 clickable 留在节点上的 ClickableNode。后面讲 Modifier.Node 时会再提到它。',
   p10: '点击最终调用的就是我们传入的 increment。',
-  s01: 'increment 只做一件事：count.intValue += 1；它捕获的是状态对象，不是当时读到的数字。',
-  s03: 'count 是 SnapshotMutableIntStateImpl：对象只是个“外壳”，从头到尾不换；真正的值放在它挂着的 StateRecord 里。',
-  s04: '读：readable() 取当前快照可见的那条记录；写：先比较新旧值，不同才写进可写的记录。',
-  s05: '为什么值不直接存在对象上：一个对象挂一串记录（每条带 snapshotId），不同快照各看各的版本，类似数据库 MVCC。',
-  s06: '强调：写完之后屏幕没变，Counter 也还没重新执行——写入本身不触发重组。',
-  s07: '对象里只有记录链，没有订阅者列表，所以它不知道谁在用它；依赖是组合时通过快照的 readObserver 记在组合自己的表里。',
-  s08: '回到第一次组合：读取 count.intValue 时 readable() 通知 readObserver，并登记到当前 RecomposeScope（Counter 的函数体）。',
-  s10: '结论：只有 Counter 读了 count，下面的卡片和文字拿到的是普通值，依赖只登记在 Counter 上。',
-  d01: '写入之后谁去通知？全局写入观察者（GlobalSnapshotManager）发信号，主线程协程统一调用 sendApplyNotifications；连续写多次只合并成一次通知。',
-  d04: 'Recomposer 收到 changed = { count }，交给 Composition 查 observations 表，把读过 count 的 Counter 作用域标记为失效——到这里仍然只是记账，屏幕没变。',
-  d07: '调度：通过帧时钟向 Choreographer 预约下一帧；没有失效就不做全量扫描。',
-  d09: '下一帧到来，Recomposer 开启可变快照重新执行失效作用域，这就是重组。',
-  r01: '抛出问题：Counter 重新执行时，remember 凭什么能拿回同一个 count，而不是新建一个？',
-  r02: '答案在编译器：给每个 Composable 加上 Composer 参数，包进 startRestartGroup，remember 变成读写缓存。',
-  r08: '第二次执行时 Composer 沿旧表逐格对照，同一位置有值就直接取回。',
-  r12: '调用位置就是身份；同时区分 group 和重组作用域：带 RC 的 6 行能单独重组/跳过，Column、ReusableContent（inline）和 if 分支属于 Counter。',
+  s01: 'increment 只做一件事：count.intValue += 1。它捕获的是状态对象，不是当时读到的数字。',
+  s03: 'count 是 SnapshotMutableIntStateImpl：对象只是外壳，从头到尾不换；值放在它挂着的 StateRecord 里。',
+  s04: '读：取当前快照可见的记录；写：新旧值不同才写入。写入相同的值，后面的流程都不会发生。',
+  s05: '记录 + 快照让不同快照各看各的版本（类似数据库事务）。写完之后屏幕没变；状态对象也不知道谁在用它。',
+  s08: '依赖是在第一次组合时记下的：读取 count.intValue 被观察到，登记到当前 RecomposeScope（Counter 的函数体）。',
+  s10: '只有 Counter 读了 count；卡片和文字拿到的是普通值，依赖只登记在 Counter 上。',
+  d01: 'GlobalSnapshotManager 观察所有写入，发信号让主线程统一处理；一次点击改多个状态，也只通知一次。',
+  d04: 'Recomposer 拿到 changed = { count }，查表找到 Counter，标记失效。到这里仍然只是记账，屏幕没变。',
+  d07: 'Recomposer 向 Choreographer 预约下一帧；没有失效的作用域就什么都不做。',
+  d09: '下一帧到来，Recomposer 在可变快照里重新执行失效的作用域，这就是重组。',
+  r01: '问题：Counter 重新执行时，remember 凭什么能拿回同一个 count？',
+  r02: '编译器改写每个 Composable：加 Composer 参数，包进 startRestartGroup / endRestartGroup，remember 变成读写缓存。',
+  r08: 'SlotTable 是组合的记忆；第二次执行时 Composer 沿旧表逐格对照，同位置有值就直接取回。',
+  r12: '调用位置就是身份。标 RC 的行是重组作用域，能单独重来、能跳过；Column、if 分支是 inline，属于 Counter。引出深挖一。',
 
   // 02 ★ 跳过判定与稳定性
-  a_q: '深挖一的问题：Counter 重组后，子组件要不要跟着执行？区分“谁失效了”与“谁能跳过”，本段只讲后者。',
-  a_what: '先讲概念：Stability = Compose 能否信任这个参数。三条条件（equals 不随时间变 / 变化能通知 / 属性也稳定），常见的稳定、不稳定、说不准各举例；稳定 → equals 比较，不稳定 → 看 Strong Skipping。',
-  a_quiz: '规则讲完后的小测验：8 个参数各异的子组件，点三次 +1，有几个会重新执行？请观众用稳定性表和 Strong Skipping 规则推一推。',
-  a_ans: '公布两个答案：关闭 Strong Skipping 是 4 个（②③⑦⑧），默认模式只有 1 个（②）。问观众想对没有，接着现场验证、再逐个拆原因。',
-  a_gen: '规则讲完，回到代码：看编译器生成的代码：$dirty 比较参数，shouldExecute 这扇门决定执行还是 skipToGroupEnd。',
-  a_bits: '$changed 位域：每参数 3 bit，不确定 / 相同 / 不同 / Static / 不稳定标记，以及比较传播。',
-  a_cmp: 'changed 与 changedInstance 的唯一区别：equals 还是 ===。用哪个取决于类型稳不稳定。',
-  a_stab: 'Stability.kt 的推断顺序（按源码）：注解 → 内置/配置 → Java、接口、外部模块 → 自己的类。重点：外部模块的类一律不稳定。',
-  a_strong: 'Strong Skipping 改了什么：不稳定类型也能跳（用 ===），lambda 自动 remember；2.4 起关闭它的 DSL 已是 ERROR 级弃用。',
-  a_live: '现场验证刚才公布的答案：同一份源码编译两次，左关右开 Strong Skipping，各点三次。左边 ②③⑦⑧ 变红，右边只有 ②。',
-  a_why: '逐个解释 8 个子组件为什么跳过或重组；真机 release + R8 结果一致。点出 8 号“最省”其实是 bug。',
-  a_traps: '三个坑：原地修改 var 会显示旧值（从“慢”变成“错”）；List 走 equals 要注意成本；只比函数体里用到的参数。',
-  a_report: '不用猜：打开编译器报告，classes.txt / composables.txt 直接告诉你稳定性和能否跳过。',
-  c_case: '真实案例引入：消息列表每次只变一条，屏幕上 9 行却全部重组。',
-  c_diag: '排查三步：Inspector 看计数 → 报告里参数 unstable → 原因是 Message 在没用 Compose 编译器的 model 模块。',
-  c_fix: '两种修法：映射成 UI 模型，或稳定性配置文件；提醒 @Immutable/配置都是承诺，编译器不检查。',
-  c_res: '修复效果的真机数据：每次刷新重组行数 9 → 0.3；强调帧耗时要在 release + R8 上测。',
-  a_take: '本段落地：打开报告盯 unstable；不要原地修改传入对象；Inspector 定性、release + R8 定量。',
+  a_q: '区分两个问题：谁失效（看读取）和谁能跳过（看参数）。本段只讲后者：门口怎么比。',
+  a_what: 'Stability 的三条条件；稳定 / 不稳定 / 说不准三类举例。重点标出：其他模块、没开 Compose 编译器的类一律不稳定（实战案例的伏笔）。',
+  a_strong: 'Strong Skipping（2.0.20 起默认）：不稳定类型也能跳过，改用 === 比较；lambda 自动 remember。2.4 起关闭开关是 ERROR 级弃用。',
+  a_gen: '编译器生成的门：changed（equals）/ changedInstance（===）比较，shouldExecute 决定执行还是 skipToGroupEnd。用新 new 的同内容对象说明 equals 与 === 的区别。',
+  a_quiz: '小测验：8 个参数各异的子组件，点三次 +1，几个会重新执行？给观众十秒，弹幕作答。',
+  a_ans: '公布两个答案：关闭 Strong Skipping 是 4 个（②③⑦⑧），默认模式只有 1 个（②）。马上现场验证。',
+  a_live: '现场验证：同一份源码编译两次，左关右开 Strong Skipping，各点三次。左边 ②③⑦⑧ 变红，右边只有 ②。',
+  a_why: '逐个解释 8 个子组件为什么跳过或重组，真机 release + R8 结果一致。点出 ⑧“最省”其实是 bug。',
+  a_traps: '三个坑：原地修改 var 会显示旧值（从“慢”变成“错”）；List 走 equals，大列表有成本；只比较函数体里用到的参数。',
+  c_case: '真实案例：消息列表每次只变一条，屏幕上 9 行却全部重组。',
+  c_diag: '排查三步：Inspector 看计数 → 编译器报告里参数是 unstable（顺带讲怎么打开报告）→ 原因是 Message 在没开 Compose 编译器的 model 模块。',
+  c_fix: '两种修法：映射成 UI 模型，或稳定性配置文件。@Immutable / 配置文件都是承诺，编译器不检查。',
+  c_res: '真机数据：每次刷新重组行数 9 → 0.3；帧耗时只在 release + R8 上测，debug 用来定性。',
+  a_take: '本段落地：打开报告盯住 unstable；不要原地修改传入的对象；Inspector 定性、release + R8 定量。',
 
   // 03 旅程 · SlotTable 与应用
   t01: 'SlotTable 的内存结构：groups（每个 group 5 个 Int）+ slots 两个扁平数组。',
-  t09: 'gap buffer：像文本编辑器光标，在哪改就把空隙挪到哪。',
-  m01: '回答开头的问题：边执行边对照旧表，同位置同 key 就是同一个东西。',
+  t09: 'gap buffer：像文本编辑器的光标，在哪改就把空隙挪到哪；代价是重排时要整段搬数据。',
+  b_rev: 'LinkBuffer 一页带过：反转列表时 GapBuffer 整棵子树复制，LinkBuffer 只改链接；真机 112 → 7.8 ms。1.13.0 默认关闭、实验性；能马上做的是列表给 key。',
+  m01: '边执行边对照旧表：同一位置、同一 key，就是同一个东西。',
   m08: '偶数分支整段删除，奇数分支全新创建。',
-  m11: 'IncrementControl 参数没变，整个跳过（呼应深挖一）。',
-  a01: '重组过程中 Composer 不直接改 UI 树，而是把要做的修改记进 ChangeList。',
-  a04: '重组结束后，Composition 才通过 Applier 统一执行这份 ChangeList。',
+  m11: 'IncrementControl 参数没变，在门口比较后整个跳过。',
+  a01: '重组时 Composer 不直接改 UI 树，而是把修改记进 ChangeList。',
+  a04: '重组结束后，Applier 统一执行 ChangeList，真正修改 LayoutNode 树。',
 
-  // 04 ★ LinkBuffer
-  e01: '从 gap buffer 的代价引出新实现 LinkBuffer：改链接，不搬数据。',
-  b_struct: '两种布局对比：GapBuffer 每 group 5 Int、子树必须连续；LinkBuffer 6 Int，多了 next/child 链接。',
-  b_rev: '动画对比反转列表：GapBuffer 整棵子树复制，LinkBuffer 只改 next；也公平说明 gap buffer 顺序读写的优势。',
-  b_bench: '真机数据：反转 14 倍、删再加 8 倍，单次移动差不多，纯文字变化甚至略慢。提醒这是放大的场景。',
-  b_how: '怎么打开：debug 设 flag 即可；release 下运行时赋值无效，只能用 R8 -assumevalues。仍是实验性 API。',
-  b_take: '本段落地：列表给稳定 key；大量重排的页面可以评估 LinkBuffer，但别无脑全开。',
-
-  // 05 旅程 · Modifier
+  // 04 旅程 · Modifier
   o01: '卡片外观变了：Modifier 每次重新创建，但只是轻量的描述。',
-  o04: '真正干活的是挂在 LayoutNode 上的 Modifier.Node 链，每个描述元素对应一个持久节点。',
-  o05: '新描述到来时，NodeChain 逐个比较新旧元素：宽度和高度完全相等，节点原样保留。',
-  o07: '比较结果：同类型更新参数、不同类型才新建；五个节点只新建了一个。',
+  o04: '真正干活的是挂在 LayoutNode 上的 Modifier.Node 链，每个描述元素对应一个长期存活的节点。',
+  o05: 'NodeChain 逐个比较新旧元素：宽度、高度完全相等，节点原样保留。',
+  o07: '同类型更新参数、不同类型才新建；五个节点只新建了一个。规则：能比较，才能复用。',
 
-  // 06 ★ 自己写 Modifier
+  // 05 ★ 自己写 Modifier
   m_three: '自己写 Modifier 的三种方式：普通扩展函数 / composed / Modifier.Node。问题：composed 为什么不推荐了？',
-  m_composed: 'composed 源码：materialize 在组合中跑工厂；不带 key 的 ComposedModifier 不相等，让子组件永远跳不过。',
-  m_live: '现场对照：同一个高亮修饰符，composed 版每次都重组（工厂跑 12 次），Node 版一次都不重组。',
-  m_node: 'Modifier.Node 的写法：Element（data class，可比较）+ Node（长期存活、有生命周期、只 invalidate 需要的阶段）。',
-  m_bench: '真机数据：不带 key 的 composed 是 Node 的两倍多；带 key 接近 Node。代价在于“让比较失效”。',
+  m_composed: 'composed 源码：materialize 在组合时跑工厂；不带 key 的 ComposedModifier 互不相等，子组件永远跳不过。',
+  m_live: '现场对照：同一个高亮修饰符，composed 版子组件每次都重组（工厂跑 12 次），Node 版一次都不重组。',
+  m_node: 'Modifier.Node 的写法：Element（data class，可比较：相等 / update / create）+ Node（长期存活、有生命周期、只 invalidate 需要的阶段）。',
+  m_bench: '真机数据：不带 key 的 composed 是 Node 的两倍多；带 key 接近 Node。代价在于让比较失效。',
   m_take: '本段落地：组合现有修饰符用扩展函数；需要状态用 Modifier.Node；老 composed 先加 key 再迁移。',
 
-  // 07 旅程 · 布局与绘制
-  l07: '布局：分支变高，Column 在放置阶段把按钮往下挪——组合跳过了，位置照样更新。',
-  g01: '绘制：graphicsLayer 参数直接设到图层上，只改这些属性时连内容都不用重画。',
+  // 06 旅程 · 布局与绘制
+  l07: '布局：分支变高，Column 在放置阶段把按钮往下挪。组合跳过了，位置照样更新。',
+  g01: '绘制：graphicsLayer 的属性直接设到图层上，只改这些属性时连内容都不用重画。',
   g10: '画面更新完成，屏幕出现 Odd 1。',
 
-  // 08 ★ 读取位置
-  z08: '假设只在 graphicsLayer 里读 count：读取登记在图层阶段，只更新图层，重组和测量都跳过。',
-  z10: '核心一句话：读取发生在哪个阶段，哪个阶段就重新工作。',
-  r_live: '现场对照：进度条在函数体读 vs 在 drawBehind 读，真机 3 秒 183 次重组 对 1 次。',
-  r_table: '速查表：内容/结构在函数体读；位置/尺寸用 offset、layout 的 lambda；颜色/透明度/变换用 drawBehind、graphicsLayer 的 lambda。',
+  // 07 ★ 读取位置
+  z08: '如果只在 graphicsLayer 的 lambda 里读 count：读取登记在图层阶段，只更新图层，重组和测量都跳过。',
+  z10: '核心一句话：读取发生在哪个阶段，哪个阶段就重新工作。补充：Column / Row / Box 是 inline，不能缩小重组范围。',
+  r_live: '现场对照：进度条在函数体读 vs 在 drawBehind 读，真机 3 秒 183 次重组对 1 次。',
+  r_table: '速查表：内容 / 结构在函数体读；位置 / 尺寸用 offset、layout 的 lambda；颜色 / 透明度 / 变换用 drawBehind、graphicsLayer 的 lambda。',
 
   // 收尾
   z01: '回顾整条链路：点击 → 状态写入 → 失效 → 重组对照 SlotTable → 应用 → 修饰符比较 → 布局绘制。',
   z07: '每一步都只做必要的事：状态没换、卡片没换、五个修饰符节点只新建一个。',
   z_list: '六条可以带回去的建议。',
-  z_four: '如果只记四句话。',
   z_thanks: '致谢，给出仓库地址，进入提问。',
 };
 
-/* Pages whose video narration isn't enough: what to actually say, keyed like TALK_NOTES.
+/* What to say over the video pages, keyed like TALK_NOTES (array of paragraphs).
    Shown as 讲稿 in the notes view and the presenter view; the video narration stays below for reference. */
 window.TALK_SCRIPT = {
-  d01: [
-    '值写进去了，可是谁去告诉 Counter？中间有个角色叫 GlobalSnapshotManager。Compose 启动时它注册了一个全局写入观察者，任何状态被写，它都会知道。',
-    '它不会当场处理，而是往一个容量只有 1 的通道里丢个信号。主线程上的协程收到信号，调用 sendApplyNotifications，把攒下来的改动一次性发出去。',
-    '这里有个细节：在主线程处理之前，不管写多少次，都只发一个信号。比如一次点击里改了三个状态，Compose 不会通知三次，而是把这三个改动打包，一次交给 Recomposer。',
-    '为什么这么做？写入可能非常频繁，动画每帧都在写。合并之后，一段时间里的改动在主线程上一次处理完；再加上后面要讲的“等下一帧”，每帧最多只重组一次。',
+  // 开场
+  c04: [
+    '从手指按下，到屏幕换上新画面，也就十几毫秒。这十几毫秒里，Compose 到底干了哪些活？',
+    '今天我们就把这一下点击拆开，一步一步地看。',
   ],
-  r12: [
-    '所以 remember 为什么能拿回同一个 count？因为 Composer 是按调用位置一格一格对照这张表的。同一个位置、同一个 key，就是同一个东西。在 Compose 里，代码的位置本身就是身份。',
-    '这里顺便澄清一个容易误会的地方：表里每一行都是一个 group，但不是每一行都是一个重组作用域。左边标了 RC 的六行才是：Counter、CounterTile、IncrementControl，还有三个 BasicText。它们是普通的 Composable 函数，能单独重新执行，也能在门口比较参数、整个跳过。',
-    '灰色的三行不是。Column 和 ReusableContent 都是 inline 函数，if 只是一个分支，它们在表里有自己的位置，但代码其实是直接写进 Counter 函数体里的，属于 Counter 的作用域。',
-    '这带来两个后果。第一，在 Column 的大括号里读状态，登记的还是 Counter；inline 函数挡不住重组，想缩小范围，得把读取放进一个非 inline 的 Composable。第二，Counter 重新执行时，这三行没有“门”，一定跟着执行；真正有机会跳过的，是 CounterTile、IncrementControl 这些带 RC 的。',
-    '“谁能跳过、凭什么跳过”，就是接下来第一个深挖要讲的。',
+
+  // 01 旅程 · 从点击到重组
+  c06: [
+    '先看代码。Counter 用 remember 存了一个状态 count，下面是一个 Column，里面三样东西：显示数字的卡片、一段分支文字，还有加一按钮。',
+    '这段代码会陪我们走完全场，大家先混个脸熟。',
+  ],
+  c09: [
+    '在 Compose 眼里，屏幕上的每个方块都是一个节点，叫 LayoutNode。它们按父子关系连起来，就是一棵 UI 树。',
+  ],
+  c11: [
+    '盯住这棵树，再点一次。分支文字的节点被拆掉，换上一个新的 Column，挂着两行字；但卡片和卡片里的文字，还是原来那两个节点，只是内容变了。',
+    '有的留下，有的换掉。Compose 是怎么做这个决定的？带着这个问题，我们从手指碰到屏幕开始。',
+  ],
+  p01: [
+    '手指碰到屏幕，系统把触摸事件交给窗口里的 View。这里有个可能有点反直觉的事实：整个 Compose 界面只有一个 View，叫 AndroidComposeView。按钮、卡片、文字，统统不是 View。',
+    '它把事件转成 Compose 自己的指针事件，拿着坐标沿着 LayoutNode 树往下找，看手指落在了谁身上。',
+  ],
+  p07: [
+    '找到了，是按钮。那真正处理点击的是谁？是 clickable 修饰符在节点上留下的一个对象，叫 ClickableNode。这个名字先记住，后面讲自己写 Modifier 的时候，它还会出场。',
+  ],
+  p10: [
+    '绕了一圈，最后调用的，就是我们自己传进去的 increment。',
+  ],
+  s01: [
+    'increment 里只有一句：count.intValue 加一。注意，它捕获的是 count 这个状态对象，不是当时读到的那个数字。',
+  ],
+  s03: [
+    'count 的真实类型叫 SnapshotMutableIntStateImpl。名字很长，记住一点就够：对象本身只是个外壳，从头到尾不换；真正的值，放在它挂着的 StateRecord 里。',
+  ],
+  s04: [
+    '读的时候，取当前快照能看到的那条记录；写的时候，先比新旧值，不一样才写。0 和 1 不一样，于是写进 1。',
+    '顺便说一句：如果写进去的值和原来一样，后面这一整套流程都不会发生。',
+  ],
+  s05: [
+    '为什么不直接把值存在对象上？因为 Compose 允许不同的快照，各自看到同一个状态的不同版本，有点像数据库的事务。',
+    '好，写完了。可这时候屏幕上还是 Even 0，Counter 一行代码都没有重新执行。而且状态对象自己根本不知道谁在用它，它身上没有订阅者列表。那依赖关系记在哪儿？',
+  ],
+  s08: [
+    '要回到第一次组合。Counter 执行到 val n = count.intValue 的时候，这次读取被 Compose 看见了，记在当前的重组作用域名下。这个作用域叫 RecomposeScope，对应的就是 Counter 的函数体。',
+  ],
+  s10: [
+    '于是有了一条记录：count 被 Counter 读过。下面的卡片和文字，拿到的只是普通的数字和字符串，它们没碰过 count。所以依赖只登记在 Counter 身上。',
+  ],
+  d01: [
+    '值写进去了，谁去通知 Counter？Android 上有个 GlobalSnapshotManager，一直盯着所有的写入。它不会当场处理，而是发个信号，让主线程统一处理。',
+    '好处是：一次点击里就算改了三个状态，也只会打包通知一次。Compose 在这类事情上很懂得偷懒，后面你会反复看到这一点。',
   ],
   d04: [
-    '上一页我们看到，写入的消息被送到了主线程，最后由 sendApplyNotifications 一次性发出去。之前那两个角色就退到后面去了，所以变暗。',
-    '接手的是 Recomposer，它一直在监听这个通知。它拿到的是一份改动清单：changed = { count }，然后把它交给 Composition。',
-    'Composition 去查自己那张 observations 表——就是第一次组合时记下的“count → Counter 的作用域”。查到之后，把 Counter 的作用域标记为失效，就是右上角变红的那个框。',
-    '注意，到这里为止，屏幕没变，UI 树也没动，Counter 一行代码都没执行。这一步只是记账：记下下一帧谁需要重来。真正重新执行，要等下一帧。',
+    'Recomposer 收到这份改动清单：count 变了。它去查第一次组合时记下的那张表，找到读过 count 的 Counter，把它标成失效，就是右上角变红的那个框。',
+    '注意，到这里还只是记账。屏幕没变，Counter 一行代码都没执行。',
+  ],
+  d07: [
+    '记完账，Recomposer 向 Choreographer 预约下一帧。它不会每 16 毫秒把所有组件扫一遍：没有失效的作用域，它就什么都不做。',
+  ],
+  d09: [
+    '下一帧到了，Recomposer 开一个可变快照，在里面重新执行失效的作用域。这，才是我们常说的重组。',
+  ],
+  r01: [
+    '问题来了：Counter 重新执行一遍，remember 凭什么能拿回同一个 count，而不是又新建一个？',
+  ],
+  r02: [
+    '答案在编译器。Compose 编译器会改写每个 Composable：多塞一个 Composer 参数，函数体包进一对 startRestartGroup 和 endRestartGroup，remember 则变成了向 Composer 读写缓存。',
+  ],
+  r08: [
+    'Composer 第一次执行时，把结果按顺序写进一张表，叫 SlotTable，这是组合的记忆。第二次执行，它拿着游标，沿着旧表一格一格对照。',
+    '执行到 remember，同一个位置已经有值了，直接取回。所以 count 还是原来那个对象。',
+  ],
+  r12: [
+    '所以在 Compose 里，代码的调用位置本身，就是身份。',
+    '再看一眼这张表：标了 RC 的行是重组作用域，能单独重新执行，也能在门口比参数、整个跳过。灰色的 Column 和 if 分支不是，它们是 inline 的，代码直接写在 Counter 的函数体里，Counter 一重来，它们必须跟着来。',
+    '那标了 RC 的这几个子组件，到底凭什么能跳过？这就是第一个深挖。',
+  ],
+
+  // 03 旅程 · SlotTable 与应用
+  t01: [
+    '刚才一直在说的那张表，SlotTable，在内存里长这样：逻辑上像一棵树，实际是两个扁平数组。groups 里每个 group 占 5 个 Int，记录位置和结构；slots 按顺序存放每个 group 要记住的数据。',
+  ],
+  t09: [
+    '为什么用扁平数组？因为组合基本是从头到尾顺序读写，连续内存最快。要插入、删除的时候，数组里留一段空隙，叫 gap，就像文本编辑器的光标，在哪儿改，就把空隙挪到哪儿。',
+    '代价也很明显：要是整个列表重新排一遍，就得一整段一整段地搬数据。',
+  ],
+  m01: [
+    '回到最开始的问题：哪些节点留下，哪些换掉？答案就是边执行边对照旧表：同一个位置、同一个 key，就是同一个东西。',
+  ],
+  m08: [
+    '偶数分支这次没出现，整段删除；奇数分支是全新的 group，里面的 Column 和两行字都要新建。',
+  ],
+  m11: [
+    'IncrementControl 收到的 increment 没变，在门口一比，整个跳过。就是刚才讲的那扇门。',
+  ],
+  a01: [
+    '有意思的是，重组过程中 Composer 并不直接改 UI 树，而是先把要做的修改记进一份清单，叫 ChangeList：复用卡片、更新属性、删掉偶数分支、插入奇数分支。',
+  ],
+  a04: [
+    '重组结束后，再由 Applier 统一执行这份清单，真正去改 LayoutNode 树。先列清单再动手，跟装修房子一个道理。',
+  ],
+
+  // 04 旅程 · Modifier
+  o01: [
+    '节点留下了，可卡片的样子明明变了：背景换成了边框，内边距也变了。看卡片的修饰符：宽度、高度、图层、装饰、内边距。',
+    '这串 Modifier 每次执行都会重新创建。不过别担心，它只是一份很轻的描述。',
+  ],
+  o04: [
+    '真正干活的，是挂在 LayoutNode 上的一条 Modifier.Node 链。每个描述元素，对应链上一个长期存活的节点。',
+  ],
+  o05: [
+    '新描述来了，NodeChain 逐个比较新旧元素。宽度、高度完全相等，节点原样保留。',
+  ],
+  o07: [
+    '图层同类型、参数变了，只更新参数；装饰从 background 变成 border，类型不同，才删旧建新；内边距从 12 更新到 20。五个节点，只新建了一个。',
+    '记住这条规则：能比较，才能复用。下面自己写 Modifier，靠的就是它。',
+  ],
+
+  // 06 旅程 · 布局与绘制
+  l07: [
+    '回到主线。卡片尺寸没变，但分支从一行变成两行，Column 的内容变高了，于是在放置阶段把按钮往下挪。按钮的组合被跳过了，位置照样更新。跳过组合，不等于原地不动。',
+  ],
+  g01: [
+    '最后一步，画出来。graphicsLayer 的透明度、缩放，直接设到图层上。如果只改了这些属性，连图层里的内容都不用重画。',
+  ],
+  g10: [
+    '到这里，屏幕上终于出现了 Odd 1。一次点击，走完了。',
+  ],
+
+  // 07 ★ 读取位置
+  z08: [
+    '刚才那句话可以再往前推一步：如果 count 只在 graphicsLayer 的 lambda 里读，会怎样？那这次读取就登记在图层阶段，count 一变，只更新图层，重组、测量全部跳过。',
+  ],
+  z10: [
+    '说白了：状态自己不知道该触发什么，读取发生在哪个阶段，哪个阶段就重新工作。',
+    '顺带澄清一个常见误会：Column、Row、Box 都是 inline 函数，不是重组作用域。在它们的大括号里读状态，登记的还是外面那个函数。想缩小重组范围，得把读取放进一个独立的 Composable，或者推迟到 lambda 里。',
+  ],
+
+  // 收尾
+  z01: [
+    '回头看这一下点击：事件命中按钮，ClickableNode 调用 increment；状态写入，Counter 失效；下一帧重新执行，对照 SlotTable 生成 ChangeList；Applier 改树，NodeChain 比较修饰符；最后测量、放置、绘制。',
+  ],
+  z07: [
+    '每一步都只做必要的事：状态对象没换，卡片节点没换，五个修饰符节点只新建了一个。Compose 的性能，很大程度上就来自这种有原则的偷懒。',
   ],
 };
