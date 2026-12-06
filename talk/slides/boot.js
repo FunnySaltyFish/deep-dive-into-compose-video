@@ -33,6 +33,8 @@
       const start = t, v0 = start + 0.15;
       const dur = cue.dur ?? Math.max(1.2, cue.text.length / RATE);
       const v1 = v0 + dur;
+      // the talk can hold a video page a little longer than its narration (TALK.extend), for visuals added on top
+      const ext = speech ? 0 : ((talk.extend || {})[cue.id] || 0);
       const beats = cue.segments || splitText(cue.text);
       const segs = beats.flatMap(splitText);
       const total = segs.reduce((a, s) => a + s.length, 0) || 1;
@@ -50,9 +52,9 @@
       let off = 0;
       const beatTimes = beats.map((b) => { const r = { t0: atChar(off), t1: atChar(off + b.length) }; off += b.length; return r; });
       cues.push({ id: cue.id, text: cue.text, notes: cue.notes || cue.text, talk: !!speech,
-        start: +start.toFixed(3), voiceStart: +v0.toFixed(3), voiceEnd: +v1.toFixed(3),
+        start: +start.toFixed(3), voiceStart: +v0.toFixed(3), voiceEnd: +(v1 + ext).toFixed(3),
         subs, beats: beatTimes, anchors: cue.anchors || {} });
-      t = v1 + 0.12 + (cue.gap ?? 0.4);
+      t = v1 + ext + 0.12 + (cue.gap ?? 0.4);
     };
     video.cues.forEach((c) => add(c, false));
     t += 2;

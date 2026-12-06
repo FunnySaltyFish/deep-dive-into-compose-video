@@ -17,7 +17,7 @@ Column {
         Column { BasicText("Odd branch"); BasicText("Extra line") }
     }
     IncrementControl(onClick = increment)
-}`, { x: 90, y: 150, w: 900, fs: 21, title: 'Counter.kt · 第二次执行（n = 1）' });
+}`, { x: 90, y: 150, w: 960, fs: 21, title: 'Counter.kt · 第二次执行（n = 1）' });
   show(body, code.el, { dx: -30, dy: 0 });
 
   const rows = [
@@ -42,9 +42,19 @@ Column {
   show(kw('m02', '同一个位置'), rule, { sfx: 'ding', g: 0.45 });
   pop(kw('m02', '对照旧表'), cur, { sfx: 'tick' });
 
+  // talk only: recall the opening question (it was asked ~25 pages earlier), and say the rule holds for both SlotTables
+  const talkExtras = [];
+  if (window.TALK) {
+    const recall = blk(L, '还记得开头的问题吗？<br>再点一次：卡片节点<b>留下</b>，分支节点<b>换掉</b> —— 凭什么？', 90, 640, C.upd, { fs: 26 });
+    show(kw('m01', '最初的问题'), recall, { dy: 12 });
+    const both = tag(L, 'GapBuffer、LinkBuffer 都一样：表怎么存，不影响怎么认', C.keep, 740, 836, { fs: 22 });
+    show(kw('m02', '同一个位置') + 1.0, both);
+    talkExtras.push(recall, both);
+  }
+
   // ---- m03..m06: ReusableContent ----
   const t3 = vs('m03');
-  hide(t3, rule);
+  hide(t3, [rule, ...talkExtras]);
   const hRe = code.hl(2, 5, C.a1);
   fade(t3 + 0.1, hRe, 1, 0.3);
   const keyCode = tag(L, 'key = even', C.a1, 560, code.top(2) + 2, { fs: 18 });
@@ -92,7 +102,7 @@ Column {
   const twoPos = [code.hl(7, 7, C.a2), code.hl(9, 9, C.a2)];
   const tDiff = kw('m07', '不同的位置');
   fade(tDiff, hIf, 0.2, 0.3); fade(tDiff, twoPos, 1, 0.3);
-  const pA = tag(L, '位置 A', C.a2, 820, code.top(7) + 2, { fs: 18 }), pB = tag(L, '位置 B', C.a2, 860, code.top(9) + 2, { fs: 18 });
+  const pA = tag(L, '位置 A', C.a2, 820, code.top(7) + 2, { fs: 18 }), pB = tag(L, '↑ 位置 B', C.a2, 860, code.top(10) + 2, { fs: 18 });
   show(tDiff, [pA, pB], { st: 0.2, sfx: 'tick' });
   // delete even group
   const tDel = kw('m08', '整段删除');

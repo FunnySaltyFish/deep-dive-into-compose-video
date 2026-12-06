@@ -10,6 +10,8 @@ window.TALK = {
 
   // video stretches play a little faster than the original narration; the presenter speaks over them
   videoRate: 1.3,
+  // extra seconds after a video cue's narration, for visuals the talk adds on top of the video scene
+  extend: { t09: 5, m02: 3 },
 
   sections: [
     { name: '开场', min: 2, hud: false, items: ['o_cover', 'o_live', ['c04', 'c05'], 'o_map'] },

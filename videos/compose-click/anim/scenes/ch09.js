@@ -5,7 +5,7 @@ H.scene('ch09', (L, { t0, t1, body }) => {
   const ov = overlay(L);
 
   // ---- o01: the card changed its look ----
-  const P = makePhone(L).place(120, 170, 0.8);
+  const P = makePhone(L).place(110, 160, 0.88);
   P.setOdd(t0);
   show(body, P.el, { dx: -30, dy: 0 });
   const olT = P.outline(P.R.P, C.upd, '样子变了');
@@ -18,7 +18,7 @@ Modifier
     .height(80.dp)
     .graphicsLayer { alpha = …; scaleX = … }
     .then(decoration)   // background ⇄ border
-    .padding(if (even) 12.dp else 20.dp)`, { x: 600, y: 160, w: 960, fs: 24, title: 'CounterTile 的修饰符' });
+    .padding(if (even) 12.dp else 20.dp)`, { x: 610, y: 140, w: 1160, fs: 26, title: 'CounterTile 的修饰符' });
   show(vs('o02'), code.el, { dx: 30, dy: 0, sfx: 'whoosh', g: 0.4 });
   ['宽度', '高度', '图层', '装饰', '内边距'].forEach((w, i) => {
     const h = code.hl(i + 2, i + 2, [C.a1, C.a1, C.a2, C.upd, C.a3][i]);
@@ -31,18 +31,18 @@ Modifier
   const t3 = vs('o03');
   hide(t3, olT);
   const COLS = [C.a1, C.a1, C.a2, C.upd, C.a3];
-  const ex = 600, ew = 176, egap = 18;
-  const descY = 460, nodeY = 720;
+  const ex = 610, ew = 216, egap = 20, EH = 92;
+  const descY = 520, nodeY = 770;
   const mkRow = (y, labels, cls) => labels.map((t, i) => {
-    const e = div(L, 'mcell ' + cls, ex + i * (ew + egap), y, t, ew, 78);
+    const e = div(L, 'mcell lg ' + cls, ex + i * (ew + egap), y, t, ew, EH);
     e.style.setProperty('--c', COLS[i]);
     return e;
   });
-  const descLbl = div(L, 'lbl', ex, descY - 40, 'Modifier.Element · 描述（每次执行都新建）');
+  const descLbl = div(L, 'lbl', ex, descY - 46, 'Modifier.Element · 描述（每次执行都新建）');
   const oldDesc = mkRow(descY, ['SizeElement<small>200dp</small>', 'SizeElement<small>80dp</small>', 'BlockGraphics<small>Layer · 偶数 λ</small>', 'Background<small>Element</small>', 'Padding<small>12dp</small>'], 'desc');
   show(kw('o03', 'Modifier'), descLbl);
   show(kw('o03', '重新创建'), oldDesc, { st: 0.08, dy: -16, sfx: 'pop', g: 0.35 });
-  const light = tag(L, '轻量 · 不可变', C.ink2, ex + 5 * (ew + egap) + 10, descY + 22, { fs: 20 });
+  const light = tag(L, '轻量 · 不可变', C.ink2, ex + 5 * (ew + egap) - egap - 170, descY - 50, { fs: 22 });
   show(kw('o03', '轻量'), light);
 
   // ---- o03a..o03f: how the description is built (CombinedModifier) and traversed ----
@@ -170,7 +170,7 @@ Modifier
   hide(tEmit - 0.35, treeAll);
   ['W', 'H', 'G', 'D', 'A'].forEach((key, i) => {
     const t = tEmit + i * 0.32;
-    tl.to(leafS[key], { left: ex + i * (ew + egap), top: descY, width: ew, height: 78, duration: 0.55, ease: 'power3.inOut' }, t);
+    tl.to(leafS[key], { left: ex + i * (ew + egap), top: descY, width: ew, height: EH, duration: 0.55, ease: 'power3.inOut' }, t);
     sfx(t, 'tick', 0.3);
   });
   const tFlat = tEmit + 4 * 0.32 + 0.6;
@@ -183,13 +183,13 @@ Modifier
   const tF = vs('o03f');
   hide(tF - 0.1, [stk, sNote]);
   const nest = SH.map((t, i) => {
-    const r = div(L, 'ring', 600 + i * 40, 600 + i * 34, `<span>${t}</span>`, 950 - i * 80, 300 - i * 64);
+    const r = div(L, 'ring', 600 + i * 40, 640 + i * 34, `<span>${t}</span>`, 950 - i * 80, 300 - i * 64);
     r.style.setProperty('--c', COLS[i]);
     return r;
   });
   nest.forEach((r, i) => pop(kw('o03f', '写在前面') + i * 0.18, r, { s: 0.94, sfx: i ? false : 'pop', g: 0.35 }));
   tl.fromTo(nest[0], { boxShadow: 'inset 0 0 0 3px var(--c)' }, { boxShadow: `inset 0 0 0 5px ${C.a1}, 0 0 36px rgba(94,234,212,.3)`, duration: 0.35, ...IR }, kw('o03f', '包住'));
-  const wrapT = tag(L, '写在前面 = 在外层 · 顺序就是含义', C.keep, 600, 918, { fs: 22 });
+  const wrapT = tag(L, '写在前面 = 在外层 · 顺序就是含义', C.keep, 600, 990, { fs: 22 });
   show(kw('o03f', '顺序有意义'), wrapT, { sfx: 'ding', g: 0.35 });
   const tBack = vs('o04') - 0.35;
   hide(tBack, [...nest, wrapT]);
@@ -197,13 +197,13 @@ Modifier
 
   // ---- o04: persistent Node chain ----
   const t4 = vs('o04');
-  const nodeLbl = div(L, 'lbl', ex, nodeY - 40, 'Modifier.Node 链 · 挂在 LayoutNode P 上，持久存在');
+  const nodeLbl = div(L, 'lbl', ex, nodeY - 46, 'Modifier.Node 链 · 挂在 LayoutNode P 上，持久存在');
   const nodes = mkRow(nodeY, ['W<small>SizeNode</small>', 'H<small>SizeNode</small>', 'G<small>BlockGraphics…</small>', 'B<small>BackgroundNode</small>', 'A<small>PaddingNode</small>'], 'node2');
   show(kw('o04', 'Modifier.Node'), nodeLbl);
   show(kw('o04', '链') + 0.1, nodes, { st: 0.1, dy: 16, sfx: 'pop', g: 0.4 });
-  const links = nodes.slice(0, 4).map((n, i) => path(ov, `M${ex + i * (ew + egap) + ew + 2},${nodeY + 39} L${ex + (i + 1) * (ew + egap) - 4},${nodeY + 39}`, C.line, { w: 3 }));
+  const links = nodes.slice(0, 4).map((n, i) => path(ov, `M${ex + i * (ew + egap) + ew + 2},${nodeY + EH / 2} L${ex + (i + 1) * (ew + egap) - 4},${nodeY + EH / 2}`, C.line, { w: 3 }));
   links.forEach((p, i) => drawIn(kw('o04', '链') + 0.3 + i * 0.08, p, 0.2));
-  const vlinks = oldDesc.map((d, i) => path(ov, `M${ex + i * (ew + egap) + ew / 2},${descY + 82} L${ex + i * (ew + egap) + ew / 2},${nodeY - 6}`, C.dim, { dash: '5 6', w: 2 }));
+  const vlinks = oldDesc.map((d, i) => path(ov, `M${ex + i * (ew + egap) + ew / 2},${descY + EH + 4} L${ex + i * (ew + egap) + ew / 2},${nodeY - 54}`, C.dim, { dash: '5 6', w: 2 }));
   const tMap = kw('o04', '每个描述元素');
   vlinks.forEach((p, i) => drawIn(tMap + i * 0.06, p));
 
@@ -211,20 +211,22 @@ Modifier
   const t5 = vs('o05');
   hide(t5, [light]);
   // new description flies in above the old one
-  const newY = 300;
-  const newLbl = div(L, 'lbl', ex, newY - 40, '新描述（n = 1）');
+  const newY = 330;
+  const newLbl = div(L, 'lbl', ex, newY - 46, '新描述（n = 1）');
   const newDesc = mkRow(newY, ['SizeElement<small>200dp</small>', 'SizeElement<small>80dp</small>', 'BlockGraphics<small>Layer · 奇数 λ</small>', 'BorderModifier<small>NodeElement</small>', 'Padding<small>20dp</small>'], 'desc');
   hide(t5, code.el);
   show(t5, newLbl);
+  // the old row's long label sat right where the compare bar travels; shorten it to pair with 新描述
+  swap(t5, descLbl, '旧描述（n = 0）', { sfx: false });
   show(t5 + 0.1, newDesc, { st: 0.07, dy: -20, sfx: 'whoosh', g: 0.4 });
-  const cmpBar = div(L, 'cmpbar', ex - 10, newY - 8, '', ew + 20, descY - newY + 94);
+  const cmpBar = div(L, 'cmpbar', ex - 10, newY - 8, '', ew + 20, descY - newY + EH + 16);
   const cmpAt = (t, i) => {
     tl.to(cmpBar, { left: ex + i * (ew + egap) - 10, duration: 0.35, ease: 'power3.inOut' }, t - 0.35);
   };
   pop(kw('o05', '逐个比较'), cmpBar, { s: 1.04, sfx: 'tick' });
   const verdicts = [];
   const verdict = (t, i, text, color) => {
-    const v = tag(L, text, color, ex + i * (ew + egap) + ew / 2, nodeY + 120, { fs: 19, center: true });
+    const v = tag(L, text, color, ex + i * (ew + egap) + ew / 2, nodeY + EH + 22, { fs: 21, center: true });
     pop(t, v, { sfx: 'tick', g: 0.4 });
     verdicts.push(v);
     return v;
@@ -248,10 +250,10 @@ Modifier
   const tDel = kw('o08', '旧节点删除');
   tl.to(nodes[3], { opacity: 0, y: 40, duration: 0.45, ease: 'power2.in' }, tDel);
   sfx(tDel, 'remove', 0.6);
-  const D = div(L, 'mcell node2', ex + 3 * (ew + egap), nodeY, 'D<small>BorderModifierNode</small>', ew, 78);
+  const D = div(L, 'mcell lg node2', ex + 3 * (ew + egap), nodeY, 'D<small>BorderModifierNode</small>', ew, EH);
   D.style.setProperty('--c', C.nw);
   pop(kw('o08', 'BorderModifierNode'), D, { s: 0.6 });
-  const dlg = tag(L, '委托 → CacheDrawModifierNode', C.nw, ex + 3 * (ew + egap) - 60, nodeY + 168, { fs: 17 });
+  const dlg = tag(L, '委托 → CacheDrawModifierNode', C.nw, ex + 3 * (ew + egap) - 40, nodeY + EH + 76, { fs: 19 });
   show(kw('o08', 'BorderModifierNode') + 0.5, dlg);
   // o09: padding
   const t9 = kw('o09', '内边距');
@@ -262,6 +264,7 @@ Modifier
   const t10 = vs('o10');
   hide(t10, cmpBar);
   const sum = blk(L, '5 个节点 · <b style="color:var(--new)">1</b> 个新建 · <b>4</b> 个复用', ex, 960 - 70, C.keep, { fs: 28 });
+  tl.set(sum, { top: nodeY + EH + 70 }, t0);
   show(t10, sum, { sfx: 'ding', g: 0.45 });
 
   // ---- o11: onReuse happens before the diff ----

@@ -180,5 +180,18 @@ H.scene('ch06', (L, { t0, t1, body }) => {
   hide(kw('t09', '文本编辑器') - 0.05, fast);
   tl.fromTo(caret, { opacity: 1 }, { opacity: 0.2, duration: 0.4, yoyo: true, repeat: 7, ease: 'steps(1)', ...IR }, kw('t09', '文本编辑器') + 0.5);
 
+  // talk only: the page is held a few seconds longer to show the cost and lead into the LinkBuffer page
+  const ext9 = (window.TALK && TALK.extend && TALK.extend.t09) || 0;
+  if (ext9) {
+    const tc = ve('t09') - ext9 + 0.3;
+    const moved = mc.slice(10, gapStart);
+    tl.to(moved, { '--c': C.gone, duration: 0.3 }, tc);
+    tl.fromTo(moved, { y: 0 }, { y: -8, duration: 0.18, yoyo: true, repeat: 1, stagger: 0.02, ...IR }, tc);
+    const cost = tag(L, '代价：gap 挪多远，中间这 18 格就要整段搬多远', C.gone, 260 + 18 * 35, 530, { fs: 22 });
+    show(tc + 0.2, cost, { sfx: 'tick' });
+    const bridge = blk(L, '那要是<b>整个列表重排</b>呢？每一段都得这么搬一遍<small>下一页 → 反转一个列表，看看新一代实现 LinkBuffer 怎么做</small>', 260, 680, C.upd, { fs: 32, cls: 'solid' });
+    show(tc + 1.6, bridge, { dy: 14, sfx: 'whoosh' });
+  }
+
   hide(t1 - 0.5, [...L.children]);
 });
