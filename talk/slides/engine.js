@@ -113,7 +113,16 @@
 
   // ---------- playback ----------
   let i = 0, now = 0, target = null, rate = 1, playing = false;
-  function seek(t) { now = t; applyDiscrete(t); tl.seek(t, false); }
+  let suppress = [];
+  function seek(t) {
+    now = t;
+    applyDiscrete(t);
+    tl.seek(t, false);
+    if (suppress.length) {
+      for (const s of suppress) if (t < s.until) s.el.style.opacity = '0';
+      if (suppress.every((s) => t >= s.until)) suppress = [];
+    }
+  }
   function fire(from, to) { for (const a of H.ACTS) if (a.t > from && a.t <= to) a.fn(); }
   let lastTs = null;
   gsap.ticker.add(() => {
@@ -132,10 +141,24 @@
     const lo = steps[Math.max(0, k)].t0;
     H.EMBEDS.forEach((E) => { const t = +E.box.dataset.t || 0; if (t <= horizon + 1 && t >= lo - 600) E.load(); });
   }
+  const allTweens = tl.getChildren(true, true, false);
   function go(k, { play = true } = {}) {
     k = Math.max(0, Math.min(steps.length - 1, k));
     const s = steps[k];
+    suppress = [];
     if (play) {
+      const jumped = Math.abs(now - s.t0) > 1.0;
+      if (jumped) {
+        // When jumping non-contiguously across scenes/cues, suppress any leftover fade-out tweens
+        // straddling s.t0 so the previous cue in the destination scene doesn't flash briefly.
+        for (const tw of allTweens) {
+          if (tw.vars?.opacity === 0 && tw.startTime() <= s.t0 + 0.1 && tw.endTime() > s.t0) {
+            for (const tgt of tw.targets()) {
+              if (tgt instanceof Element) suppress.push({ el: tgt, until: tw.endTime() });
+            }
+          }
+        }
+      }
       if (Math.abs(now - s.t0) > 0.05) seek(s.t0);
       target = s.t1; playing = true; lastTs = null;
     } else {

@@ -47,8 +47,10 @@ H.scene('k0', (L) => {
   marks.forEach((m, i) => show(tap + 0.5 + i * 0.35, m, { dx: 20, dy: 0 }));
 
   // ---------- map ----------
+  // Page 3 (c04..c05) sits between o_live and o_map, so hide o_live cleanly before o_map.start
+  // to avoid flashing o_live's phone when jumping back from c05 to o_map.
+  tl.set([phone, liveTag, liveNote, ...marks], { opacity: 0 }, vs('o_map') - 0.25);
   const t3 = vs('o_map') - 0.2;
-  hide(t3, [phone, liveTag, liveNote, ...marks]);
   H.heading(L, t3 + 0.1, '今天的路线', '沿着一次点击走完全程，<em>停下来挖四处</em>');
   const ST = ['点击', '状态', '调度', '重组', 'SlotTable', '应用', 'Modifier', '布局', '绘制'];
   const X0 = 170, GX = 197, Y = 470;
