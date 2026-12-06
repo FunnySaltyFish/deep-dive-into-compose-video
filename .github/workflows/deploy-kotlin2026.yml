@@ -1,0 +1,109 @@
+name: Deploy Kotlin 2026 Slides to CN Server
+
+on:
+  push:
+    branches:
+      - talk/kotlin-2026
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-kotlin2026
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check slides directory
+        id: check
+        run: |
+          if [ -d "talk/slides" ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "talk/slides not found on this branch, skipping deploy."
+          fi
+
+      - name: Restore Compose for Web labs cache
+        if: steps.check.outputs.exists == 'true'
+        id: labs-cache
+        uses: actions/cache@v4
+        with:
+          path: talk/slides/labs
+          key: kotlin2026-labs-v1-${{ hashFiles('talk/demo/web/**', 'talk/demo/webClassic/**', 'talk/demo/gradle/**', 'talk/demo/build.gradle.kts', 'talk/demo/settings.gradle.kts', 'talk/demo/gradle.properties') }}
+
+      - name: Set up JDK 21
+        if: steps.check.outputs.exists == 'true' && steps.labs-cache.outputs.cache-hit != 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle
+        if: steps.check.outputs.exists == 'true' && steps.labs-cache.outputs.cache-hit != 'true'
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Build Compose for Web labs
+        if: steps.check.outputs.exists == 'true' && steps.labs-cache.outputs.cache-hit != 'true'
+        run: |
+          cd talk/demo
+          chmod +x gradlew
+          ./gradlew :web:wasmJsBrowserDistribution :webClassic:wasmJsBrowserDistribution --no-daemon
+          cd ../slides
+          rm -rf labs && mkdir -p labs
+          cp -R ../demo/web/build/dist/wasmJs/productionExecutable labs/strong
+          cp -R ../demo/webClassic/build/dist/wasmJs/productionExecutable labs/classic
+
+      - name: Stage deployment bundle
+        if: steps.check.outputs.exists == 'true'
+        run: |
+          rm -rf _deploy
+          mkdir -p _deploy/videos/compose-click/locales/zh-CN
+
+          # Copy slides (excluding dev metadata and source maps)
+          rsync -a \
+            --exclude='package.json' \
+            --exclude='node_modules' \
+            --exclude='*.map' \
+            talk/slides/ _deploy/
+
+          # Copy shared video animation assets and zh-CN script
+          cp -R videos/compose-click/anim _deploy/videos/compose-click/anim
+          cp videos/compose-click/locales/zh-CN/script.json _deploy/videos/compose-click/locales/zh-CN/script.json
+
+          # Rewrite relative ../../videos/compose-click/ paths so the deck serves directly at /kotlin2026/
+          sed -i 's|\.\./\.\./videos/compose-click/|videos/compose-click/|g' _deploy/index.html _deploy/boot.js
+
+          # Deterministic pre-compression (-n omits timestamp) for nginx gzip_static
+          find _deploy -type f \( \
+            -name '*.html' -o -name '*.css' -o -name '*.js' \
+            -o -name '*.json' -o -name '*.svg' -o -name '*.wasm' \
+          \) -size +1024c -exec gzip -k -9 -n {} +
+
+      - name: Deploy to CN server via rsync
+        if: steps.check.outputs.exists == 'true'
+        env:
+          CN_HOST: ${{ secrets.CN_HOST }}
+          CN_USER: ${{ secrets.CN_USER }}
+          CN_PORT: ${{ secrets.CN_PORT }}
+          CN_SSH_KEY: ${{ secrets.CN_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$CN_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -p "${CN_PORT:-22}" "$CN_HOST" >> ~/.ssh/known_hosts
+
+          ssh -i ~/.ssh/deploy_key -p "${CN_PORT:-22}" -o IdentitiesOnly=yes \
+            "${CN_USER}@${CN_HOST}" "mkdir -p ~/html/kotlin2026"
+
+          # Use -rcz (checksum, without -t) so unchanged files keep their remote mtime/ETag
+          rsync -rcz --delete --chmod=D755,F644 \
+            -e "ssh -i ~/.ssh/deploy_key -p ${CN_PORT:-22} -o IdentitiesOnly=yes" \
+            _deploy/ "${CN_USER}@${CN_HOST}:~/html/kotlin2026/"
