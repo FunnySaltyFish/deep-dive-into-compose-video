@@ -89,7 +89,7 @@ H.scene('intro', (L) => {
   P.setEven(t6 + 0.35);
   setChapter(t6 + 0.4, '01', '表象：代码与界面');
   tl.fromTo('#chapter', { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.5, ...IR }, t6 + 0.4);
-  tl.fromTo(phone, { x: PH.B[0] + 80, y: PH.B[1], scale: 1, opacity: 0 }, { x: PH.B[0], opacity: 1, duration: 0.8, ease: 'power3.out', ...IR }, t6 + 0.5);
+  tl.fromTo(phone, { x: PH.B[0] + 80, y: PH.B[1], scale: 1, opacity: 0 }, { x: PH.B[0], y: PH.B[1], scale: 1, opacity: 1, duration: 0.8, ease: 'power3.out', ...IR }, t6 + 0.5);
   const plB = el('div', 'plabel', L, '点击前 · <span style="font-family:var(--mono);color:var(--keep)">n = 0</span>');
   gsap.set(plB, { left: PH.B[0] + 250, top: 96 });
   tl.to(plB, { opacity: 1, duration: 0.4 }, t6 + 0.9);
