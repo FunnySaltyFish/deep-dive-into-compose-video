@@ -6,32 +6,48 @@ H.scene('ch03', (L, { t0, t1, body }) => {
 
   // ---- s01: the increment lambda ----
   const code = codeBox(L, `
+val count = remember { mutableIntStateOf(0) }
+val n = count.intValue
 val increment = remember(count) {
     { count.intValue += 1 }
-}`, { x: 120, y: 190, w: 800, fs: 28, title: 'increment' });
+}`, { x: 120, y: 175, w: 820, fs: 24, title: 'Counter.kt' });
   show(body, code.el, { dx: -30, dy: 0 });
-  const hInc = code.hl(2, 2, C.upd);
+  const hCount = code.hl(1, 1, C.keep);
+  const hNum = code.hl(2, 2, C.ink2);
+  const hInc = code.hl(4, 4, C.upd);
   fade(kw('s01', 'count.intValue'), hInc, 1, 0.3);
   sfx(kw('s01', 'count.intValue'), 'tick', 0.5);
 
   // ---- s02: captures the object, not the number ----
   const obj = blk(L, '<b>count</b><small>状态对象</small>', 1040, 190, C.keep, { cls: 'm solid', fs: 30, w: 760 });
   const num = blk(L, '<b>n = 0</b><small>第一次组合时读到的数字</small>', 1040, 330, C.ink2, { cls: 'm', fs: 30, w: 420 });
-  const capY = code.y(2);
-  const cap = path(ov, `M${920},${capY} C${980},${capY} ${980},${obj.cy} ${obj.bx - 10},${obj.cy}`, C.keep, { arrow: true, w: 4 });
+  const capY = code.y(4);
+  const cap = path(ov, `M${940},${capY} C${990},${capY} ${990},${obj.cy} ${obj.bx - 10},${obj.cy}`, C.keep, { arrow: true, w: 4 });
   const tObj = kw('s02', '状态对象');
+  fade(tObj - 0.3, hCount, 0.75, 0.3);
   show(tObj - 0.3, obj, { dx: 20, dy: 0, sfx: 'pop' });
   drawIn(tObj, cap, 0.5);
-  const capT = tag(L, '捕获', C.keep, 950, (capY + obj.cy) / 2 - 18, { fs: 18 });
+  const capT = tag(L, '捕获', C.keep, 956, (capY + obj.cy) / 2 - 18, { fs: 18 });
   show(tObj + 0.3, capT);
   const tNum = kw('s02', '数字 n');
+  fade(tNum - 0.2, hNum, 0.65, 0.25);
   show(tNum - 0.2, num, { dx: 20, dy: 0, sfx: 'tick' });
   const no = tag(L, '✗ 没有捕获', C.gone, 1480, 352, { fs: 20 });
   pop(tNum + 0.3, no, { sfx: 'remove' });
+  const whyCap = blk(L,
+    '<div style="font-size:27px;font-weight:700;margin-bottom:12px">为什么捕获 <b>count</b>，而不是 <b>n</b>？</div>' +
+    '<div style="font-size:23px;line-height:1.7;color:var(--ink);font-family:var(--sans)">' +
+    '• <code>remember(count)</code> 缓存了 lambda，后续重组不会重建<br>' +
+    '• 捕获 <b>count</b> 对象引用 → 每次点击都能读写最新的 <code>intValue</code><br>' +
+    '• <code>n</code> 只是第 1 次组合时的 <code>Int</code> 副本（0），不是状态本身' +
+    '</div>',
+    120, 475, C.keep, { fs: 24, w: 820 });
+  whyCap.style.padding = '22px 28px';
+  show(tNum + 0.45, whyCap, { dy: 14 });
 
   // ---- s03: SnapshotMutableIntStateImpl + StateRecord ----
   const t3 = vs('s03');
-  hide(t3, [num, no]);
+  hide(t3, [num, no, whyCap, hNum]);
   swap(kw('s03', 'SnapshotMutableIntStateImpl'), obj, '<b>count</b> = SnapshotMutableIntStateImpl<small>对象本身一直是同一个</small>');
   const rec = blk(L, 'StateRecord<small>当前快照可见的记录</small>', 1040, 420, C.a1, { cls: 'm', fs: 28, w: 460 });
   const val = blk(L, '<span class="v">0</span>', 1540, 412, C.a1, { cls: 'bigv', w: 150 });
@@ -50,8 +66,20 @@ val increment = remember(count) {
   const rdT = div(L, 'lbl m', 1120, 548, 'readable()');
   const tRd = kw('s04', '读的时候');
   show(tRd, snap, { sfx: 'tick' }); drawIn(tRd + 0.2, rd, 0.3); show(tRd + 0.3, rdT);
+  const rwCode = codeBox(L, `
+// count.intValue += 1 实际分成两步：
+val old = readable(next).value    // 读：0
+if (old != 1) {
+    writable(next) { value = 1 }  // 写：1
+}`, { x: 120, y: 475, w: 820, fs: 24, title: 'SnapshotMutableIntStateImpl' });
+  const hRd = rwCode.hl(2, 2, C.a2);
+  const hWr = rwCode.hl(3, 5, C.upd);
+  show(tRd, rwCode.el, { dy: 14 });
+  fade(tRd + 0.25, hRd, 1, 0.25);
   const cmp = blk(L, 'intValue = 1<small>旧值 0 ≠ 新值 1 → 写入</small>', 1300, 600, C.upd, { cls: 'm', fs: 26, w: 480 });
   show(kw('s04', '比较'), cmp, { sfx: 'tick' });
+  fade(kw('s04', '比较'), hRd, 0.25, 0.25);
+  fade(kw('s04', '比较'), hWr, 1, 0.25);
   const tW = kw('s04', '写进');
   swap(tW, val.querySelector('.v'), '1', { color: C.upd });
   tl.fromTo(val, { scale: 1 }, { scale: 1.12, duration: 0.15, yoyo: true, repeat: 1, ...IR }, tW + 0.1);
@@ -59,7 +87,7 @@ val increment = remember(count) {
 
   // ---- s05: why records & snapshots ----
   const t5 = vs('s05');
-  hide(t5 - 0.1, [snap, rd, rdT, cmp]);
+  hide(t5 - 0.1, [snap, rd, rdT, cmp, rwCode.el]);
   const box5 = div(L, 'panel', 1040, 590, '<div class="ph">示意 · 多版本</div>', 760, 290);
   show(t5 + 0.1, box5, { op: 1 });
   const vA = blk(L, '版本 · value = 0', 1080, 650, C.a1, { cls: 'm', fs: 24 });
