@@ -27,62 +27,60 @@ H.scene('kA', (L) => {
   const q3 = keep(div(L, 'note', 470, 860, '接下来要看的就是第 ② 步：<b>门口到底怎么比？</b>'));
   show(t + 5.2, q3, { dy: 10 });
 
-  // ================= a_quiz =================
-  t = vs('a_quiz') - 0.2;
+  // ================= a_what: what stability means =================
+  t = vs('a_what') - 0.2;
   clear(t);
-  head('a_quiz', '先来个小测验', '点三次 +1，这 8 个调用里<em>几个会重新执行</em>？');
-  const quiz = codeBox(L, `
-@Composable fun Counter() {
-    val count = remember { mutableIntStateOf(0) }
-    val n = count.intValue            // 只有这里读了 count
-    val history = remember { mutableListOf<Int>() }
-    val kept = remember { UnstableStyle("badge", 0) }
-    val style = remember { UnstableStyle("mutated", 0) }
-    style.tint = n.toLong()
+  head('a_what', '先说概念 · Stability', '门口要比参数，前提是 Compose <em>能信任这个参数</em>');
+  const def = card(`<h3>一个类型是 Stable，要同时满足三条</h3><ul>
+    <li><b>equals 结果不会随时间变</b>：内容不会被偷偷改掉</li>
+    <li><b>公开属性一变，Compose 能收到通知</b>：比如 MutableState</li>
+    <li><b>公开属性的类型也都稳定</b></li></ul>`, 160, 270, 1600, C.keep);
+  show(t + 0.4, def, { dy: 14 });
+  const kinds = [
+    ['Stable · 稳定', C.keep, 'Int · String · enum<br>data class(<b>val</b> a: String)<br>MutableState&lt;T&gt;<br>标了 @Stable / @Immutable'],
+    ['Unstable · 不稳定', C.gone, 'data class(<b class="hot">var</b> tint: Long)<br>Java 类<br>别的模块、没开 Compose 编译器的类'],
+    ['Unknown · 说不准', C.upd, 'List&lt;T&gt; · Map&lt;K, V&gt;<br>你自己的 interface<br><span style="color:var(--ink3)">编译期不知道实际实现</span>'],
+  ].map(([h, c, body], i) => card(`<h3>${h}</h3><p class="mono-list">${body}</p>`, 160 + i * 545, 540, 510, c));
+  show(t + 3.2, kinds, { st: 1.1, dy: 14 });
+  const so = keep(div(L, 'note', 160, 860, '<b style="color:var(--keep)">稳定</b> → 放心用 <b>equals</b> 比，相等就整个跳过　·　<b style="color:var(--gone)">不稳定</b> → 怎么比，取决于 <b>Strong Skipping</b>（马上讲）'));
+  show(t + 7.6, so, { dy: 10 });
 
-    Badge(StableStyle("badge", 0xFF3B82F6))      // ①
-    Badge(UnstableStyle("badge", 0xFF3B82F6))    // ②
-    Badge(kept)                                  // ③
-    Tags(listOf("kotlin", "compose"))            // ④
-    Tags(all.filter { it.isNotEmpty() })         // ⑤
-    Button(onClick = { count.intValue++ })       // ⑥
-    Log(onClick = { history.add(count.intValue) })  // ⑦
-    Badge(style)                                 // ⑧
-}`, { x: 120, y: 280, w: 1090, fs: 22, title: 'Counter.kt · 8 个子组件' });
-  keep(quiz.el);
-  show(t + 0.3, quiz.el, { dy: 16 });
-  const hlCalls = keep(quiz.hl(9, 16, C.a1));
-  fade(t + 1.6, hlCalls, 1);
-  const dc = card(`<h3>两个 data class</h3><pre class="mini-code">data class StableStyle(
-    <b>val</b> label: String, <b>val</b> tint: Long)
-
-data class UnstableStyle(
-    <b>val</b> label: String, <b class="hot">var</b> tint: Long)</pre><p>唯一的区别：<b>一个 val，一个 var</b></p>`, 1250, 290, 590, C.a2);
-  show(t + 2.4, dc, { dx: 20, dy: 0 });
-  const guess = keep(div(L, 'guess', 1260, 700, '<b>?</b> / 8<small>弹幕里打出你的答案</small>'));
-  pop(t + 3.8, guess, { s: 0.7 });
-
-  // ================= a_ans: reveal both answers, reasons come later =================
-  t = vs('a_ans') - 0.2;
-  hide(t, [dc, guess]);
-  // which calls re-execute: ② in both modes; ③⑦⑧ only with strong skipping off
-  const reruns = [[10, '两种都重组', C.gone], [11, '仅关闭时重组', C.upd], [15, '仅关闭时重组', C.upd], [16, '仅关闭时重组', C.upd]];
-  const runMarks = keep(reruns.map(([n, txt, c]) => {
-    const m = H.tag(L, txt, c, 1060, quiz.y(n) - 15, { fs: 16 });
-    return m;
+  // ================= a_stab: inference order =================
+  t = vs('a_stab') - 0.2;
+  clear(t);
+  head('a_stab', '编译器怎么判断一个类型稳不稳定？', '按 <em>Stability.kt</em> 源码顺序判定（Kotlin 2.4.21）');
+  const R = [
+    ['@Stable / @Immutable', 'Stable', C.keep], ['enum · object · 基本类型 · String · protobuf', 'Stable', C.keep],
+    ['已知清单：Pair · Triple · kotlinx.collections.immutable · Guava Immutable* · BigDecimal …', 'Stable', C.keep],
+    ['stabilityConfigurationFiles 里列出的类', 'Stable', C.keep], ['Java 类', 'Unstable', C.gone],
+    ['接口：List · Map · 你自己的 interface', 'Unknown', C.upd],
+    ['其他模块，且没开 Compose 编译器（没有稳定性元数据）', 'Unstable', C.gone],
+    ['JVM 上，别的文件里的 public / internal 类 → 读 $stable 字段', 'Runtime', C.a1],
+    ['自己的类：有 var → Unstable；否则逐字段合并；非 final → Unknown', '逐字段', C.a2],
+  ];
+  const rr = keep(R.map(([a, v, c], i) => {
+    const r = div(L, 'rule', 160, 270 + i * 76, `<span class="i">${i}</span><span class="a">${a}</span><b>${v}</b>`, 1600);
+    r.style.setProperty('--c', c);
+    return r;
   }));
-  const hlRun = keep(reruns.map(([n, , c]) => quiz.hl(n, n, c)));
-  tl.set(hlRun, { opacity: 0 }, t);
-  const ansA = card(`<h3>关闭 Strong Skipping<small>Kotlin 2.0.20 以前</small></h3>
-    <div class="ansn"><b style="color:var(--upd)">4</b> / 8</div><p>② ③ ⑦ ⑧ 重新执行</p>`, 1250, 290, 590, C.upd);
-  const ansB = card(`<h3>默认 · Strong Skipping 开启<small>2.0.20 起</small></h3>
-    <div class="ansn"><b style="color:var(--gone)">1</b> / 8</div><p>只有 ② 重新执行</p>`, 1250, 560, 590, C.keep);
-  show(t + 0.5, ansA, { dx: 20, dy: 0 });
-  fade(t + 0.7, hlRun, 0.9, 0.3);
-  show(t + 0.8, runMarks, { st: 0.12, dx: -10, dy: 0 });
-  show(t + 2.4, ansB, { dx: 20, dy: 0 });
-  const right = keep(div(L, 'note', 1250, 850, '<b style="color:var(--a2)">你想对了吗？</b><br>为什么是这几个——后面一个个讲'));
-  show(t + 4.2, right, { dy: 10 });
+  rr.forEach((r, i) => show(t + 0.5 + i * 0.55, r, { dx: -18, dy: 0, d: 0.35 }));
+  const warn = keep(div(L, 'warnflag', 1390, 270 + 6 * 76 + 13, '⚠ 实战最常见'));
+  pop(t + 6.2, warn, { s: 0.6 });
+  tl.to(rr[6], { boxShadow: `0 0 0 3px ${C.gone}, var(--shadow)`, duration: 0.3 }, t + 6.2);
+
+  // ================= a_strong: strong skipping =================
+  t = vs('a_strong') - 0.2;
+  clear(t);
+  head('a_strong', 'Strong Skipping：Kotlin 2.0.20 起默认开启', '它改的就是<em>“不稳定”</em>这一行');
+  const st = keep(div(L, 'mtx-wrap', 160, 290, `<table class="mtx on"><tr><th>参数类型</th><th>以前（关闭）</th><th>现在（默认）</th></tr>
+    <tr><td>Stable</td><td>可跳过 · equals</td><td>可跳过 · equals</td></tr>
+    <tr class="key"><td>Unstable</td><td class="hot">整个函数<b>永不跳过</b></td><td class="ok">可跳过 · <b>===</b></td></tr>
+    <tr><td>Unknown / Runtime</td><td>运行时看稳定位</td><td>调用方稳定位：稳定 → equals，否则 → ===</td></tr>
+    <tr><td>lambda</td><td>捕获了不稳定值就不 remember</td><td class="ok"><b>一律 remember</b>，捕获值作 key</td></tr></table>`));
+  show(t + 0.4, st, { dy: 14 });
+  tl.fromTo(st.querySelector('tr.key'), { backgroundColor: 'rgba(217,119,6,0)' }, { backgroundColor: 'rgba(217,119,6,.10)', duration: 0.4, ...IR }, t + 2.0);
+  const dep = keep(div(L, 'depnote', 160, 790, `<b>注意：</b>Kotlin 2.4 起，Gradle 里关闭 Strong Skipping 的开关已是 <b style="color:var(--gone)">ERROR</b> 级弃用，将在 Kotlin 2.5 移除 —— 以后它就是唯一默认行为。`, 1600));
+  show(t + 4.6, dep, { dy: 10 });
 
   // ================= a_gen: generated code =================
   t = vs('a_gen') - 0.2;
@@ -174,45 +172,65 @@ override fun changedInstance(value: Any?): Boolean =
   const eqB = keep(div(L, 'verdict', 860, 790, '<code>===</code><b>不同 ✗</b><small>不是同一个对象 → 执行</small>'));
   eqA.style.setProperty('--c', C.keep); eqB.style.setProperty('--c', C.gone);
   pop(t + 3.3, eqA, { s: 0.8 }); pop(t + 3.9, eqB, { s: 0.8 });
-  const why = keep(div(L, 'bigq', 1360, 690, '用哪一个？<br><b>由稳定性决定</b>'));
+  const why = keep(div(L, 'bigq', 1360, 690, '用哪一个？<br><b>就是前面的稳定性</b>'));
   show(t + 5.2, why, { dx: -20, dy: 0 });
 
-  // ================= a_stab: inference order =================
-  t = vs('a_stab') - 0.2;
+  // ================= a_quiz =================
+  t = vs('a_quiz') - 0.2;
   clear(t);
-  head('a_stab', '编译器怎么判断一个类型稳不稳定？', '按 <em>Stability.kt</em> 源码顺序判定（Kotlin 2.4.21）');
-  const R = [
-    ['@Stable / @Immutable', 'Stable', C.keep], ['enum · object · 基本类型 · String · protobuf', 'Stable', C.keep],
-    ['已知清单：Pair · Triple · kotlinx.collections.immutable · Guava Immutable* · BigDecimal …', 'Stable', C.keep],
-    ['stabilityConfigurationFiles 里列出的类', 'Stable', C.keep], ['Java 类', 'Unstable', C.gone],
-    ['接口：List · Map · 你自己的 interface', 'Unknown', C.upd],
-    ['其他模块，且没开 Compose 编译器（没有稳定性元数据）', 'Unstable', C.gone],
-    ['JVM 上，别的文件里的 public / internal 类 → 读 $stable 字段', 'Runtime', C.a1],
-    ['自己的类：有 var → Unstable；否则逐字段合并；非 final → Unknown', '逐字段', C.a2],
-  ];
-  const rr = keep(R.map(([a, v, c], i) => {
-    const r = div(L, 'rule', 160, 270 + i * 76, `<span class="i">${i}</span><span class="a">${a}</span><b>${v}</b>`, 1600);
-    r.style.setProperty('--c', c);
-    return r;
-  }));
-  rr.forEach((r, i) => show(t + 0.5 + i * 0.55, r, { dx: -18, dy: 0, d: 0.35 }));
-  const warn = keep(div(L, 'warnflag', 1390, 270 + 6 * 76 + 13, '⚠ 实战最常见'));
-  pop(t + 6.2, warn, { s: 0.6 });
-  tl.to(rr[6], { boxShadow: `0 0 0 3px ${C.gone}, var(--shadow)`, duration: 0.3 }, t + 6.2);
+  head('a_quiz', '小测验 · 用刚才的规则推一推', '点三次 +1，这 8 个调用里<em>几个会重新执行</em>？');
+  const quiz = codeBox(L, `
+@Composable fun Counter() {
+    val count = remember { mutableIntStateOf(0) }
+    val n = count.intValue            // 只有这里读了 count
+    val history = remember { mutableListOf<Int>() }
+    val kept = remember { UnstableStyle("badge", 0) }
+    val style = remember { UnstableStyle("mutated", 0) }
+    style.tint = n.toLong()
 
-  // ================= a_strong: strong skipping =================
-  t = vs('a_strong') - 0.2;
-  clear(t);
-  head('a_strong', 'Strong Skipping：Kotlin 2.0.20 起默认开启', '它改的就是<em>“不稳定”</em>这一行');
-  const st = keep(div(L, 'mtx-wrap', 160, 290, `<table class="mtx on"><tr><th>参数类型</th><th>以前（关闭）</th><th>现在（默认）</th></tr>
-    <tr><td>Stable</td><td>可跳过 · equals</td><td>可跳过 · equals</td></tr>
-    <tr class="key"><td>Unstable</td><td class="hot">整个函数<b>永不跳过</b></td><td class="ok">可跳过 · <b>===</b></td></tr>
-    <tr><td>Unknown / Runtime</td><td>运行时看稳定位</td><td>调用方稳定位：稳定 → equals，否则 → ===</td></tr>
-    <tr><td>lambda</td><td>捕获了不稳定值就不 remember</td><td class="ok"><b>一律 remember</b>，捕获值作 key</td></tr></table>`));
-  show(t + 0.4, st, { dy: 14 });
-  tl.fromTo(st.querySelector('tr.key'), { backgroundColor: 'rgba(217,119,6,0)' }, { backgroundColor: 'rgba(217,119,6,.10)', duration: 0.4, ...IR }, t + 2.0);
-  const dep = keep(div(L, 'depnote', 160, 790, `<b>注意：</b>Kotlin 2.4 起，Gradle 里关闭 Strong Skipping 的开关已是 <b style="color:var(--gone)">ERROR</b> 级弃用，将在 Kotlin 2.5 移除 —— 以后它就是唯一默认行为。`, 1600));
-  show(t + 4.6, dep, { dy: 10 });
+    Badge(StableStyle("badge", 0xFF3B82F6))      // ①
+    Badge(UnstableStyle("badge", 0xFF3B82F6))    // ②
+    Badge(kept)                                  // ③
+    Tags(listOf("kotlin", "compose"))            // ④
+    Tags(all.filter { it.isNotEmpty() })         // ⑤
+    Button(onClick = { count.intValue++ })       // ⑥
+    Log(onClick = { history.add(count.intValue) })  // ⑦
+    Badge(style)                                 // ⑧
+}`, { x: 120, y: 280, w: 1090, fs: 22, title: 'Counter.kt · 8 个子组件' });
+  keep(quiz.el);
+  show(t + 0.3, quiz.el, { dy: 16 });
+  const hlCalls = keep(quiz.hl(9, 16, C.a1));
+  fade(t + 1.6, hlCalls, 1);
+  const dc = card(`<h3>两个 data class</h3><pre class="mini-code">data class StableStyle(
+    <b>val</b> label: String, <b>val</b> tint: Long)
+
+data class UnstableStyle(
+    <b>val</b> label: String, <b class="hot">var</b> tint: Long)</pre><p>唯一的区别：<b>一个 val，一个 var</b></p>`, 1250, 290, 590, C.a2);
+  show(t + 2.4, dc, { dx: 20, dy: 0 });
+  const guess = keep(div(L, 'guess', 1260, 700, '<b>?</b> / 8<small>弹幕里打出你的答案</small>'));
+  pop(t + 3.8, guess, { s: 0.7 });
+
+  // ================= a_ans: reveal both answers, reasons come later =================
+  t = vs('a_ans') - 0.2;
+  hide(t, [dc, guess]);
+  // which calls re-execute: ② in both modes; ③⑦⑧ only with strong skipping off
+  const reruns = [[10, '两种都重组', C.gone], [11, '仅关闭时重组', C.upd], [15, '仅关闭时重组', C.upd], [16, '仅关闭时重组', C.upd]];
+  const runMarks = keep(reruns.map(([n, txt, c]) => {
+    const m = H.tag(L, txt, c, 1060, quiz.y(n) - 15, { fs: 16 });
+    return m;
+  }));
+  const hlRun = keep(reruns.map(([n, , c]) => quiz.hl(n, n, c)));
+  tl.set(hlRun, { opacity: 0 }, t);
+  const ansA = card(`<h3>关闭 Strong Skipping<small>Kotlin 2.0.20 以前</small></h3>
+    <div class="ansn"><b style="color:var(--upd)">4</b> / 8</div><p>② ③ ⑦ ⑧ 重新执行</p>`, 1250, 290, 590, C.upd);
+  const ansB = card(`<h3>默认 · Strong Skipping 开启<small>2.0.20 起</small></h3>
+    <div class="ansn"><b style="color:var(--gone)">1</b> / 8</div><p>只有 ② 重新执行</p>`, 1250, 560, 590, C.keep);
+  show(t + 0.5, ansA, { dx: 20, dy: 0 });
+  fade(t + 0.7, hlRun, 0.9, 0.3);
+  show(t + 0.8, runMarks, { st: 0.12, dx: -10, dy: 0 });
+  show(t + 2.4, ansB, { dx: 20, dy: 0 });
+  const right = keep(div(L, 'note', 1250, 850, '<b style="color:var(--a2)">你想对了吗？</b><br>接下来：现场验证，再逐个拆原因'));
+  show(t + 4.2, right, { dy: 10 });
 
   // ================= a_live: the same counter, two compilations =================
   t = vs('a_live') - 0.2;
@@ -257,19 +275,52 @@ override fun changedInstance(value: Any?): Boolean =
   foot.style.fontSize = '20px';
   show(t + 1.0, foot, { dy: 6 });
 
+  // the quiz's definitions and what strong skipping does to lambdas, beside the table
+  const defs = codeBox(L, `
+data class StableStyle(
+    val label: String, val tint: Long)
+data class UnstableStyle(
+    val label: String, var tint: Long)
+
+val kept = remember { UnstableStyle(…) }
+val style = remember { UnstableStyle(…) }
+style.tint = n.toLong()   // 原地改
+val history = remember { mutableListOf<Int>() }`, { x: 1330, y: 290, w: 540, fs: 17, title: '小测验里的定义 · ③⑦⑧', ln: false });
+  const lam = codeBox(L, `
+// Strong Skipping：编译器把 lambda 包进 remember，
+// 捕获的值当 key —— 它们没变，就还是同一个实例
+Button(onClick = remember(count) {
+    { count.intValue++ } })                 // ⑥
+Log(onClick = remember(history, count) {
+    { history.add(count.intValue) } })      // ⑦`, { x: 1330, y: 615, w: 540, fs: 15, title: '⑥ ⑦ · 编译器改写后（示意）', ln: false });
+  keep(defs.el, lam.el);
+  show(t + 0.6, defs.el, { dx: 20, dy: 0 });
+  show(t + 3.4, lam.el, { dx: 20, dy: 0 });
+
   // ================= a_traps =================
   t = vs('a_traps') - 0.2;
   clear(t);
   head('a_traps', '这里面藏着三个容易踩的坑', 'Strong Skipping 让不稳定类型变快了，<em>也让原地修改更隐蔽了</em>');
-  const tp1 = card(`<h3>⑧ 原地修改<small>跳过了，但界面是错的</small></h3><div class="stale"><div><small>count</small><b>3</b></div><div><small>界面上的 tint</small><b class="hot">0</b></div></div><p>=== 只认实例。改了对象里的 var，实例没变 → 跳过 → <b>显示旧值</b></p>`, 120, 290, 540, C.gone);
+  const tp1 = card(`<h3>⑧ 原地修改<small>跳过了，但界面是错的</small></h3><div class="stale"><div><small>count</small><b>3</b></div><div><small>界面上的 tint</small><b class="hot">0</b></div></div><p>=== 只认实例。改了对象里的 var，实例没变 → 跳过 → <b>显示旧值</b></p>`, 120, 470, 540, C.gone);
   const tp2 = card(`<h3>⑤ 新 List 也跳过了<small>代价是 equals</small></h3><pre class="mini-code">if ($changed and 0b1000 == 0)
     changed(tags)          // equals
 else
-    changedInstance(tags)  // ===</pre><p>List 是接口 → Unknown → <b>逐个元素比</b>，大列表心里有数</p>`, 690, 290, 540, C.a2);
-  const tp3 = card(`<h3>没用到的参数<small>根本不参与比较</small></h3><pre class="mini-code">@Composable fun Badge(style: Style) {
+    changedInstance(tags)  // ===</pre><p>List 是接口 → Unknown → <b>逐个元素比</b>，大列表心里有数</p>`, 690, 470, 540, C.a2);
+  const tp3 = card(`<h3>没用到的参数<small>根本不参与比较</small></h3><p>编译器只比较函数体里<b>真正用到的</b>参数（<code>usedParams</code>）。参数传进来却没读，它变了也不会让函数重新执行</p>`, 1260, 470, 540, C.upd);
+  // the code each trap is about, so the audience doesn't have to remember the quiz
+  const snips = [
+    [`val style = remember { UnstableStyle("m", 0) }
+style.tint = n.toLong()   // 原地改 var
+Badge(style)              // ⑧`, '小测验 · ⑧'],
+    [`val all = listOf("kotlin", "", "compose")
+Tags(all.filter { it.isNotEmpty() })
+// ⑤ 每次都是新 List，内容相同`, '小测验 · ⑤'],
+    [`@Composable fun Badge(style: Style) {
     Text("badge")   // 没读 style
-}</pre><p>编译器只比较函数体里<b>用到的</b>参数（<code>usedParams</code>）。我第一版 Demo 就这么“全部跳过”了</p>`, 1260, 290, 540, C.upd);
-  [tp1, tp2, tp3].forEach((c, i) => show(t + 0.4 + i * 2.4, c, { dy: 18 }));
+}`, '示例'],
+  ].map(([src, title], i) => codeBox(L, src, { x: 120 + i * 570, y: 280, w: 540, fs: 17, title, ln: false }));
+  keep(snips.map((c) => c.el));
+  [tp1, tp2, tp3].forEach((c, i) => { show(t + 0.4 + i * 2.4, snips[i].el, { dy: 12 }); show(t + 0.8 + i * 2.4, c, { dy: 18 }); });
 
   // ================= a_report =================
   t = vs('a_report') - 0.2;

@@ -34,9 +34,10 @@ window.TALK_NOTES = {
 
   // 02 ★ 跳过判定与稳定性
   a_q: '深挖一的问题：Counter 重组后，子组件要不要跟着执行？区分“谁失效了”与“谁能跳过”，本段只讲后者。',
-  a_quiz: '小测验：8 个参数各异的子组件，点三次 +1，有几个会重新执行？请观众先猜。',
-  a_ans: '公布两个答案：关闭 Strong Skipping 是 4 个（②③⑦⑧），默认模式只有 1 个（②）。问观众想对没有，原因留到后面现场验证和逐个拆解。',
-  a_gen: '看编译器生成的代码：$dirty 比较参数，shouldExecute 这扇门决定执行还是 skipToGroupEnd。',
+  a_what: '先讲概念：Stability = Compose 能否信任这个参数。三条条件（equals 不随时间变 / 变化能通知 / 属性也稳定），常见的稳定、不稳定、说不准各举例；稳定 → equals 比较，不稳定 → 看 Strong Skipping。',
+  a_quiz: '规则讲完后的小测验：8 个参数各异的子组件，点三次 +1，有几个会重新执行？请观众用稳定性表和 Strong Skipping 规则推一推。',
+  a_ans: '公布两个答案：关闭 Strong Skipping 是 4 个（②③⑦⑧），默认模式只有 1 个（②）。问观众想对没有，接着现场验证、再逐个拆原因。',
+  a_gen: '规则讲完，回到代码：看编译器生成的代码：$dirty 比较参数，shouldExecute 这扇门决定执行还是 skipToGroupEnd。',
   a_bits: '$changed 位域：每参数 3 bit，不确定 / 相同 / 不同 / Static / 不稳定标记，以及比较传播。',
   a_cmp: 'changed 与 changedInstance 的唯一区别：equals 还是 ===。用哪个取决于类型稳不稳定。',
   a_stab: 'Stability.kt 的推断顺序（按源码）：注解 → 内置/配置 → Java、接口、外部模块 → 自己的类。重点：外部模块的类一律不稳定。',

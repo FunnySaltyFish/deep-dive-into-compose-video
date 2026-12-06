@@ -64,6 +64,8 @@ body:not(.ready) #stage { visibility: hidden; }
 .card2 p, .card2 li { font-size: 24px; line-height: 1.6; color: var(--ink2); }
 .card2 p b, .card2 li b { color: var(--ink); }
 .card2 ul { padding-left: 1.1em; }
+.card2 .mono-list { font: 21px/1.75 var(--mono); color: var(--ink); }
+.card2 .mono-list b { color: var(--keep); } .card2 .mono-list b.hot { color: var(--gone); }
 .note { position: absolute; font-size: 24px; color: var(--ink2); opacity: 0; line-height: 1.5; }
 .note b { color: var(--c, var(--ink)); }
 .big3 { position: absolute; font: 800 120px var(--mono); color: var(--c); opacity: 0; line-height: 1; letter-spacing: -.02em; }
