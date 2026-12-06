@@ -136,10 +136,13 @@
     if (nt >= target) { playing = false; }
   });
   function preload(k) {
-    // load embeds that appear within the next few steps (wasm takes a moment to start)
-    const horizon = steps[Math.min(steps.length - 1, k + 4)].t1;
-    const lo = steps[Math.max(0, k)].t0;
-    H.EMBEDS.forEach((E) => { const t = +E.box.dataset.t || 0; if (t <= horizon + 1 && t >= lo - 600) E.load(); });
+    // Load embeds whose scene overlaps any of the next few steps (steps aren't monotonic in t
+    // because talk scenes and video excerpts interleave on the master timeline).
+    const upcoming = steps.slice(k, Math.min(steps.length, k + 5));
+    H.EMBEDS.forEach((E) => {
+      const [r0, r1] = E.range || [0, 0];
+      if (upcoming.some((s) => s.t1 >= r0 && s.t0 <= r1)) E.load();
+    });
   }
   const allTweens = tl.getChildren(true, true, false);
   function go(k, { play = true } = {}) {
@@ -272,11 +275,11 @@
 
   addEventListener('resize', fit); fit();
   window.DECK = { steps, go, next, prev, seek: (t) => seek(t), get i() { return i; }, get playing() { return playing; } };
-  // embeds: remember when each first appears, so they can be preloaded just in time
+  // embeds: remember each scene's timeline range so they can be preloaded just in time
   H.EMBEDS.forEach((E) => {
     const L = E.box.closest('.layer');
     const sc = scenes.find((s, k) => H.world.children[k] === L);
-    E.box.dataset.t = sc ? ranges[sc.id][0] : 0;
+    E.range = sc ? ranges[sc.id] : [0, 0];
   });
   const start = Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1);
   go(start, { play: false });

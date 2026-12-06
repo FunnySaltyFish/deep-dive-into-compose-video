@@ -17,13 +17,14 @@ H.scene('k0', (L) => {
   show(t0 + 0.5, tags, { dy: 12 });
   show(t0 + 0.6, who, { dy: 12 });
 
-  // the phone frame with the real Counter inside (Compose for Web, density ×2 = the video's mock)
-  const phone = div(L, 'phone', 1240, 150, '');
-  const screen = el('div', 'screen', phone);
-  el('div', 'status', screen, '<span>9:41</span><span>5G<i></i></span>');
-  const content = el('div', 'content', screen);
-  const E = H.embed(content, { e: 'counter', z: 2, x: 0, y: 0, w: 472, h: 704, bare: true });
-  E.box.style.opacity = 1;
+  // the phone frame: static Counter mockup on cover (instant, zero blank flash),
+  // seamlessly replaced by the real Compose for Web Counter on o_live (preloaded in background)
+  const P = H.makePhone(L);
+  const phone = P.el;
+  phone.style.left = '1240px';
+  phone.style.top = '150px';
+  const E = H.embed(P.content, { e: 'counter', z: 2, x: 0, y: 0, w: 472, h: 704, bare: true });
+  E.box.style.pointerEvents = 'none';
   tl.fromTo(phone, { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 1, ease: 'power3.out', ...IR }, t0 + 0.3);
 
   // ---------- live ----------
@@ -31,6 +32,7 @@ H.scene('k0', (L) => {
   hide(t1, [kick, sub, tags, who]);
   tl.to(title, { opacity: 0, x: -40, duration: 0.4 }, t1);
   tl.to(phone, { left: 710, duration: 1, ease: 'power3.inOut' }, t1 + 0.1);
+  tl.to(E.box, { opacity: 1, pointerEvents: 'auto', duration: 0.25 }, t1 + 0.8);
   const liveTag = div(L, 'livetag', 1290, 200, '<i></i>LIVE');
   const liveNote = div(L, 'note', 1290, 260, '这不是录屏，也不是 GIF<br>它真的是 <b>Compose</b><br>（Compose for Web · Kotlin/Wasm）');
   liveNote.style.setProperty('--c', C.keep);
