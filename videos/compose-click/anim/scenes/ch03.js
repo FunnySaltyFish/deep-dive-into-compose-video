@@ -86,26 +86,34 @@ if (old != 1) {
   sfx(tW, 'ding', 0.4);
 
   // ---- s05: why records & snapshots ----
+  // one object, a chain of records; each snapshot picks the record it is allowed to see
   const t5 = vs('s05');
   hide(t5 - 0.1, [snap, rd, rdT, cmp, rwCode.el]);
-  const box5 = div(L, 'panel', 1040, 590, '<div class="ph">示意 · 多版本</div>', 760, 290);
+  const box5 = div(L, 'panel', 1040, 570, '<div class="ph">示意 · 一个对象，一串记录</div>', 760, 370);
   show(t5 + 0.1, box5, { op: 1 });
-  const vA = blk(L, '版本 · value = 0', 1080, 650, C.a1, { cls: 'm', fs: 24 });
-  const vB = blk(L, '版本 · value = 1', 1080, 760, C.a1, { cls: 'm', fs: 24 });
-  const sA = tag(L, '快照 A', C.a2, 1560, 664, { fs: 22 });
-  const sB = tag(L, '快照 B', C.a3, 1560, 774, { fs: 22 });
-  const pA = path(ov, `M1550,682 L${vA.bx + vA.bw + 10},${vA.cy}`, C.a2, { arrow: true });
-  const pB = path(ov, `M1550,792 L${vB.bx + vB.bw + 10},${vB.cy}`, C.a3, { arrow: true });
+  const vA = blk(L, 'StateRecord<small>snapshotId 3 · value = 0</small>', 1070, 630, C.a1, { cls: 'm', fs: 22, w: 310 });
+  const vB = blk(L, 'StateRecord<small>snapshotId 5 · value = 1</small>', 1460, 630, C.a1, { cls: 'm', fs: 22, w: 310 });
+  const nx = path(ov, `M${vA.bx + vA.bw + 6},${vA.cy} L${vB.bx - 10},${vB.cy}`, C.a1, { arrow: true });
+  const nxT = div(L, 'lbl m', 1392, vA.cy + 6, 'next');
+  const sA = tag(L, '快照 A（写入前开启）', C.a2, 1070, 800, { fs: 20 });
+  const sB = tag(L, '全局快照（已写入）', C.a3, 1460, 800, { fs: 20 });
+  const pA = path(ov, `M${vA.cx},796 L${vA.cx},${vA.by + vA.bh + 10}`, C.a2, { arrow: true });
+  const pB = path(ov, `M${vB.cx},796 L${vB.cx},${vB.by + vB.bh + 10}`, C.a3, { arrow: true });
   const tDiff = kw('s05', '隔离');
-  show(tDiff - 0.6, [vA, vB], { st: 0.15, sfx: 'tick' });
+  show(tDiff - 0.6, vA, { sfx: 'tick' });
+  drawIn(tDiff - 0.4, nx, 0.3); show(tDiff - 0.3, nxT);
+  show(tDiff - 0.2, vB);
   show(tDiff, [sA, sB], { st: 0.2 });
   drawIn(tDiff + 0.2, pA, 0.35); drawIn(tDiff + 0.4, pB, 0.35);
-  const db = tag(L, '≈ 数据库事务', C.ink2, 1560, 840, { fs: 20 });
+  const db = tag(L, '≈ 数据库的多版本（MVCC）：读时按快照挑版本', C.ink2, 1070, 852, { fs: 20 });
   show(kw('s05', '数据库'), db, { sfx: 'tick' });
+  const note5 = div(L, 'lbl', 1072, 900, '注：只有旧快照还开着、仍需要旧值时，才会保留旧记录；否则写入直接覆盖原来那条。');
+  note5.style.fontSize = '17px';
+  show(kw('s05', '数据库') + 0.3, note5);
 
   // ---- s06: nothing re-executed yet ----
   const t6 = vs('s06');
-  const all5 = [box5, vA, vB, sA, sB, pA, pB, db];
+  const all5 = [box5, vA, vB, nx, nxT, sA, sB, pA, pB, db, note5];
   hide(t6 - 0.1, all5);
   const dimSet = [code.el, obj, rec, val, valLbl, link, cap, capT];
   fade(kw('s06', '可是'), dimSet, 0.18);
@@ -118,19 +126,34 @@ if (old != 1) {
   show(kw('s06', 'Counter'), notRun, { sfx: 'tick' });
 
   // ---- s07: the state doesn't know its readers ----
+  // open the object up: it holds the record chain, and no list of readers
   const t7 = vs('s07');
-  hide(t7 - 0.1, [P.el, olT, notRun]);
+  hide(t7 - 0.1, [P.el, olT, notRun, code.el, cap, capT]);
   fade(t7, [obj, rec, val, valLbl, link], 1);
-  const qs = [[1060, 140], [1500, 128], [1760, 150]].map(([x, y]) => {
-    const q = div(L, 'qmark', x, y, '?'); q.style.fontSize = '54px'; return q;
-  });
-  qs.forEach((q, i) => pop(kw('s07', '谁在用') + i * 0.15, q, { sfx: i ? false : 'pop' }));
-  const comp = blk(L, '依赖关系 ← 组合过程', 1040, 610, C.a2, { fs: 30, cls: 'solid' });
+  const inside = blk(L,
+    '<div style="font-size:26px;font-weight:700;margin-bottom:14px">SnapshotMutableIntStateImpl 里有什么？</div>' +
+    '<div style="font:23px/1.9 var(--mono);color:var(--ink)">' +
+    '<span style="color:var(--keep)">✓</span> next: StateRecord   <span style="color:var(--ink3)">// 各版本的值</span><br>' +
+    '<span style="color:var(--gone)">✗</span> observers / 订阅者列表   <span style="color:var(--ink3)">// 没有</span>' +
+    '</div>', 120, 190, C.keep, { w: 820 });
+  inside.style.padding = '24px 30px';
+  show(t7, inside, { dx: -20, dy: 0, sfx: 'whoosh', g: 0.4 });
+  const who = tag(L, '谁在用我？不知道', C.upd, 1560, 136, { fs: 22 });
+  pop(kw('s07', '谁在用'), who);
+  const comp = blk(L, '依赖关系 ← 组合过程', 1040, 600, C.a2, { fs: 30, cls: 'solid' });
   show(kw('s07', '组合过程'), comp, { sfx: 'tick' });
+  const how = blk(L,
+    '<div style="font:22px/1.8 var(--mono);color:var(--ink)">' +
+    '组合时读 count.intValue<br>' +
+    '&nbsp;&nbsp;→ readable() 通知快照的 <b>readObserver</b><br>' +
+    '&nbsp;&nbsp;→ 组合把 “count → 当前作用域” 记进自己的表' +
+    '</div>', 120, 470, C.a2, { w: 820 });
+  how.style.padding = '20px 30px';
+  show(kw('s07', '组合过程') + 0.3, how, { dy: 14 });
 
   // ---- s08: back to the first composition ----
   const t8 = vs('s08') - 0.3;
-  hide(t8, [code.el, cap, capT, rec, val, valLbl, link, comp, ...qs]);
+  hide(t8, [inside, how, who, rec, val, valLbl, link, comp]);
   swap(t8 + 0.1, obj, '<b>count</b><small>S0 · value = 0（第一次组合时）</small>', { sfx: false });
   const cc = codeBox(L, `
 @Composable
@@ -152,7 +175,7 @@ fun Counter() {
   const rp = path(ov, `M640,${cc.y(4)} C900,${cc.y(4)} 900,${obj.cy} ${obj.bx - 10},${obj.cy}`, C.keep, { arrow: true, w: 4 });
   drawIn(tN + 0.2, rp, 0.5);
   travel(tN + 0.2, rp, 0.6, C.keep, { sfx: 'swoosh', g: 0.3 });
-  const obs = tag(L, '读取被观察到', C.keep, 905, (cc.y(4) + obj.cy) / 2 + 6, { fs: 20 });
+  const obs = tag(L, '读取被观察到：readable() → readObserver', C.keep, 1040, obj.by - 50, { fs: 20 });
   show(kw('s08', '观察'), obs);
 
   // ---- s09: RecomposeScope ----
@@ -184,6 +207,15 @@ fun Counter() {
   nr.forEach((p, i) => drawIn(tNo + i * 0.1, p));
   const xs = kids.map((k) => { const x = div(L, 'qmark', k.cx, (k.by + ob.by + ob.bh) / 2 + 4, '✗'); x.style.fontSize = '38px'; x.style.color = C.gone; return x; });
   xs.forEach((x, i) => pop(tNo + 0.2 + i * 0.1, x, { sfx: i ? false : 'remove' }));
+  // why each one is not registered
+  const whyNo = ['拼好的 String', '算好的 Boolean', '点击时才执行'].map((t, i) => {
+    const l = div(L, 'lbl', kids[i].cx + 26, (kids[i].by + ob.by + ob.bh) / 2 - 8, t);
+    l.style.fontSize = '17px'; return l;
+  });
+  show(tNo + 0.5, whyNo, { st: 0.1, dy: 0 });
+  const xNote = div(L, 'lbl', 1040, kids[0].by + kids[0].bh + 16, '✗ = 组合时没有读 count，observations 里没有它们');
+  xNote.style.fontSize = '18px';
+  show(tNo + 0.8, xNote, { dy: 0 });
   const only = tag(L, '依赖只在这里', C.a2, rc.bx + rc.bw + 20, rc.by + 14, { fs: 22 });
   const tOnly = kw('s11', '依赖只登记');
   pop(tOnly, only);

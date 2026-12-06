@@ -139,6 +139,22 @@ fun Counter(composer: Composer, changed: Int) {
   // ripple of row index tags
   const idx = rows.map((r, i) => { const e = tag(L, `#${i}`, C.ink2, TX - 64, T[r.id].y + 8, { fs: 16 }); e.classList.add('m'); return e; });
   show(kw('r12', '调用位置'), idx, { st: 0.05, dy: 0, d: 0.3 });
+  // which rows are recompose scopes: inline calls and branches are groups too, but belong to Counter
+  const scopeOf = { G_Column: 'inline · 属于 Counter', G_Reuse: 'inline · 属于 Counter', G_Even: '分支 · 属于 Counter' };
+  const marks = rows.map((r) => {
+    const own = !scopeOf[r.id];
+    const e = tag(L, own ? 'RC' : scopeOf[r.id], own ? C.keep : C.ink3, TX - 78, T[r.id].y + 8, { fs: own ? 16 : 15 });
+    e.classList.add('m');
+    if (!own) { e.style.color = 'var(--ink2)'; e.style.borderStyle = 'dashed'; }
+    gsap.set(e, { xPercent: -100 });
+    return e;
+  });
+  const tScope = kw('r12', '一种身份');
+  show(tScope, marks, { st: 0.06, dx: -10, dy: 0, d: 0.3, sfx: 'tick', g: 0.3 });
+  const legend = div(L, 'lbl', TX - 160, TY + rows.length * T._rh + 14,
+    '每一行都是 group；带 <b style="color:var(--keep)">RC</b> 的才是能单独重组、能被跳过的作用域（共 6 个）');
+  legend.style.fontSize = '19px';
+  show(tScope + 0.5, legend, { dy: 0 });
 
   hide(t1 - 0.5, [...L.children]);
 });

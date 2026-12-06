@@ -15,18 +15,18 @@ window.TALK = {
     { num: '01', name: '旅程 · 从点击到重组', rail: '点击→重组', min: 5, items: [
       ['c06', 'c08'], ['c09', 'c10'], ['c11', 'c13'],
       ['p01', 'p02'], 'p07', 'p10',
-      ['s01', 's02'], ['s03', 's04'], 's06', ['s07', 's09'], ['s10', 's11'],
-      ['d04', 'd05'], ['d07', 'd09'],
-      ['r01', 'r03'], ['r08', 'r09'], 'r12'] },
+      ['s01', 's02'], 's03', 's04', 's05', 's06', 's07', ['s08', 's09'], ['s10', 's11'],
+      ['d01', 'd03'], ['d04', 'd06'], ['d07', 'd08'], 'd09',
+      'r01', ['r02', 'r03'], ['r08', 'r09'], 'r12'] },
     { num: '02', name: '跳过判定与稳定性', rail: '跳过判定', star: true, min: 12.5, items: [
-      'a_q', 'a_quiz', 'a_gen', 'a_bits', 'a_cmp', 'a_stab', 'a_strong', 'a_live', 'a_why', 'a_traps', 'a_report',
+      'a_q', 'a_quiz', 'a_ans', 'a_gen', 'a_bits', 'a_cmp', 'a_stab', 'a_strong', 'a_live', 'a_why', 'a_traps', 'a_report',
       'c_case', 'c_diag', 'c_fix', 'c_res', 'a_take'] },
     { num: '03', name: '旅程 · SlotTable 与应用', rail: 'SlotTable', min: 2.5, items: [
-      ['t01', 't03'], 't09', ['m01', 'm02'], ['m08', 'm09'], 'm11', ['a01', 'a04']] },
+      ['t01', 't03'], 't09', ['m01', 'm02'], ['m08', 'm09'], 'm11', ['a01', 'a03'], 'a04'] },
     { num: '04', name: 'LinkBuffer：新一代 SlotTable', rail: 'LinkBuffer', star: true, min: 4.5, items: [
       ['e01', 'e02'], 'b_struct', 'b_rev', 'b_bench', 'b_how', 'b_take'] },
     { num: '05', name: '旅程 · Modifier', rail: 'Modifier', min: 1.5, items: [
-      ['o01', 'o03'], ['o04', 'o06'], ['o07', 'o10']] },
+      ['o01', 'o03'], 'o04', ['o05', 'o06'], ['o07', 'o10']] },
     { num: '06', name: '自己写 Modifier：composed 还是 Modifier.Node', rail: '写 Modifier', star: true, min: 5, items: [
       'm_three', 'm_composed', 'm_live', 'm_node', 'm_bench', 'm_take'] },
     { num: '07', name: '旅程 · 布局与绘制', rail: '布局绘制', min: 1, items: [
@@ -47,12 +47,13 @@ window.TALK = {
     { id: 'kA', chapter: '1', name: '跳过判定：子组件凭什么不执行', hold: 2.4, talk: true },
     { id: 'a_q', dur: 6, text: 'Counter 重新执行了。它下面调用的卡片、分支、按钮呢？要不要也跟着执行一遍？这里其实有两个不同的问题。第一个：谁失效了？读过 count 的 Counter 必须重来，这只看“谁读了什么”，跟参数无关。第二个：Counter 一路往下调用，每个子组件都会在门口比一比参数：没变，就整个跳过，连同下面整棵子树。今天要挖的，是第二个问题：这扇门是怎么判定的。' },
     { id: 'a_quiz', dur: 5, text: '先来个小测验。还是一个计数器，count 只在 Counter 里读了一次。下面调用了 8 个子组件，参数五花八门：新建的对象、remember 住的对象、List、lambda，还有一个被原地修改的对象。注意这两个 data class，唯一的区别是一个 val、一个 var。问题是：点三次加一，这 8 个里有几个会重新执行函数体？大家心里先记个数，弹幕里也可以打出来。' },
+    { id: 'a_ans', dur: 6, text: '好，先公布答案，而且有两个。如果关掉 Strong Skipping，也就是 Kotlin 2.0.20 以前的行为，是 4 个：②、③、⑦、⑧。今天的默认模式，Strong Skipping 开启，只剩 1 个：②。你想对了吗？为什么偏偏是这几个，先别急，我们先打开编译器生成的代码，看看门口到底是怎么比的；后面会用真的 Compose 现场验证，再逐个拆开讲。' },
     { id: 'a_gen', dur: 8, text: '要回答这个问题，得先看编译器到底生成了什么。这是 Demo 里一个反编译整理出来的函数。第一段：如果调用方没传比较结果，函数就自己调 changedInstance 比一次，不同置一位，相同置另一位。第二段就是那扇门：shouldExecute，只要有参数变了、或者当前不允许跳过，就执行函数体；否则直接 skipToGroupEnd，一行都不跑。最后这个 updateScope，是以后失效时单独重启自己的入口。' },
     { id: 'a_bits', dur: 8, text: '参数里多出来的 $changed，就是调用方传下来的状态位。每个参数占 3 个比特，最低一位代表强制执行。全 0 表示“不确定”，子组件得自己比；如果父组件已经比过了，就直接把“相同”或“不同”传下来，子组件就不用重复比了，这叫比较传播。字面量和常量是 Static，永远不比，连 slot 都不占。最高位是不稳定标记，等会儿揭晓答案时会用到它。' },
     { id: 'a_cmp', dur: 7, text: '那 changed 和 changedInstance 到底干了什么？源码里其实就两行：从 SlotTable 取出上一次存的值来比，不一样就写回新值。唯一的区别就是一个用 equals，一个用三等号，只看是不是同一个实例。内容一模一样、但每次新 new 出来的对象，equals 说相同，三等号说不同。那编译器凭什么决定用哪一个？就看这个类型稳不稳定。' },
     { id: 'a_stab', dur: 9, text: '这是 Kotlin 2.4.21 里 Stability.kt 的判定顺序，我按源码顺序排的。最优先：你标了 @Stable 或 @Immutable。然后是 enum、基本类型、String；一份内置的已知清单，比如 Pair、kotlinx 不可变集合；你在稳定性配置文件里声明的类。接下来开始变坏：Java 类，不稳定；接口，比如 List，编译期说不准，叫 Unknown；别的模块、又没用 Compose 编译器编译的类，没有稳定性元数据，一律不稳定——哪怕它是个全 val 的 data class。最后才轮到你自己的类：有 var 就不稳定，否则逐个字段合起来。' },
     { id: 'a_strong', dur: 7, text: 'Strong skipping 改变的就是这张表。Kotlin 2.0.20 起它默认开启。最大的变化在不稳定类型：以前只要有一个不稳定参数，整个函数永远不跳过；现在也能跳，只是用三等号比。接口这类 Unknown，运行时看调用方递来的稳定位。lambda 一律自动 remember，捕获的值当 key。顺便说个新鲜事实：Kotlin 2.4 里，在 Gradle 里关闭它的 DSL 已经是 ERROR 级弃用，2.5 就会移除。' },
-    { id: 'a_live', dur: 9, text: '好，揭晓答案。这两个都是真的 Compose，同一份源码，编译了两次：左边关掉 strong skipping，也就是 2.0.20 以前的世界；右边是今天的默认。我按三次加一。右下角是每个函数体执行的次数，变红就是重新执行了。……左边，2、3、7、8 都在重组；右边，只剩 2 号。所以小测验的答案是：默认模式下，只有 1 个。答对的同学给自己鼓个掌。' },
+    { id: 'a_live', dur: 9, text: '回到刚才的小测验，用真的 Compose 验证一下。这两个都是真的 Compose，同一份源码，编译了两次：左边关掉 strong skipping，也就是 2.0.20 以前的世界；右边是今天的默认。我按三次加一。右下角是每个函数体执行的次数，变红就是重新执行了。……左边，2、3、7、8 都在重组；右边，只剩 2 号。和刚才公布的答案一模一样。' },
     { id: 'a_why', dur: 7, text: '逐个拆解一下为什么只有 ② 重组了，真机 release 加 R8 的结果和网页里完全一致。1 号稳定，equals 相等；2 号不稳定又每次新建，三等号永远不等；3 号是同一个实例；4、5 是 List 接口，调用方没置不稳定标记，所以走 equals；6、7 是 lambda，被自动 remember 了。但要特别注意最后一行 8 号——它只执行了 1 次，看起来最省，其实是个 bug。' },
     { id: 'a_traps', dur: 8, text: '这里面藏着三个容易踩的坑。第一，8 号：count 已经是 3 了，界面上还显示 tint 等于 0。三等号只认实例，你原地改了对象里的 var，实例没变，Compose 直接跳过，界面就卡在旧值。Strong Skipping 让不稳定类型变快了，也让原地修改从“慢”变成了“错”。第二，5 号：每次 filter 都返回新 List，居然也跳过了，因为接口走的是 equals，逐个元素比，大列表要心里有数。第三个是我自己踩的坑：第一版 Demo 里我忘了在函数体里用这个参数，结果它全被跳过了——编译器只比函数体里真正用到的参数。' },
     { id: 'a_report', dur: 6, text: '这些判定不用猜，编译器可以直接打印出来。加上这几行，编译后就有报告。classes.txt 告诉你每个类稳不稳定、为什么；composables.txt 告诉你每个函数能不能跳过、每个参数是什么稳定性。参数前面什么都不写，就是编译期说不准，比如 List。' },

@@ -65,7 +65,7 @@ npm start            # 在仓库根目录起静态服务，打开 http://localho
 
 ### 备注与留言
 
-- **备注**：每页的“本页要点”在 `slides/notes.js`（按该页第一个 cue id），下面接着是讲稿或原视频旁白（来自 `plan.js` / 视频脚本）。
+- **备注**：每页的“本页要点”在 `slides/notes.js`（按该页第一个 cue id），下面接着是讲稿或原视频旁白（来自 `plan.js` / 视频脚本）。视频片段如果在 `notes.js` 的 `TALK_SCRIPT` 里写了自己的讲稿，就显示讲稿，原视频旁白缩小放在下面作参考；演讲者视图同样显示这份讲稿。
 - **留言**：地址加 `?review`（如 `…/talk/slides/?review#21`），右侧中部出现留言按钮；第一次留言填昵称，之后记在浏览器里。评审者也能打开备注看每页要讲什么。需要留言服务，见 [slides/server/README.md](slides/server/README.md)，本地用 `npm run review`。
 
 URL 里的 `#29` 表示第 29 步。视频片段默认以 1.3 倍速播放（`plan.js` 的 `videoRate`），演讲者视图里会显示原视频旁白，用自己的话讲即可；深挖部分显示的是讲稿。

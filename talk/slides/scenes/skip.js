@@ -62,6 +62,28 @@ data class UnstableStyle(
   const guess = keep(div(L, 'guess', 1260, 700, '<b>?</b> / 8<small>弹幕里打出你的答案</small>'));
   pop(t + 3.8, guess, { s: 0.7 });
 
+  // ================= a_ans: reveal both answers, reasons come later =================
+  t = vs('a_ans') - 0.2;
+  hide(t, [dc, guess]);
+  // which calls re-execute: ② in both modes; ③⑦⑧ only with strong skipping off
+  const reruns = [[10, '两种都重组', C.gone], [11, '仅关闭时重组', C.upd], [15, '仅关闭时重组', C.upd], [16, '仅关闭时重组', C.upd]];
+  const runMarks = keep(reruns.map(([n, txt, c]) => {
+    const m = H.tag(L, txt, c, 1060, quiz.y(n) - 15, { fs: 16 });
+    return m;
+  }));
+  const hlRun = keep(reruns.map(([n, , c]) => quiz.hl(n, n, c)));
+  tl.set(hlRun, { opacity: 0 }, t);
+  const ansA = card(`<h3>关闭 Strong Skipping<small>Kotlin 2.0.20 以前</small></h3>
+    <div class="ansn"><b style="color:var(--upd)">4</b> / 8</div><p>② ③ ⑦ ⑧ 重新执行</p>`, 1250, 290, 590, C.upd);
+  const ansB = card(`<h3>默认 · Strong Skipping 开启<small>2.0.20 起</small></h3>
+    <div class="ansn"><b style="color:var(--gone)">1</b> / 8</div><p>只有 ② 重新执行</p>`, 1250, 560, 590, C.keep);
+  show(t + 0.5, ansA, { dx: 20, dy: 0 });
+  fade(t + 0.7, hlRun, 0.9, 0.3);
+  show(t + 0.8, runMarks, { st: 0.12, dx: -10, dy: 0 });
+  show(t + 2.4, ansB, { dx: 20, dy: 0 });
+  const right = keep(div(L, 'note', 1250, 850, '<b style="color:var(--a2)">你想对了吗？</b><br>为什么是这几个——后面一个个讲'));
+  show(t + 4.2, right, { dy: 10 });
+
   // ================= a_gen: generated code =================
   t = vs('a_gen') - 0.2;
   clear(t);
@@ -195,7 +217,7 @@ override fun changedInstance(value: Any?): Boolean =
   // ================= a_live: the same counter, two compilations =================
   t = vs('a_live') - 0.2;
   clear(t);
-  head('a_live', '揭晓答案 · 同一份源码，编译两次', '左边关闭 Strong Skipping，右边是<em>今天的默认</em>');
+  head('a_live', '现场验证 · 同一份源码，编译两次', '左边关闭 Strong Skipping，右边是<em>今天的默认</em>');
   const lA = H.embed(L, { app: 'classic', e: 'skip', z: 1.6, x: 150, y: 300, w: 760, h: 600 });
   const lB = H.embed(L, { app: 'strong', e: 'skip', z: 1.6, x: 1010, y: 300, w: 760, h: 600 });
   keep(lA.box, lB.box);
@@ -208,7 +230,7 @@ override fun changedInstance(value: Any?): Boolean =
   const clicker = keep(div(L, 'clicks', 930, 930, ''));
   show(t + 2.4, clicker, { dy: 8 });
   [2.6, 4.2, 5.8].forEach((d, k) => H.setHtml(t + d, clicker, `+1 × ${k + 1}`));
-  const ans = keep(div(L, 'answer', 1010, 920, '默认模式：<b>只有 ② 一个</b>', 760));
+  const ans = keep(div(L, 'answer', 1010, 920, '和刚才的答案一样：默认模式<b>只有 ②</b>', 760));
   show(t + 7.2, ans, { dy: 10 });
 
   // ================= a_why: the matrix =================

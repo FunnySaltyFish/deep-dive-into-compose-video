@@ -22,7 +22,9 @@
     const r = ranges[s.id];
     if (!r) throw new Error('no chapter for scene ' + s.id);
     s.build(L, { t0: r[0], t1: r[1], body: s.id === 'intro' ? 0 : chap(s.id).body });
-    discrete(L, 'none', (v) => { L.style.display = v; }).at(r[0] - 0.05, 'block').at(r[1] + 0.05, 'none');
+    // hide exactly at the chapter boundary: the next step may start right there (its chapter card),
+    // and a scene without its own fade-out (e.g. the opening map) would otherwise flash for a frame
+    discrete(L, 'none', (v) => { L.style.display = v; }).at(r[0] - 0.05, 'block').at(r[1], 'none');
   }
 
   // ---------- chapter cards ----------
@@ -71,8 +73,11 @@
       const [a, b] = Array.isArray(it) ? it : [it, it];
       const ca = cue(a), cb = cue(b);
       const ids = TM.cues.slice(cueIdx.get(a), cueIdx.get(b) + 1);
-      steps.push({ sec: si, a, b, t0: startOf(ca), t1: cb.voiceEnd + 0.15, notes: ids.map((c) => c.notes), talk: ca.talk,
-        point: (window.TALK_NOTES || {})[a] || '' });
+      // a video stretch can carry its own script (notes.js TALK_SCRIPT); the video's narration stays as reference
+      const script = (window.TALK_SCRIPT || {})[a];
+      const narration = ids.map((c) => c.notes);
+      steps.push({ sec: si, a, b, t0: startOf(ca), t1: cb.voiceEnd + 0.15, notes: script || narration, talk: ca.talk || !!script,
+        orig: script && !ca.talk ? narration : null, point: (window.TALK_NOTES || {})[a] || '' });
     });
   });
   // planned speaking time per step: the video's lines are paraphrased, the talk's notes are spoken
@@ -274,7 +279,8 @@
     np.querySelector('.npos').textContent = `第 ${i + 1} / ${steps.length} 页`;
     np.querySelector('.npoint').innerHTML = s.point ? `<b>本页要点</b>${esc(s.point)}` : '';
     np.querySelector('.nkind').textContent = s.talk ? '讲稿' : '原视频旁白（现场用自己的话讲）';
-    np.querySelector('.ntext').innerHTML = s.notes.map((t) => `<p>${esc(t)}</p>`).join('');
+    np.querySelector('.ntext').innerHTML = s.notes.map((t) => `<p>${esc(t)}</p>`).join('') +
+      (s.orig ? `<div class="norig"><span>原视频旁白</span>${s.orig.map((t) => `<p>${esc(t)}</p>`).join('')}</div>` : '');
     np.querySelector('.nnext').textContent = n ? `下一页：${n.point || n.notes[0] || ''}` : '（最后一页）';
     np.querySelector('.nbody').scrollTop = 0;
   }

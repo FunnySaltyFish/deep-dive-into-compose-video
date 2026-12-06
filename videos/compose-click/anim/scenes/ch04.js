@@ -32,7 +32,7 @@ H.scene('ch04', (L, { t0, t1, body }) => {
   const t3 = vs('d03');
   const co = blk(L, '主线程协程<small>AndroidUiDispatcher.Main</small>', 1000, 360, C.a3, { fs: 26 });
   show(t3, co, { sfx: 'tick' });
-  const c2 = path(ov, `M${840},${404} L${co.bx - 10},${co.cy}`, C.dim, { arrow: true });
+  const c2 = path(ov, `M${910},${404} L${co.bx - 10},${co.cy}`, C.dim, { arrow: true });
   drawIn(t3 + 0.2, c2, 0.3);
   tl.to(sig, { left: 990, opacity: 0, duration: 0.5, ease: 'power2.in' }, kw('d03', '收到'));
   const san = blk(L, 'Snapshot.sendApplyNotifications()', 1000, 500, C.a3, { cls: 'm solid', fs: 24 });
@@ -41,7 +41,7 @@ H.scene('ch04', (L, { t0, t1, body }) => {
   const tMany = kw('d03', '连续写');
   const ws = [0, 1, 2, 3, 4].map((i) => { const c = chip(L, 'write', C.upd, 300 + i * 44, 560 + (i % 2) * 14, { fs: 16 }); return c; });
   ws.forEach((w, i) => pop(tMany + i * 0.1, w, { sfx: i === 0 ? 'tick' : false }));
-  ws.forEach((w, i) => tl.to(w, { left: 663, top: 400, opacity: i === 0 ? 1 : 0, scale: i === 0 ? 0.9 : 0.5, duration: 0.5, ease: 'power2.in' }, kw('d03', '合并') + i * 0.05));
+  ws.forEach((w, i) => tl.to(w, { left: 636, top: 392, opacity: i === 0 ? 1 : 0, scale: i === 0 ? 0.72 : 0.5, duration: 0.5, ease: 'power2.in' }, kw('d03', '合并') + i * 0.05));
   const one = tag(L, '合并成 1 次通知', C.keep, 620, 470, { fs: 22 });
   show(kw('d03', '合并') + 0.4, one, { sfx: 'ding', g: 0.35 });
 

@@ -188,6 +188,7 @@ body.presenter #presenter { display: flex; flex-direction: column; gap: 16px; po
 .ecap b { color: var(--ink); }
 .clicks { position: absolute; opacity: 0; transform: translateX(-50%); font: 800 34px var(--mono); color: #fff; background: var(--keep);
   padding: 8px 22px; border-radius: 14px; box-shadow: 0 10px 24px rgba(13, 148, 136, .3); white-space: nowrap; }
+.card2 .ansn { font: 800 72px/1.1 var(--mono); color: var(--ink2); margin: 4px 0 6px; }
 .answer { position: absolute; opacity: 0; text-align: center; font-size: 34px; color: var(--ink2); }
 .answer b { color: var(--gone); font-weight: 800; }
 .stale { display: flex; gap: 16px; margin: 6px 0 14px; }
@@ -297,6 +298,8 @@ body.presenter #notespanel { display: none !important; }
 #notespanel .nkind { font-size: 13px; color: var(--ink3); letter-spacing: .08em; margin-bottom: 4px; }
 #notespanel .ntext { font-size: 17px; line-height: 1.75; color: var(--ink2); }
 #notespanel .ntext p + p { margin-top: 6px; }
+#notespanel .norig { margin-top: 14px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 14px; color: var(--ink3); }
+#notespanel .norig > span { display: block; font-size: 12px; letter-spacing: .08em; margin-bottom: 2px; }
 #notespanel .nnext { padding: 7px 20px; font-size: 13px; color: var(--ink3); background: #f6f4ef; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* ---------- review comments (?review) ---------- */
