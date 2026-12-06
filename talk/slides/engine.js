@@ -96,6 +96,11 @@
     if (first > 0) el('b', '', prog).style.left = (100 * steps.slice(0, first).reduce((a, s) => a + s.sec_s, 0)) / total + '%';
   });
   const pageEl = el('div', 'hpage', hud, '');
+  pageEl.title = '点击输入页码跳转';
+  const nav = document.getElementById('nav');
+  const navInput = nav.querySelector('.pg');
+  const navTot = nav.querySelector('.tot');
+  navTot.textContent = `/ ${steps.length}`;
   function chrome(i) {
     const s = steps[i], sec = TALK.sections[s.sec];
     secEl.querySelector('.num').textContent = sec.num || '';
@@ -109,6 +114,7 @@
     railItems.forEach((r, j) => { r.className = 'ri' + (r.sec.star ? ' star' : '') + (j < curIdx ? ' done' : j === curIdx ? ' cur' : ''); });
     prog.querySelector('i').style.width = (100 * steps.slice(0, i + 1).reduce((a, x) => a + x.sec_s, 0)) / total + '%';
     pageEl.textContent = `${i + 1} / ${steps.length}`;
+    if (document.activeElement !== navInput) navInput.value = String(i + 1);
   }
 
   // ---------- playback ----------
@@ -281,26 +287,63 @@
     const sc = scenes.find((s, k) => H.world.children[k] === L);
     E.range = sc ? ranges[sc.id] : [0, 0];
   });
-  const start = Math.max(0, (parseInt(location.hash.slice(1), 10) || 1) - 1);
+  function pageFromHash() {
+    const n = parseInt(location.hash.slice(1), 10);
+    return Number.isFinite(n) ? Math.max(0, Math.min(steps.length - 1, n - 1)) : null;
+  }
+  const start = pageFromHash() ?? 0;
   go(start, { play: false });
+  addEventListener('hashchange', () => {
+    const k = pageFromHash();
+    if (k !== null && k !== i) go(k, { play: false });
+  });
   // Clicking a live embed moves keyboard focus into its iframe; forward its keys so → still pages.
   H.EMBEDS.forEach((E) => E.frame.addEventListener('load', () => {
     try { E.frame.contentWindow.addEventListener('keydown', onKey); } catch (_) { /* cross-origin: ignore */ }
   }));
-  // Mouse: click = next, right-click = back (clicks inside embeds and the outline are left alone).
+  // Mouse: click = next, right-click = back (clicks inside embeds, HUD controls, and the outline are left alone).
   document.addEventListener('click', (e) => {
-    if (e.button !== 0 || e.target.closest('.embed, .outline, a, button, #navzone')) return;
+    if (e.button !== 0 || e.target.closest('.embed, .outline, a, button, input, #navzone, .hprog, .hpage')) return;
     next();
   });
   document.addEventListener('contextmenu', (e) => {
     if (e.target.closest('.embed')) return;
     e.preventDefault(); prev();
   });
-  // Bottom-left hover control: previous / next without the keyboard.
-  const nav = document.getElementById('nav');
+  // Bottom-left hover control: previous / next and direct page-number jump.
   nav.querySelector('.prev').onclick = (e) => { e.stopPropagation(); prev(); };
   nav.querySelector('.next').onclick = (e) => { e.stopPropagation(); next(); };
-  const navPos = nav.querySelector('.pos');
-  setInterval(() => { navPos.textContent = `${i + 1} / ${steps.length}`; }, 250);
+  function commitPageInput() {
+    const n = parseInt(navInput.value.trim(), 10);
+    if (Number.isFinite(n)) {
+      const k = Math.max(0, Math.min(steps.length - 1, n - 1));
+      if (k !== i) go(k, { play: false });
+      else navInput.value = String(i + 1);
+    } else {
+      navInput.value = String(i + 1);
+    }
+  }
+  navInput.addEventListener('focus', () => navInput.select());
+  navInput.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Enter') { e.preventDefault(); commitPageInput(); navInput.blur(); }
+    else if (e.key === 'Escape') { e.preventDefault(); navInput.value = String(i + 1); navInput.blur(); }
+  });
+  navInput.addEventListener('blur', () => commitPageInput());
+  // Bottom-right page number opens & focuses the page input.
+  pageEl.addEventListener('click', (e) => { e.stopPropagation(); navInput.focus(); navInput.select(); });
+  // Bottom progress bar: click to jump to the corresponding step.
+  prog.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const rect = prog.getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const targetSec = ratio * total;
+    let sum = 0, k = steps.length - 1;
+    for (let idx = 0; idx < steps.length; idx++) {
+      sum += steps[idx].sec_s;
+      if (sum >= targetSec) { k = idx; break; }
+    }
+    go(k, { play: false });
+  });
   document.body.classList.add('ready');
 })();
