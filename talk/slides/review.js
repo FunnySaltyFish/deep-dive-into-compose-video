@@ -55,6 +55,7 @@
   P.id = 'review';
   document.body.append(ball, P);
   const $ = (s) => P.querySelector(s);
+  if (matchMedia('(pointer: coarse)').matches) P.querySelector('textarea').placeholder = '对这一页的意见或建议…';
   const list = $('.rlist'), ta = $('textarea'), who = $('.rwho'), err = $('.rerr'), postBtn = $('.rpost');
 
   // ---------- state ----------
@@ -63,7 +64,7 @@
   function setOpen(on) {
     if (!on && P.contains(document.activeElement)) document.activeElement.blur();
     document.body.classList.toggle('review-open', on);
-    D.setInsetRight(on ? 400 : 0);
+    D.fit();
     store.set('talk.review.open', on ? '1' : '0');
     if (on) { refresh(); render(); }
   }
@@ -151,6 +152,7 @@
       const j = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
       ta.value = '';
+      if (document.body.classList.contains('portrait')) ta.blur(); // drop the keyboard, show the list
       tab = 'page';
       await refresh();
       list.scrollTop = list.scrollHeight;
@@ -183,6 +185,9 @@
   });
   ta.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); post(); } });
   postBtn.onclick = post;
+  // Pressing 发送 must not blur the textarea first: on a phone that collapses the typing layout and
+  // moves the button out from under the finger.
+  postBtn.addEventListener('mousedown', (e) => e.preventDefault());
   ball.onclick = () => setOpen(!open());
   $('.rclose').onclick = () => setOpen(false);
   $('.rnotes').onclick = () => { D.toggleNotes(); render(); };

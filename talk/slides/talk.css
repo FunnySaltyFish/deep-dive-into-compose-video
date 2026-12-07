@@ -283,7 +283,7 @@ body.notes #nav button.notes { background: #d97706; color: #fff; }
 #navzone { width: 340px; }
 
 /* ---------- notes view (N): what this page is for + the script, under the slide ---------- */
-#notespanel { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: clamp(200px, 33vh, 400px); z-index: 75;
+#notespanel { display: none; position: fixed; left: 0; right: 0; bottom: 0; height: clamp(120px, 33vh, 400px); z-index: 75;
   flex-direction: column; background: #fffefb; border-top: 1px solid rgba(28, 37, 54, .12); box-shadow: 0 -10px 30px rgba(28, 37, 54, .08);
   font-family: var(--sans); color: var(--ink); }
 body.notes #notespanel { display: flex; }
@@ -314,7 +314,7 @@ body.presenter #notespanel { display: none !important; }
   font: 700 12px/22px var(--mono); box-shadow: 0 0 0 2px #fff; }
 #reviewball .bd:empty { display: none; }
 body.review-open #reviewball { display: none; }
-#review { display: none; position: fixed; right: 0; top: 0; bottom: 0; width: 400px; z-index: 84; flex-direction: column; background: #fffefb;
+#review { display: none; position: fixed; right: 0; top: 0; bottom: 0; width: min(400px, 42vw); z-index: 84; flex-direction: column; background: #fffefb;
   border-left: 1px solid rgba(28, 37, 54, .12); box-shadow: -10px 0 30px rgba(28, 37, 54, .08); font-family: var(--sans); color: var(--ink); }
 body.review-open #review { display: flex; }
 #review .rhead { padding: 16px 18px 10px; border-bottom: 1px solid rgba(28, 37, 54, .08); }
@@ -357,3 +357,57 @@ body.review-open #review { display: flex; }
 #review .rsend .rbtn:disabled { opacity: .5; cursor: default; }
 #review .rerr { color: #e11d48; font-size: 12px; }
 #review .rerr:empty { display: none; }
+
+/* ---------- small screens ---------- */
+/* short landscape (phone on its side): tighter panels so the slide keeps most of the room */
+@media (max-height: 520px) {
+  #review .rhead { padding: 10px 14px 8px; }
+  #review .rpoint { display: none; }
+  #review .rtabs { margin-top: 6px; }
+  #review .rform { padding: 8px 12px 10px; gap: 6px; }
+  #review textarea { height: 54px; }
+  #notespanel .nhead { padding: 6px 16px 4px; }
+  #notespanel .nbody { padding: 8px 16px 10px; }
+  #notespanel .npoint { font-size: 15px; padding: 6px 10px; margin-bottom: 8px; }
+  #notespanel .ntext { font-size: 15px; line-height: 1.65; }
+  #notespanel .nnext { display: none; }
+}
+/* phones: 16px inputs so iOS does not zoom in on focus; bigger tap targets */
+@media (pointer: coarse) {
+  #review input, #review textarea { font-size: 16px; }
+  #review .rbtn { padding: 7px 13px; }
+  #review .rbtn.x { padding: 2px 10px; font-size: 24px; }
+  #review .rc .rm .acts a { padding: 4px 2px; }
+}
+
+/* portrait phone: slide full-width on top, nav bar right under it, panels fill the rest
+   (engine.js fit() sets --sh slide height, --pt panel top, --pa panel area height) */
+body.portrait { overflow: hidden; }
+body.portrait #navzone { top: var(--sh); bottom: auto !important; left: 0; right: 0; width: auto; height: 52px;
+  background: #f6f4ef; border-top: 1px solid rgba(28, 37, 54, .1); border-bottom: 1px solid rgba(28, 37, 54, .1); }
+body.portrait #nav { position: static; opacity: 1; transform: none; height: 100%; padding: 0 12px; gap: 8px; border-radius: 0; background: transparent; box-shadow: none; }
+body.portrait #nav button { width: 44px; height: 38px; font-size: 24px; border-radius: 10px; }
+body.portrait #nav button.notes { width: auto; font-size: 15px; }
+body.portrait #nav .pg { height: 32px; font-size: 16px; }
+body.portrait #notespanel { top: var(--pt); bottom: 0; right: 0 !important; height: auto; border-top: 0; box-shadow: none; }
+body.portrait #review { top: var(--pt); left: 0; width: auto; border-left: 0; box-shadow: none; }
+body.portrait #reviewball { top: auto; bottom: 22px; transform: none; }
+body.portrait #reviewball:hover { transform: scale(1.06); }
+/* both open: notes on top (40%), comments below */
+body.portrait.notes.review-open #notespanel { bottom: auto; height: calc(var(--pa) * .4); border-bottom: 1px solid rgba(28, 37, 54, .12); }
+body.portrait.notes.review-open #review { top: calc(var(--pt) + var(--pa) * .4); }
+/* typing a comment: the keyboard eats half the screen, give it all to the form */
+body.portrait.notes.review-open:has(#review :focus) #notespanel { display: none; }
+body.portrait.notes.review-open:has(#review :focus) #review { top: var(--pt); }
+body.portrait #review:has(textarea:focus) :is(.rlist, .rtabs, .rpoint) { display: none; }
+body.portrait #review:has(textarea:focus) .rhead { padding: 6px 14px; }
+body.portrait #review:has(textarea:focus) .rform { flex: 1; padding: 6px 12px 8px; gap: 4px; border-top: 0; }
+body.portrait #review:has(textarea:focus) textarea { flex: 1; min-height: 44px; }
+body.portrait #review .rlist { min-height: 40px; }
+body.portrait #review .rnotes { display: none; }            /* the nav bar under the slide has it */
+body.portrait #review .rtitle .rclose { margin-left: auto; }
+body.portrait #review textarea { height: 64px; }
+body.portrait.notes #review .rpoint { display: none; }    /* already shown in the notes panel above */
+body.portrait.notes.review-open #review .rhead { padding: 8px 14px 6px; }
+body.portrait.notes.review-open #review .rtabs { margin-top: 6px; }
+body.portrait.notes.review-open #review .rform { padding: 8px 12px 10px; gap: 6px; }

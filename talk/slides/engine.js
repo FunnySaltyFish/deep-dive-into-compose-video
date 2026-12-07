@@ -256,17 +256,43 @@
   // ---------- fit ----------
   // Side panels (notes below, review comments on the right) take room from the window; the slide
   // scales into what is left.
+  // On a phone held upright there is no room beside the slide: it sits full-width at the top, the nav
+  // bar under it, and the notes / review panels share what is left below (CSS: body.portrait).
+  // Screen orientation, not just the window, decides it, so the soft keyboard shrinking the window
+  // does not flip the layout to landscape mid-typing.
   const insets = { right: 0 };
-  function fit() {
-    const np = document.getElementById('notespanel');
-    const bottom = document.body.classList.contains('notes') && np ? np.offsetHeight : 0;
-    const W = innerWidth - insets.right, Hh = innerHeight - bottom;
-    const s = Math.min(W / 1920, Hh / 1080);
-    const st = document.getElementById('stage');
-    st.style.transform = `translate(${(W - 1920 * s) / 2}px, ${(Hh - 1080 * s) / 2}px) scale(${s})`;
-    document.getElementById('navzone').style.bottom = bottom + 'px';
-    if (np) np.style.right = insets.right + 'px';
+  const coarse = matchMedia('(pointer: coarse)');
+  function isPortrait() {
+    if (innerWidth >= 820) return false;
+    if (innerHeight > innerWidth) return true;
+    const o = screen.orientation;
+    return coarse.matches && (o ? o.type.startsWith('portrait') : screen.height > screen.width);
   }
+  function fit() {
+    const B = document.body, np = document.getElementById('notespanel'), rv = document.getElementById('review');
+    const st = document.getElementById('stage'), nz = document.getElementById('navzone');
+    const portrait = isPortrait();
+    B.classList.toggle('portrait', portrait);
+    if (portrait) {
+      const s = innerWidth / 1920, sh = Math.round(1080 * s), top = sh + nz.offsetHeight;
+      st.style.transform = `translate(0px, 0px) scale(${s})`;
+      B.style.setProperty('--sh', sh + 'px');
+      B.style.setProperty('--pt', top + 'px');
+      B.style.setProperty('--pa', Math.max(0, innerHeight - top) + 'px');
+      nz.style.bottom = '';
+      if (np) np.style.right = '';
+      return;
+    }
+    const bottom = B.classList.contains('notes') && np ? np.offsetHeight : 0;
+    const right = B.classList.contains('review-open') && rv ? rv.offsetWidth : insets.right;
+    const W = innerWidth - right, Hh = innerHeight - bottom;
+    const s = Math.min(W / 1920, Hh / 1080);
+    st.style.transform = `translate(${(W - 1920 * s) / 2}px, ${(Hh - 1080 * s) / 2}px) scale(${s})`;
+    nz.style.bottom = bottom + 'px';
+    if (np) np.style.right = right + 'px';
+  }
+  coarse.addEventListener?.('change', () => fit());
+  screen.orientation?.addEventListener?.('change', () => setTimeout(fit, 50));
 
   // ---------- notes view ----------
   const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
