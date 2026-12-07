@@ -1,4 +1,4 @@
-/* 深挖二：自己写 Modifier —— composed 还是 Modifier.Node */
+/* 深挖二（主线的 Element + Node、materialize 两页在 node.js）：自己写 Modifier —— composed 还是 Modifier.Node */
 H.scene('kC', (L) => {
   const { tl, C, el, div, overlay, vs, show, pop, hide, fade, path, drawIn, travel, blk, tag, codeBox, swap, IR } = H;
   const ov = overlay(L);
@@ -10,7 +10,7 @@ H.scene('kC', (L) => {
 
   // ================= m_three =================
   let t = vs('m_three');
-  head('m_three', '自己写一个 Modifier，有三种写法', 'composed 用了好多年，<em>为什么不推荐了？</em>');
+  const h3 = head('m_three', '自己写 Modifier', '自己写一个 Modifier，有<em>三种写法</em>');
   const w1 = card(`<h3>① 普通扩展函数</h3><pre class="mini-code">fun Modifier.card() = this
     .padding(12.dp)
     .background(Gray, Shape)</pre><p>只是<b>组合现有修饰符</b>：<br>这就够了，什么都不用加</p><div class="pill good">✓ 够用就别套</div>`, 120, 290, 530, C.a1);
@@ -24,13 +24,23 @@ H.scene('kC', (L) => {
 ) : ModifierNodeElement&lt;HighlightNode&gt;()
 
 class HighlightNode : Modifier.Node(),
-    DrawModifierNode { … }</pre><p>官方推荐的方式</p><div class="pill good">✓ 推荐</div>`, 1270, 290, 530, C.keep);
-  [w1, w2, w3].forEach((c, i) => show(t + 0.4 + i * 1.6, c, { dy: 18 }));
+    DrawModifierNode { … }</pre><p>官方推荐 · 主线里刚见过</p><div class="pill good">✓ 推荐</div>`, 1270, 290, 530, C.keep);
+  const bad = w2.querySelector('.pill.bad');
+  show(t + 0.4, w1, { dy: 18 });
+  show(t + 1.4, w2, { dy: 18 });
+  tl.set(bad, { opacity: 0 }, t);
+  // each beat is its own step (→): 不再推荐 · Modifier.Node · the question
+  pop(vs('m_bad') + 0.1, bad, { s: 0.6 });
+  tl.to(w2, { opacity: 0.75, duration: 0.3 }, vs('m_bad') + 0.6);
+  show(vs('m_new') + 0.1, w3, { dy: 18 });
 
-  // ================= m_composed =================
+  // m_why: its own step (→): the question, back on the three-ways page
+  swap(vs('m_why') + 0.1, h3.querySelector('h2'), 'composed 用了好多年，<em>为什么不推荐了？</em>', { sfx: false });
+
+  // ================= m_composed: an IOU on the chain, cashed in by materialize =================
   t = vs('m_composed') - 0.2;
   clear(t);
-  head('m_composed', 'composed 做了什么', '工厂每次重组都跑，<em>而且它没有 equals</em>');
+  const hC = head('m_composed', 'composed 做了什么 · 问题一', '链上放的不是 Element，是一张<em>欠条</em>');
   const src = codeBox(L, `
 fun Modifier.composed(factory: @Composable Modifier.() -> Modifier) =
     this.then(ComposedModifier(inspectorInfo, factory))
@@ -38,82 +48,83 @@ fun Modifier.composed(factory: @Composable Modifier.() -> Modifier) =
 private open class ComposedModifier(…, val factory: …) : Modifier.Element
     // 不带 key 的版本：没有重写 equals → 只认实例
 
-fun Composer.materialize(modifier: Modifier): Modifier =
-    modifier.foldIn(Modifier) { acc, element ->
-        acc.then(if (element is ComposedModifier)
-            element.factory(Modifier, this, 0)   // 在组合里跑工厂
-        else element)
-    }`, { x: 120, y: 280, w: 1000, fs: 20, title: 'ComposedModifier.kt · ui 1.13.0（节选）' });
+// 带 key 的版本：equals 比的是 key
+fun Modifier.composed(key1: Any?, factory: …) =
+    this.then(KeyedComposedModifier1(fqName, key1, inspectorInfo, factory))`, { x: 110, y: 280, w: 1050, fs: 20, title: 'ComposedModifier.kt · ui 1.13.0（节选）' });
   keep(src.el);
   show(t + 0.3, src.el, { dy: 14 });
-  const hA = keep(src.hl(4, 5, C.gone)), hB = keep(src.hl(7, 11, C.upd));
-  fade(t + 4.2, hB, 1); fade(t + 6.0, hA, 1);
-  // right: three recompositions → three unequal instances
-  const RX = 1190;
-  const inst = keep(['@1a2f', '@7c41', '@e90b'].map((id, i) => {
-    const e = div(L, 'inst', RX, 300 + i * 150, `<small>重组 #${i + 1}</small><b>ComposedModifier${id}</b>`, 600);
-    return e;
-  }));
-  const neq = keep([0, 1].map((i) => { const e = div(L, 'neq', RX + 260, 300 + i * 150 + 100, '≠'); return e; }));
-  inst.forEach((e, i) => show(t + 1.2 + i * 0.6, e, { dx: 16, dy: 0 }));
-  neq.forEach((e, i) => pop(t + 1.6 + i * 0.6, e, { s: 0.5 }));
-  const out1 = keep(div(L, 'outc', RX, 760, '<b>① 作为参数传给子组件</b><span>Modifier 是 @Stable 接口 → equals → 永远不等 → <b class="hot">子组件跳不过</b></span>', 600));
-  const out2 = keep(div(L, 'outc', RX, 880, '<b>② 子组件执行 → Layout 组合</b><span>materialize → <b class="hot">工厂再跑一遍</b>，里面的 remember 再查一遍</span>', 600));
-  show(t + 3.4, out1, { dy: 10 }); show(t + 5.4, out2, { dy: 10 });
+  const hF = keep(src.hl(1, 2, C.upd)), hA = keep(src.hl(4, 5, C.gone)), hB = keep(src.hl(7, 9, C.keep));
+  tl.set([hF, hA, hB], { opacity: 0 }, t);
+  fade(t + 0.9, hF, 1);
+  // right: the IOU lane (what materialize does with it)
+  const RX = 1200, chipW = 280, chipGap = 20;
+  const lane = [];
+  const lt = keep(div(L, 'bsub', RX, 290, '链上：一张“欠条”'));
+  lane.push(lt);
+  const la = keep([['padding', C.mute], ['ComposedModifier<small>揣着工厂函数</small>', C.gone]].map(([h, c], i) => blk(L, h, RX + i * (chipW + chipGap), 334, c, { fs: 21, w: chipW })));
+  const lr = keep(tag(L, 'materialize：在组合里<b>跑工厂</b> ↓ 兑换成真修饰符', C.gone, RX, 470, { fs: 21 }));
+  const lb = keep([['padding', C.mute], ['drawBehind<small>工厂的产物</small>', C.upd]].map(([h, c], i) => blk(L, h, RX + i * (chipW + chipGap), 530, c, { fs: 21, w: chipW })));
+  lane.push(...la, lr, ...lb);
+  show(t + 1.4, lt, { dy: 6 }); la.forEach((b, i) => show(t + 1.6 + i * 0.2, b, { dy: 8 }));
+  show(t + 3.2, lr, { dx: -10, dy: 0 }); lb.forEach((b, i) => show(t + 3.8 + i * 0.2, b, { dy: -8 }));
+  const out2 = keep(div(L, 'outc', RX, 700, '<b>① 宿主每次重组 → 欠条重新兑换</b><span>materialize → <b class="hot">工厂再跑一遍</b>，里面的 remember 再查一遍</span>', 600));
+  show(t + 5.4, out2, { dy: 10 });
+
+  // ================= m_eq: and it has no equals =================
+  t = vs('m_eq') - 0.2;
+  hide(t, [...lane, out2]);
+  swap(t + 0.2, hC.querySelector('.k'), 'composed 做了什么 · 问题二', { sfx: false });
+  swap(t + 0.2, hC.querySelector('h2'), '更要命的是：<em>它没有 equals</em>', { sfx: false });
+  tl.to(hF, { opacity: 0, duration: 0.3 }, t);
+  fade(t + 0.6, hA, 1);
+  const inst = keep(['@1a2f', '@7c41', '@e90b'].map((id, i) => div(L, 'inst', RX, 300 + i * 150, `<small>重组 #${i + 1}</small><b>ComposedModifier${id}</b>`, 600)));
+  const neq = keep([0, 1].map((i) => div(L, 'neq', RX + 260, 300 + i * 150 + 100, '≠')));
+  inst.forEach((e, i) => show(t + 1.0 + i * 0.6, e, { dx: 16, dy: 0 }));
+  neq.forEach((e, i) => pop(t + 1.4 + i * 0.6, e, { s: 0.5 }));
+  const out1 = keep(div(L, 'outc', RX, 780, '<b>② 作为参数传给子组件</b><span>比 equals → 永远不等 → <b class="hot">子组件跳不过</b></span>', 600));
+  show(t + 3.4, out1, { dy: 10 });
+  fade(t + 5.4, hB, 1);
+  const kk = keep(tag(L, '带 key：按 key 比较 → 能相等', C.keep, 640, 640, { fs: 20 }));
+  show(t + 5.6, kk, { dy: -6 });
 
   // ================= m_live =================
   t = vs('m_live') - 0.2;
   clear(t);
   head('m_live', '眼见为实 · 同一个高亮修饰符，两种写法', '父组件读了 count，<em>按三次 +1</em>');
-  const E = H.embed(L, { e: 'mod', z: 1.7, x: 120, y: 260, w: 1100, h: 790 });
+  const E = H.embed(L, { e: 'mod', z: 1.4, x: 100, y: 250, w: 860, h: 800 });
   keep(E.box);
   show(t + 0.3, E.box, { dy: 18 });
   E.reset(t + 0.2);
-  [2.8, 4.3, 5.8].forEach((d) => E.click(t + d));
-  const r1 = keep(div(L, 'side', 1290, 330, '<b class="hot">composed { }</b><span>三个子组件 ×4：<br>每次都重新执行<br>工厂跑了 12 次</span>'));
-  const r2 = keep(div(L, 'side', 1290, 620, '<b class="ok">Modifier.Node</b><span>×1：元素是 data class，<br>新旧相等 → 子组件跳过<br>create ×3 · update ×0</span>'));
-  show(t + 6.6, r1, { dx: -14, dy: 0 }); show(t + 7.4, r2, { dx: -14, dy: 0 });
-
-  // ================= m_node =================
-  t = vs('m_node') - 0.2;
-  clear(t);
-  head('m_node', 'Modifier.Node 的两半', '<em>Element</em> 负责比较，<em>Node</em> 长期复用');
-  const code = codeBox(L, `
-private data class HighlightElement(val color: Color) :
-    ModifierNodeElement<HighlightNode>() {
-    override fun create() = HighlightNode(color)
-    override fun update(node: HighlightNode) {
-        node.color = color
-        node.invalidateDraw()        // 只重画，不重组
-    }
+  // the key code (from talk/demo/web/.../ModEmbed.kt) beside the live app, before the clicks
+  const call = codeBox(L, `
+@Composable fun ModCounter() {
+    val n = count.intValue   // 父组件读了 count
+    lane.forEach { Tile(Modifier.highlightComposed(it)) }
+    lane.forEach { Tile(Modifier.highlightNode(it)) }
 }
+@Composable fun Tile(modifier: Modifier) { … }`, { x: 1000, y: 250, w: 820, fs: 18, title: '调用处 · 子组件只收一个 Modifier', ln: false });
+  const defs = codeBox(L, `
+fun Modifier.highlightComposed(c: Color) = composed {
+    factory++                    // 工厂：组合时才跑
+    drawBehind { … }
+}   // 每次调用都 new 一个 ComposedModifier，互不相等
 
-private class HighlightNode(var color: Color) :
-    Modifier.Node(), DrawModifierNode {
-    override fun ContentDrawScope.draw() {
-        drawRoundRect(color.copy(alpha = .16f))
-        drawContent()
-    }
-}`, { x: 120, y: 280, w: 900, fs: 20, title: 'HighlightModifier.kt' });
-  keep(code.el);
-  show(t + 0.3, code.el, { dy: 14 });
-  const hE = keep(code.hl(1, 8, C.a1)), hN = keep(code.hl(10, 16, C.keep));
-  fade(t + 0.9, hE, 1); fade(t + 4.6, hN, 1);
-  // NodeChain decision
-  const DX = 1090;
-  const q = keep(blk(L, '新 Element vs 旧 Element', DX + 140, 290, C.a1, { fs: 26, w: 420 }));
-  const outs = [['equals 相等', '什么都不做', C.keep], ['同类型、不相等', 'update(node)', C.upd], ['类型不同', 'create() 新节点', C.gone]];
-  const ob = keep(outs.map(([a, b, c], i) => blk(L, `${a}<small>${b}</small>`, DX + i * 240, 470, c, { fs: 24, w: 220 })));
-  const oe = keep(ob.map((b) => path(ov, `M${q.cx},${q.by + q.bh + 6} C${q.cx},${q.by + q.bh + 60} ${b.cx},${b.by - 60} ${b.cx},${b.by - 10}`, C.line, { arrow: true, w: 3 })));
-  show(t + 1.4, q, { s: 0.9 });
-  oe.forEach((p, i) => drawIn(t + 2.0 + i * 0.3, p, 0.35));
-  ob.forEach((b, i) => show(t + 2.2 + i * 0.3, b, { dy: 10 }));
-  const life = keep(div(L, 'card2', DX, 640, `<h3>Node：长期存活，挂在 LayoutNode 上</h3><ul><li><b>onAttach / onDetach</b> 生命周期</li><li>自己的 <b>coroutineScope</b>：跑动画、收集 Flow</li><li><b>invalidateDraw / Measurement</b>：只让需要的阶段重来</li><li><b>CompositionLocalConsumerModifierNode</b>：读 CompositionLocal</li></ul>`, 710));
-  life.style.setProperty('--c', C.keep);
-  show(t + 5.2, life, { dy: 14 });
-  const cn = keep(div(L, 'note', DX, 990, '第一段的 <b>ClickableNode</b>：foundation 的 clickable 就是这么写的'));
-  cn.style.fontSize = '21px';
-  show(t + 7.4, cn, { dy: 6 });
+fun Modifier.highlightNode(c: Color) =
+    this then HighlightElement(c)
+private data class HighlightElement(val color: Color) :
+    ModifierNodeElement<HighlightNode>() { … }`, { x: 1000, y: 545, w: 820, fs: 18, title: '两种写法', ln: false });
+  keep(call.el, defs.el);
+  show(t + 0.8, call.el, { dx: 20, dy: 0 });
+  show(t + 2.0, defs.el, { dx: 20, dy: 0 });
+  const hBad = keep([call.hl(3, 3, C.gone), defs.hl(1, 4, C.gone)]);
+  const hOk = keep([call.hl(4, 4, C.keep), defs.hl(6, 9, C.keep)]);
+  tl.set([...hBad, ...hOk], { opacity: 0 }, t);
+  fade(t + 2.6, hBad, 1, 0.3); tl.to(hBad, { opacity: 0, duration: 0.3 }, t + 4.2);
+  fade(t + 4.2, hOk, 1, 0.3); tl.to(hOk, { opacity: 0, duration: 0.3 }, t + 5.6);
+  [6.0, 7.4, 8.8].forEach((d) => E.click(t + d));
+  const res = keep(div(L, 'note', 1000, 905, '<b style="color:var(--gone)">composed</b>：3 个子组件 ×4，工厂跑了 12 次<br><b style="color:var(--keep)">Modifier.Node</b>：×1，元素相等 → 子组件跳过 · create ×3 · update ×0'));
+  res.style.fontSize = '22px';
+  show(t + 9.8, res, { dy: 10 });
 
   // ================= m_bench =================
   t = vs('m_bench') - 0.2;

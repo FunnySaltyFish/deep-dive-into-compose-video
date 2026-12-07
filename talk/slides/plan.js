@@ -6,7 +6,7 @@
    - min: planned minutes per section (about 35 in total, the rest of the 40 is slack for demos and Q&A).
    Numbers quoted here are measured on a device, see talk/README.md. */
 window.TALK = {
-  scenes: ['open', 'skip', 'link', 'mod', 'read', 'end'],
+  scenes: ['open', 'skip', 'link', 'node', 'mod', 'draw', 'read', 'end'],
 
   // video stretches play a little faster than the original narration; the presenter speaks over them
   videoRate: 1.3,
@@ -26,14 +26,14 @@ window.TALK = {
       'c_case', 'c_diag', 'c_fix', 'c_res', 'a_take'] },
     { num: '03', name: '旅程 · SlotTable 与应用', rail: 'SlotTable', min: 3, items: [
       ['t01', 't03'], 't09', 'b_rev', ['m01', 'm02'], ['m08', 'm09'], 'm11', ['a01', 'a03'], 'a04'] },
-    { num: '04', name: '旅程 · Modifier', rail: 'Modifier', min: 1.5, items: [
-      ['o01', 'o03'], 'o04', ['o05', 'o06'], ['o07', 'o10']] },
-    { num: '05', name: '自己写 Modifier：composed 还是 Modifier.Node', rail: '写 Modifier', star: true, min: 4.5, items: [
-      'm_three', 'm_composed', 'm_live', 'm_node', 'm_bench', 'm_take'] },
-    { num: '06', name: '旅程 · 布局与绘制', rail: '布局绘制', min: 1, items: [
-      ['l07', 'l08'], ['g01', 'g03'], 'g10'] },
+    { num: '04', name: '旅程 · Modifier', rail: 'Modifier', min: 3, items: [
+      ['o01', 'o03'], 'o04', 'n_two', 'n_mat', ['o05', 'o06'], ['o07', 'o10']] },
+    { num: '05', name: '自己写 Modifier：composed 还是 Modifier.Node', rail: '写 Modifier', star: true, min: 3.5, items: [
+      'm_three', 'm_bad', 'm_new', 'm_why', 'm_composed', 'm_eq', 'm_live', 'm_bench', 'm_take'] },
+    { num: '06', name: '旅程 · 布局与绘制', rail: '布局绘制', min: 2.2, items: [
+      'g_layer', 'g_rec', 'g_out'] },
     { num: '07', name: '读取位置', rail: '读取位置', star: true, min: 2.5, items: [
-      ['z08', 'z09'], 'z10', 'r_live', 'r_table'] },
+      ['z08', 'z09'], 'z10', 'r_code', 'r_live', 'r_table'] },
     { name: '收尾', rail: '收尾', min: 2, items: [['z01', 'z06'], 'z07', 'z_list', 'z_thanks'] },
   ],
 
@@ -66,17 +66,30 @@ window.TALK = {
     { id: 'b_rev', dur: 10, text: '所以新版 Compose 里多了一套实现，叫 LinkBuffer。我们来反转一个列表。上面是现在的 GapBuffer：子树必须连续，每个 group 连同整棵子树都要复制到新位置，相当于搬家，连人带家具一起搬。下面是 LinkBuffer：五个 group 一个都不动，只改 next 链接，相当于只换门牌号。真机上 600 行反转，从 112 毫秒降到 7.8 毫秒。不过它在 1.13.0 里默认还关着，属于实验性 API，今天先看个热闹。我们马上能做的是：列表给稳定的 key，这件事在两种实现下都重要。' },
 
     // ================= 深挖二：Modifier =================
+    // ================= 主线 Modifier 段：Element + Node、materialize（两页） =================
+    { id: 'kM', chapter: '', name: '', hold: 0.01, talk: true },
+    { id: 'n_two', dur: 9, text: '这种“描述加节点”的结构，也正是官方现在推荐的自定义 Modifier 写法，叫 Modifier.Node。拿一个画高亮框的修饰符举例。上面是 Element，一份描述。它每次执行都会重新创建，所以必须便宜、必须能比较，用 data class 最省事。它有两个方法：create 造节点，update 改节点。下面是 Node，真正干活的对象，长期挂在 LayoutNode 上，不跟着重组重建；有 onAttach、onDetach，有自己的协程作用域跑动画；颜色变了，只调 invalidateDraw 重画一下，连重组都不惊动。还记得开头的 ClickableNode 吗？foundation 里的 clickable，就是这么写的。' },
+    { id: 'n_mat', dur: 9, text: '那这串描述，是在哪儿交给节点链的？答案在 Layout 里。Box、Text 这些，最后都会走到 Layout。它每被组合一次，就先调一次 materialize，把 Modifier 链展开，再通过 SetModifier 交给 LayoutNode，由 NodeChain 拿新旧 Element 一个个比。像刚才这种 Element 写法，materialize 扫一眼：全是 Element，原样返回，什么都不跑。下面这段红色分支是个例外，先留个悬念，第五段再说。顺便记住一句：子组件要是被跳过，Layout 不执行，这一整套都不会发生。好，现在来看 NodeChain 怎么比。' },
     { id: 'kC', chapter: '2', name: '自己写 Modifier：composed 还是 Modifier.Node', hold: 2.4, talk: true },
-    { id: 'm_three', dur: 7, text: '那我们自己写 Modifier 呢？有三种写法。第一种，只是把现有的修饰符串起来，写个普通的扩展函数就够了。第二种，需要状态、动画、CompositionLocal，过去大家习惯用 composed。第三种，官方现在推荐的 Modifier.Node。问题来了：composed 用了这么多年，怎么就不推荐了？' },
-    { id: 'm_composed', dur: 9, text: '看源码。composed 只是往链上放了一个 ComposedModifier，里面揣着你的工厂函数。真正执行，是在组合的时候调用 materialize：遇到 ComposedModifier，就把工厂跑一遍。这带来两个问题。第一，宿主每次重组，工厂都要再跑一遍。第二，更要命：不带 key 的 ComposedModifier 没有重写 equals，每次调用都是一个全新的、互不相等的对象。就像每次见面都换一张脸，你把它传给子组件，子组件在门口一比：不认识，执行。永远跳不过。' },
-    { id: 'm_live', dur: 9, text: '眼见为实。同一个高亮修饰符，上面用 composed 写，下面用 Modifier.Node 写，各挂在三个子组件上。父组件读了 count，我按三次加一。……上面三个子组件每次都重新执行，工厂跑了 12 次；下面一次都没有：元素新旧相等，子组件直接跳过，节点只在最开始创建了 3 个。' },
-    { id: 'm_node', dur: 9, text: 'Modifier.Node 的写法分两半。Element 是一份描述，必须能比较，用 data class 最省事：相等就什么都不做，同类型不相等就调 update，类型不同才 create。Node 是长期存活的对象，挂在 LayoutNode 上，有 onAttach、onDetach，有自己的协程作用域跑动画，需要重画的时候只调 invalidateDraw，连重组都不惊动。还记得开头的 ClickableNode 吗？foundation 里的 clickable，就是这么写的。' },
+    { id: 'm_three', dur: 3, text: '前面路过 Modifier 的时候，我们已经见过 Modifier.Node 了。那我们自己写 Modifier，常见的有三种写法。第一种，只是把现有的修饰符串起来，写个普通的扩展函数就够了。第二种，需要状态、动画、CompositionLocal 的时候，过去大家习惯用 composed。' },
+    { id: 'm_bad', dur: 1.2, text: '不过现在官方的态度很明确：不再推荐。' },
+    { id: 'm_new', dur: 1.2, text: '那换成什么？第三种，就是刚才见过的 Modifier.Node，Element 加 Node，这是官方现在推荐的写法。' },
+    { id: 'm_why', dur: 1, text: '问题来了：composed 用了这么多年，怎么就突然失宠了？还记得 materialize 里那段红色分支吗？' },
+    { id: 'm_composed', dur: 7, text: 'composed 往链上放的不是 Element，而是一个 ComposedModifier，相当于一张欠条，里面揣着你的工厂函数。materialize 遇到它，才在组合里把工厂跑一遍，兑换成真正的修饰符。这是问题一：宿主每次重组，这张欠条都要重新兑换一次，工厂再跑一遍，里面的 remember 再查一遍。' },
+    { id: 'm_eq', dur: 7, text: '问题二更要命：不带 key 的 ComposedModifier 没有重写 equals，每次调用都是一个全新的、互不相等的对象。就像每次见面都换一张脸，你把它传给子组件，子组件在门口一比：不认识，执行。永远跳不过。带 key 的版本就不一样了，它按 key 比较，能相等，这个最后会用上。' },
+    { id: 'm_live', dur: 11, text: '眼见为实，先看代码。父组件读了 count，下面两排 Tile，每个 Tile 只收一个参数：Modifier。上面一排传的是 composed 写的高亮，工厂里每跑一次就记一笔；下面一排传的是 Modifier.Node 写的同一个高亮，元素是个 data class。好，我按三次加一。……上面三个子组件每次都重新执行，工厂跑了 12 次；下面一次都没有：每次新建的 HighlightElement 和上次相等，子组件在门口一比，直接跳过，节点只在最开始创建了 3 个。同样的效果，一个每次都在加班，一个干完就下班。' },
     { id: 'm_bench', dur: 6, text: '真机上量一下：200 行，父组件每帧重组，release 加 R8。不带 key 的 composed，让 200 行每帧全部重新执行，重组加应用的耗时是 Node 的两倍多；带 key 的 composed 能让子组件跳过，和 Node 差不多；而如果每一行本来就要重组，三者只差一成多。所以 composed 最大的代价不是工厂本身，而是它让比较失效了。' },
     { id: 'm_take', dur: 4, text: '所以，日常开发里：只是组合现有修饰符，写普通扩展函数，别套 composed；需要状态、动画、生命周期，写 Modifier.Node，Element 用 data class；老代码里的 composed，至少先加上 key，再慢慢迁移。' },
 
     // ================= 深挖三：读取位置 =================
+    // ================= 主线 布局与绘制：画出来（一页，三步） =================
+    { id: 'kG', chapter: '', name: '', hold: 0.01, talk: true },
+    { id: 'g_layer', dur: 11, text: '先补一句布局：卡片尺寸没变，只是分支多了一行，Column 在放置阶段把按钮往下挪；按钮的组合被跳过了，位置照样更新。跳过组合，不等于原地不动。好，最后一步，画出来。卡片带着 graphicsLayer，所以它有一个自己的图层：外面是 OwnedLayer，里面是 Compose 的 GraphicsLayer，在 Android 10 以上，最里面就是系统的 RenderNode。RenderNode 里存着两样东西：一组属性，和一份录好的绘制指令。透明度、缩放这些属于属性，直接改在 RenderNode 上。如果这一帧只改了属性，绘制代码一行都不用重新跑，渲染系统合成的时候自己就处理了。' },
+    { id: 'g_rec', dur: 9, text: '可这一次不止属性：边框换了，内边距变了，文字也变了，所以图层的内容得重新录一遍。录制的时候，沿着节点链，把每个绘制节点执行一次：BorderNode 先让里面的内容画出来，TextNode 在偏移 20 的位置画出排好版的段落，最后 BorderNode 再描一圈边。注意，这些指令此刻还不是像素，只是被录进了一份显示列表。' },
+    { id: 'g_out', dur: 8, text: '主线程的活到这里就干完了。剩下的交给渲染线程：它把 RenderNode 交给 GPU 合成，再提交到屏幕。顺便提醒一句：代码返回、GPU 画完、像素真正上屏，不是同一个时刻，量性能的时候别把它们混在一起。到这里，屏幕上终于出现了 Odd 1。一次点击，走完了。' },
     { id: 'kD', chapter: '3', name: '读取位置：读在哪里，哪里重来', hold: 2.4, talk: true },
-    { id: 'r_live', dur: 8, text: '放到真实场景里看。一个无限循环的进度条。左边在函数体里读进度，读取登记在整个 Screen 上，于是每一帧整页重组一次，你看数字一直在涨。右边只往下传一个 lambda，到 drawBehind 里才真正读：lambda 实例不变，子组件跳过，每帧只重画。真机上 3 秒，183 次对 1 次。一个天天加班，一个只干必要的活。' },
+    { id: 'r_code', dur: 7, text: '放到真实场景里看。一个无限循环的进度条，两种写法只差一个地方。左边，在 Screen 的函数体里把 progress 读出来，再当参数传给 Bar：读取登记在 Screen 上，进度每帧都变，Screen 就每帧重组一次。右边，Screen 里不读，只往下传一个 lambda；真正读的地方，在 Bar 的 drawBehind 里，也就是绘制阶段。lambda 实例不变，Bar 可以跳过，每帧只需要重画。' },
+    { id: 'r_live', dur: 8, text: '跑起来看。左边的数字一直在涨，那是 Screen 的重组次数；右边停在 1。真机上 3 秒，183 次对 1 次。一个天天加班，一个只干必要的活。' },
     { id: 'r_table', dur: 5, text: '总结成一张表：改内容和结构，在函数体里读；改位置和尺寸，用 offset、layout 的 lambda 版本；改颜色、透明度、变换，用 drawBehind、graphicsLayer 的 lambda 版本。一句话：想改什么，就在哪里读。' },
 
     // ================= 收尾 =================

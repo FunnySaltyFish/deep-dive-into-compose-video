@@ -52,7 +52,7 @@ window.TALK_NOTES = {
   b_rev: 'LinkBuffer 一页带过：反转列表时 GapBuffer 整棵子树复制，LinkBuffer 只改链接；真机 112 → 7.8 ms。1.13.0 默认关闭、实验性；能马上做的是列表给 key。',
   m01: '承上：重提开头的问题（卡片留下、分支换掉，凭什么）。答案：边执行边对照旧表，同一位置 + 同一 key = 同一个东西。这条规则 GapBuffer、LinkBuffer 都一样，LinkBuffer 只让“挪位置”更便宜。',
   m08: '偶数分支整段删除，奇数分支全新创建。',
-  m11: 'IncrementControl 参数没变，在门口比较后整个跳过。',
+  m11: 'IncrementControl 参数没变，门口判定跳过 → skipToGroupEnd：读游标直接跳到这个 group 的结尾，整棵子树不执行，旧表里的数据和节点原样保留。呼应跳过判定那页代码里的 else 分支。',
   a01: '重组时 Composer 不直接改 UI 树，而是把修改记进 ChangeList。',
   a04: '重组结束后，Applier 统一执行 ChangeList，真正修改 LayoutNode 树。',
 
@@ -60,25 +60,31 @@ window.TALK_NOTES = {
   o01: '卡片外观变了：Modifier 每次重新创建，但只是轻量的描述。',
   o04: '真正干活的是挂在 LayoutNode 上的 Modifier.Node 链，每个描述元素对应一个长期存活的节点。',
   o05: 'NodeChain 逐个比较新旧元素：宽度、高度完全相等，节点原样保留。',
+  n_two: '官方推荐的 Modifier.Node 写法：Element（描述，每次新建，要能比较 → data class；create / update）+ Node（长期挂在 LayoutNode 上干活，生命周期、协程、只 invalidate 需要的阶段）。回扣开头的 ClickableNode。',
+  n_mat: 'Layout 每被组合一次：materialize 展开链 → SetModifier → NodeChain 比较。全是 Element 时原样返回；composed 分支留悬念到第 05 段。子组件被跳过 → 整套不发生。',
   o07: '同类型更新参数、不同类型才新建；五个节点只新建了一个。规则：能比较，才能复用。',
 
   // 05 ★ 自己写 Modifier
-  m_three: '自己写 Modifier 的三种方式：普通扩展函数 / composed / Modifier.Node。问题：composed 为什么不推荐了？',
-  m_composed: 'composed 源码：materialize 在组合时跑工厂；不带 key 的 ComposedModifier 互不相等，子组件永远跳不过。',
-  m_live: '现场对照：同一个高亮修饰符，composed 版子组件每次都重组（工厂跑 12 次），Node 版一次都不重组。',
-  m_node: 'Modifier.Node 的写法：Element（data class，可比较：相等 / update / create）+ Node（长期存活、有生命周期、只 invalidate 需要的阶段）。',
+  m_three: '三种写法先出 ① 普通扩展函数和 ② composed（之后每按一次 → 出一拍）。',
+  m_bad: '② composed 标上“不再推荐”。',
+  m_new: '③ Modifier.Node（主线里刚见过）作为替代出场，标“推荐”。',
+  m_why: '标题换成问题：composed 用了好多年，为什么不推荐了？回扣 materialize 的红色分支。',
+  m_composed: '问题一：composed 往链上放的是“欠条”ComposedModifier，materialize 在组合里跑工厂兑换；宿主每次重组都再跑一遍。',
+  m_eq: '问题二：不带 key 的 ComposedModifier 没有 equals，每次都是新对象 → 传给子组件永远跳不过；带 key 的按 key 比较。',
+  m_live: '先看右边关键代码（父组件读 count；Tile 只收一个 Modifier；composed vs data class Element），再现场点三次：composed 版子组件每次都重组（工厂跑 12 次），Node 版一次都不重组。',
   m_bench: '真机数据：不带 key 的 composed 是 Node 的两倍多；带 key 接近 Node。代价在于让比较失效。',
   m_take: '本段落地：组合现有修饰符用扩展函数；需要状态用 Modifier.Node；老 composed 先加 key 再迁移。',
 
   // 06 旅程 · 布局与绘制
-  l07: '布局：分支变高，Column 在放置阶段把按钮往下挪。组合跳过了，位置照样更新。',
-  g01: '绘制：graphicsLayer 的属性直接设到图层上，只改这些属性时连内容都不用重画。',
-  g10: '画面更新完成，屏幕出现 Odd 1。',
+  g_layer: '先一句带过布局：分支多一行，Column 放置时把按钮下移（组合跳过 ≠ 位置不动）。再讲图层结构：OwnedLayer ⊃ GraphicsLayer ⊃ RenderNode。RenderNode = 属性 + 显示列表；只改 alpha / scale 时不用重新录制。',
+  g_rec: '这次内容也变了：沿节点链重新录制（BorderNode drawContent → TextNode drawParagraph @ 20 → BorderNode 描边），录进显示列表，还不是像素。',
+  g_out: 'RenderNode → RenderThread → GPU 合成 → 屏幕；代码返回 ≠ 像素上屏。屏幕出现 Odd 1，一次点击走完。',
 
   // 07 ★ 读取位置
   z08: '如果只在 graphicsLayer 的 lambda 里读 count：读取登记在图层阶段，只更新图层，重组和测量都跳过。',
   z10: '核心一句话：读取发生在哪个阶段，哪个阶段就重新工作。补充：Column / Row / Box 是 inline，不能缩小重组范围。',
-  r_live: '现场对照：进度条在函数体读 vs 在 drawBehind 读，真机 3 秒 183 次重组对 1 次。',
+  r_code: '先看代码：左边在 Screen 函数体里读 progress 再传值；右边只传 lambda，在 Bar 的 drawBehind 里（绘制阶段）才读。',
+  r_live: '跑起来：左边 Screen 每帧重组，右边 ×1；真机 3 秒 183 次对 1 次。',
   r_table: '速查表：内容 / 结构在函数体读；位置 / 尺寸用 offset、layout 的 lambda；颜色 / 透明度 / 变换用 drawBehind、graphicsLayer 的 lambda。',
 
   // 收尾
@@ -187,7 +193,9 @@ window.TALK_SCRIPT = {
     '按这条规则对一遍。卡片包在 ReusableContent 里，节点被回收复用，细节我们先跳过。重点看分支：偶数分支这次没出现，整段删除；奇数分支在代码里是另一个位置，是全新的 group，里面的 Column 和两行字都要新建。',
   ],
   m11: [
-    'IncrementControl 收到的 increment 没变，在门口一比，整个跳过。就是刚才讲的那扇门。',
+    '最后是 IncrementControl。它收到的 increment 没变，在门口一比，判定可以跳过。还记得跳过判定那页代码里的 else 分支吗？就是这一句：skipToGroupEnd。',
+    '它干的事很简单：Composer 手里那个读游标，本来要一格一格往下对照，现在直接跳到这个 group 的结尾。你看右边这个箭头，IncrementControl 连同它下面的 BasicText，一行都不执行，一格都不对照。',
+    '那这一段在表里怎么办？什么都不用办。旧的数据、旧的节点原样留着，下一帧照样能用。所谓跳过，不是删掉重来，而是“这段我信你，直接翻页”。',
   ],
   a01: [
     '有意思的是，重组过程中 Composer 并不直接改 UI 树，而是先把要做的修改记进一份清单，叫 ChangeList：复用卡片、更新属性、删掉偶数分支、插入奇数分支。',
@@ -213,15 +221,6 @@ window.TALK_SCRIPT = {
   ],
 
   // 06 旅程 · 布局与绘制
-  l07: [
-    '回到主线。卡片尺寸没变，但分支从一行变成两行，Column 的内容变高了，于是在放置阶段把按钮往下挪。按钮的组合被跳过了，位置照样更新。跳过组合，不等于原地不动。',
-  ],
-  g01: [
-    '最后一步，画出来。graphicsLayer 的透明度、缩放，直接设到图层上。如果只改了这些属性，连图层里的内容都不用重画。',
-  ],
-  g10: [
-    '到这里，屏幕上终于出现了 Odd 1。一次点击，走完了。',
-  ],
 
   // 07 ★ 读取位置
   z08: [
