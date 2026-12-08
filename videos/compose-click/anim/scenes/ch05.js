@@ -11,7 +11,7 @@ fun Counter() {
     val count = remember { mutableIntStateOf(0) }
     val n = count.intValue
     …
-}`, { x: 140, y: 200, w: 760, fs: 26, title: '你写的' });
+}`, { x: 110, y: 200, w: 800, fs: 22, title: '你写的' });
   show(body, src.el, { dx: -30, dy: 0 });
   const hR = src.hl(3, 3, C.keep);
   fade(kw('r01', 'remember'), hR, 1, 0.3);
@@ -34,9 +34,9 @@ fun Counter(composer: Composer, changed: Int) {
     composer.endRestartGroup()?.updateScope { c, _ ->
         Counter(c, changed or 1)
     }
-}`, { x: 1080, y: 200, w: 780, fs: 21, title: '编译后 · 示意，不是反编译结果' });
+}`, { x: 1070, y: 200, w: 800, fs: 20, title: '编译后 · 示意，不是反编译结果' });
   show(kw('r02', '改写') - 0.1, low.el, { dx: 30, dy: 0, sfx: 'swoosh', g: 0.4 });
-  const flow = path(ov, `M905,${src.y(2)} C990,${src.y(2)} 990,${low.y(1)} 1074,${low.y(1)}`, C.upd, { arrow: true, w: 4 });
+  const flow = path(ov, `M915,${src.y(2)} C990,${src.y(2)} 990,${low.y(1)} 1064,${low.y(1)}`, C.upd, { arrow: true, w: 4 });
   drawIn(kw('r02', '改写'), flow, 0.6);
   const hP = low.hl(1, 1, C.upd);
   fade(kw('r02', 'Composer'), hP, 1, 0.3);

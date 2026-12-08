@@ -26,9 +26,11 @@ H.scene('kZ', (L) => {
   // ================= z_thanks =================
   t = vs('z_thanks') - 0.2;
   clear(t);
-  const ty = keep(div(L, 'thanks', 0, 300, '谢谢 · Q&amp;A', 1920));
-  const tq = keep(div(L, 'four', 0, 470, '下次写 <code>remember</code>，想想它住在<em>表里的哪一格</em>', 1920));
+  const ty = keep(div(L, 'thanks', 0, 210, '谢谢 · Q&amp;A', 1920));
+  const tq = keep(div(L, 'four', 0, 380, '下次写 <code>remember</code>，想想它住在<em>表里的哪一格</em>', 1920));
   tq.style.fontSize = '40px';
-  const repo = keep(div(L, 'repo', 0, 640, '<b>github.com/FunnySaltyFish/deep-dive-into-compose-video</b><span>源码 · Demo · 19 分钟完整视频</span>', 1920));
-  show(t + 0.3, ty, { dy: 24, d: 0.7 }); show(t + 1.0, tq, { dy: 14 }); show(t + 1.8, repo, { dy: 10 });
+  const repo = keep(div(L, 'repo repo-qr', 380, 520,
+    `<img class="qr" src="media/repo-qr.svg" alt="GitHub 仓库二维码" width="220" height="220"><div class="rinfo"><b>github.com/FunnySaltyFish/deep-dive-into-compose-video</b><span>扫码获取源码 · Demo · 19 分钟完整视频</span></div>`,
+    1160));
+  show(t + 0.2, ty, { dy: 24, d: 0.6 }); show(t + 0.55, tq, { dy: 14 }); show(t + 0.9, repo, { dy: 12 });
 });

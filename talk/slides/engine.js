@@ -82,9 +82,36 @@
   });
   // planned speaking time per step: the video's lines are paraphrased, the talk's notes are spoken
   const vRate = TALK.videoRate || 1;
+  const allTweens = tl.getChildren(true, true, false);
   steps.forEach((s) => {
     s.rate = s.talk ? 1 : vRate;
     s.sec_s = Math.max(s.notes.join('').length / (s.talk ? 4.3 : 5.2), (s.t1 - s.t0) / s.rate);
+    // Precompute active animation spans inside [s.t0, s.t1] so playback automatically compresses
+    // long narration dead-air gaps between consecutive auto-animations.
+    const ch = chs.find((h) => Math.abs(s.t0 - h.t0) < 0.01 && h.body - h.t0 >= 1);
+    s.cardEnd = ch ? ch.body : null;
+    const raw = [];
+    for (const tw of allTweens) {
+      if (tw.repeat && tw.repeat() === -1) continue;
+      const d = tw.duration();
+      if (d > 5) continue;
+      const a = tw.startTime(), b = tw.endTime();
+      if (b <= s.t0 || a >= s.t1) continue;
+      raw.push([Math.max(s.t0, a), Math.min(s.t1, d === 0 ? a + 0.04 : b)]);
+    }
+    for (const act of H.ACTS) {
+      if (act.t >= s.t0 && act.t <= s.t1) raw.push([act.t, Math.min(s.t1, act.t + 0.85)]);
+    }
+    raw.sort((u, v) => u[0] - v[0]);
+    const spans = [];
+    for (const [a, b] of raw) {
+      if (spans.length && a <= spans[spans.length - 1][1] + 0.05) {
+        if (b > spans[spans.length - 1][1]) spans[spans.length - 1][1] = b;
+      } else {
+        spans.push([a, b]);
+      }
+    }
+    s.spans = spans;
   });
 
   // ---------- HUD ----------
@@ -143,7 +170,27 @@
     const ts = performance.now() / 1000;
     const dt = lastTs == null ? 0 : Math.min(0.1, ts - lastTs);
     lastTs = ts;
-    const nt = Math.min(target, now + dt * rate * (steps[i].rate || 1));
+    const s = steps[i], spans = s.spans || [];
+    const baseSpd = rate * (s.rate || 1);
+    let idx = 0;
+    while (idx < spans.length && spans[idx][1] <= now + 1e-4) idx++;
+    if (idx >= spans.length) {
+      fire(now, target);
+      seek(target);
+      playing = false;
+      return;
+    }
+    const [a] = spans[idx];
+    let nt;
+    if (now >= a - 1e-4) {
+      nt = Math.min(target, now + dt * baseSpd);
+    } else {
+      const prevEnd = idx === 0 ? s.t0 : spans[idx - 1][1];
+      const gapLen = a - prevEnd;
+      const maxWall = idx === 0 ? 0.04 : (s.cardEnd && a <= s.cardEnd ? 0.55 : 0.22);
+      const effSpd = Math.max(baseSpd, gapLen / (maxWall / rate));
+      nt = Math.min(a, target, now + dt * effSpd);
+    }
     fire(now, nt);
     seek(nt);
     if (nt >= target) { playing = false; }
@@ -157,7 +204,6 @@
       if (upcoming.some((s) => s.t1 >= r0 && s.t0 <= r1)) E.load();
     });
   }
-  const allTweens = tl.getChildren(true, true, false);
   function go(k, { play = true } = {}) {
     k = Math.max(0, Math.min(steps.length - 1, k));
     const s = steps[k];

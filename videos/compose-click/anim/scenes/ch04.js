@@ -124,13 +124,13 @@ H.scene('ch04', (L, { t0, t1, body }) => {
   tl.set(ph, { opacity: 0 }, t1);
   sfx(t9 + 0.6, 'tick', 0.6);
   hide(t9 + 0.4, [...scans, ...xx, idle]);
-  const snap = div(L, 'snapbox', fx0 + step * 2 + 30, fy + 90, '<div class="ph">可变快照 · MutableSnapshot</div>', 760, 230);
+  const snap = div(L, 'snapbox', fx0 + step * 2 + 30, fy + 90, '<div class="ph">可变快照 · MutableSnapshot</div>', 880, 230);
   show(kw('d09', '可变快照'), snap, { op: 1, sfx: 'whoosh', g: 0.5 });
-  const rcIn = blk(L, 'Counter 的作用域 RC<small>重新执行</small>', fx0 + step * 2 + 80, fy + 160, C.a2, { cls: 'm solid', fs: 26 });
+  const rcIn = blk(L, 'Counter 的作用域 RC<small>重新执行</small>', fx0 + step * 2 + 72, fy + 160, C.a2, { cls: 'm solid', fs: 26 });
   const tRe = kw('d09', '重新执行');
   tl.to(ctr, { opacity: 0, duration: 0.3 }, tRe - 0.2);
   pop(tRe, rcIn, { s: 0.8 });
-  const word = blk(L, '重组 · Recomposition', fx0 + step * 2 + 470, fy + 166, C.keep, { cls: 'solid', fs: 30 });
+  const word = blk(L, '重组 · Recomposition', fx0 + step * 2 + 490, fy + 166, C.keep, { cls: 'solid', fs: 30 });
   pop(kw('d09', '这，就是重组'), word, { sfx: 'ding', g: 0.6 });
 
   hide(t1 - 0.5, [...L.children]);
