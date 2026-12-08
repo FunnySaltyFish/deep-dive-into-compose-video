@@ -81,6 +81,7 @@
   await load('kit.js');
   for (const s of window.TALK.scenes) await load(`scenes/${s}.js`);
   await load('engine.js');
+  await load('presence.js');
   // ?review: comment panel for reviewers (needs the comment server, see talk/slides/server/README.md)
   if (new URLSearchParams(location.search).has('review')) await load('review.js');
 })().catch((e) => {

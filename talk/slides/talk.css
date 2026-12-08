@@ -424,3 +424,75 @@ body.portrait.notes.review-open #review .rform { padding: 8px 12px 10px; gap: 6p
 .prop { position: absolute; opacity: 0; font: 22px var(--mono); color: var(--ink2); white-space: nowrap; }
 .prop b { color: #7c3aed; }
 .sub { position: absolute; opacity: 0; font: 600 20px var(--sans); color: var(--ink3, #8a93a3); letter-spacing: .06em; }
+
+/* ---------- presence pill & visit history popup ---------- */
+#presence-pill { display: none; position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 82;
+  align-items: center; gap: 7px; height: 30px; padding: 0 13px; border: 1px solid rgba(28, 37, 54, .10); border-radius: 999px;
+  background: rgba(255, 255, 255, .78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 4px 14px rgba(28, 37, 54, .08); color: var(--ink2, #4b5563); font: 600 13px/1 var(--sans); cursor: pointer;
+  transition: background .15s, box-shadow .15s, color .15s, border-color .15s; }
+#presence-pill.ready { display: inline-flex; }
+#presence-pill:hover, #presence-pill.open { background: rgba(255, 255, 255, .96); color: var(--ink, #1b2230);
+  border-color: rgba(13, 148, 136, .35); box-shadow: 0 6px 20px rgba(28, 37, 54, .14); }
+#presence-pill .pdot { width: 7px; height: 7px; border-radius: 50%; background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, .22); animation: ppulse 2.2s infinite; }
+@keyframes ppulse { 50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); } }
+body.presenter #presence-pill, body.presenter #presence-pop,
+body.blank #presence-pill, body.blank #presence-pop { display: none !important; }
+body.review-open:not(.portrait) #presence-pill { left: calc((100vw - min(400px, 42vw)) / 2); }
+body.notes:not(.portrait) #presence-pill { bottom: 6px; left: auto; right: 18px; transform: none; height: 26px; font-size: 12px; }
+body.notes.review-open:not(.portrait) #presence-pill { right: calc(min(400px, 42vw) + 18px); }
+
+#presence-pop { display: none; position: fixed; left: 50%; bottom: 52px; transform: translateX(-50%); z-index: 88;
+  width: min(440px, calc(100vw - 24px)); max-height: min(460px, 65vh); flex-direction: column;
+  background: #fffefb; border: 1px solid rgba(28, 37, 54, .12); border-radius: 16px;
+  box-shadow: 0 18px 48px rgba(28, 37, 54, .18); font-family: var(--sans); color: var(--ink, #1b2230); overflow: hidden; }
+#presence-pop.open { display: flex; }
+body.review-open:not(.portrait) #presence-pop { left: calc((100vw - min(400px, 42vw)) / 2); }
+body.notes:not(.portrait) #presence-pop { left: auto; right: 18px; bottom: 40px; transform: none; }
+body.notes.review-open:not(.portrait) #presence-pop { right: calc(min(400px, 42vw) + 18px); }
+
+#presence-pop .pp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px 9px; border-bottom: 1px solid rgba(28, 37, 54, .08); background: #faf8f4; }
+#presence-pop .pp-tabs { display: flex; gap: 6px; }
+#presence-pop .pp-tab { border: 0; border-radius: 8px; padding: 5px 10px; font: 600 13px var(--sans);
+  background: transparent; color: var(--ink2, #5b6576); cursor: pointer; }
+#presence-pop .pp-tab:hover { background: rgba(28, 37, 54, .06); }
+#presence-pop .pp-tab.on { background: #0d9488; color: #fff; }
+#presence-pop .pp-acts { display: flex; gap: 4px; }
+#presence-pop .pp-icon { width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent;
+  color: var(--ink3, #8a93a3); font-size: 18px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+#presence-pop .pp-icon:hover { background: rgba(28, 37, 54, .07); color: var(--ink, #1b2230); }
+#presence-pop .pp-stats { display: flex; align-items: center; gap: 8px; padding: 7px 14px; font-size: 12px;
+  color: var(--ink3, #8a93a3); border-bottom: 1px dashed rgba(28, 37, 54, .09); background: #fffefb; }
+#presence-pop .pp-stats b { font-family: var(--mono); color: var(--ink, #1b2230); }
+#presence-pop .pp-stats i { font-style: normal; opacity: .5; }
+#presence-pop .pp-body { flex: 1; overflow: auto; padding: 8px 10px; }
+#presence-pop .pp-empty { padding: 32px 12px; text-align: center; font-size: 13px; color: var(--ink3, #8a93a3); }
+
+#presence-pop .pp-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 11px;
+  transition: background .12s; }
+#presence-pop .pp-row:hover { background: #f6f7f9; }
+#presence-pop .pp-row + .pp-row { margin-top: 2px; }
+#presence-pop .pp-dev-ic { flex: none; width: 30px; height: 30px; border-radius: 9px; background: #f1f3f6;
+  color: var(--ink2, #4b5563); display: grid; place-items: center; }
+#presence-pop .pp-dev-ic svg { width: 16px; height: 16px; }
+#presence-pop .pp-main { flex: 1; min-width: 0; }
+#presence-pop .pp-name { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink, #1b2230); }
+#presence-pop .pp-name b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+#presence-pop .pp-dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: #cbd5e1; }
+#presence-pop .pp-dot.on { background: #10b981; }
+#presence-pop .pp-tag { flex: none; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 6px; }
+#presence-pop .pp-tag.me { background: rgba(13, 148, 136, .12); color: #0d9488; }
+#presence-pop .pp-tag.rev { background: rgba(217, 119, 6, .12); color: #b45309; }
+#presence-pop .pp-tm { margin-left: auto; font-size: 11px; color: var(--ink3, #8a93a3); white-space: nowrap; }
+#presence-pop .pp-meta { margin-top: 2px; font-size: 12px; color: var(--ink3, #6b7280); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#presence-pop .pp-pg { flex: none; border: 1px solid rgba(28, 37, 54, .10); border-radius: 8px; padding: 4px 8px;
+  background: #f6f7f9; color: var(--ink2, #4b5563); font: 700 12px var(--mono); cursor: pointer; white-space: nowrap; }
+#presence-pop .pp-pg:hover { border-color: rgba(13, 148, 136, .45); color: #0d9488; background: #fff; }
+
+/* portrait phone: tuck the pill on the right edge of the nav bar under the slide */
+body.portrait #presence-pill { top: calc(var(--sh) + 11px); bottom: auto; left: auto; right: 10px; transform: none;
+  height: 30px; padding: 0 10px; font-size: 12px; background: rgba(255, 255, 255, .92); }
+body.portrait #presence-pop { top: calc(var(--sh) + 56px); bottom: auto; left: 10px; right: 10px; transform: none;
+  width: auto; max-height: calc(100vh - var(--sh) - 70px); }
