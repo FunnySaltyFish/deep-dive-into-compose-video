@@ -110,8 +110,6 @@ window.TALK_SCRIPT = {
   ],
   c09: [
     '在 Compose 眼里，屏幕上的每个方块都是一个节点，叫 LayoutNode。它们按父子关系连起来，就是一棵 UI 树。',
-  ],
-  c11: [
     '盯住这棵树，再点一次。分支文字的节点被拆掉，换上一个新的 Column，挂着两行字；但卡片和卡片里的文字，还是原来那两个节点，只是内容变了。',
     '有的留下，有的换掉。Compose 是怎么做这个决定的？带着这个问题，我们从手指碰到屏幕开始。',
   ],
@@ -130,8 +128,6 @@ window.TALK_SCRIPT = {
   ],
   s03: [
     'count 的真实类型叫 SnapshotMutableIntStateImpl。名字很长，记住一点就够：对象本身只是个外壳，从头到尾不换；真正的值，放在它挂着的 StateRecord 里。',
-  ],
-  s04: [
     '读的时候，取当前快照能看到的那条记录；写的时候，先比新旧值，不一样才写。0 和 1 不一样，于是写进 1。',
     '顺便说一句：如果写进去的值和原来一样，后面这一整套流程都不会发生。',
   ],
@@ -141,8 +137,6 @@ window.TALK_SCRIPT = {
   ],
   s08: [
     '要回到第一次组合。Counter 执行到 val n = count.intValue 的时候，这次读取被 Compose 看见了，记在当前的重组作用域名下。这个作用域叫 RecomposeScope，对应的就是 Counter 的函数体。',
-  ],
-  s10: [
     '于是有了一条记录：count 被 Counter 读过。下面的卡片和文字，拿到的只是普通的数字和字符串，它们没碰过 count。所以依赖只登记在 Counter 身上。',
   ],
   d01: [
@@ -155,14 +149,10 @@ window.TALK_SCRIPT = {
   ],
   d07: [
     '记完账，Recomposer 向 Choreographer 预约下一帧。它不会每 16 毫秒把所有组件扫一遍：没有失效的作用域，它就什么都不做。',
-  ],
-  d09: [
     '下一帧到了，Recomposer 开一个可变快照，在里面重新执行失效的作用域。这，才是我们常说的重组。',
   ],
   r01: [
     '问题来了：Counter 重新执行一遍，remember 凭什么能拿回同一个 count，而不是又新建一个？',
-  ],
-  r02: [
     '答案在编译器。Compose 编译器会改写每个 Composable：多塞一个 Composer 参数，函数体包进一对 startRestartGroup 和 endRestartGroup，remember 则变成了向 Composer 读写缓存。',
   ],
   r08: [
@@ -199,8 +189,6 @@ window.TALK_SCRIPT = {
   ],
   a01: [
     '有意思的是，重组过程中 Composer 并不直接改 UI 树，而是先把要做的修改记进一份清单，叫 ChangeList：复用卡片、更新属性、删掉偶数分支、插入奇数分支。',
-  ],
-  a04: [
     '重组结束后，再由 Applier 统一执行这份清单，真正去改 LayoutNode 树。先列清单再动手，跟装修房子一个道理。',
   ],
 
@@ -214,8 +202,6 @@ window.TALK_SCRIPT = {
   ],
   o05: [
     '新描述来了，NodeChain 逐个比较新旧元素。宽度、高度完全相等，节点原样保留。',
-  ],
-  o07: [
     '图层同类型、参数变了，只更新参数；装饰从 background 变成 border，类型不同，才删旧建新；内边距从 12 更新到 20。五个节点，只新建了一个。',
     '记住这条规则：能比较，才能复用。下面自己写 Modifier，靠的就是它。',
   ],
@@ -225,8 +211,6 @@ window.TALK_SCRIPT = {
   // 07 ★ 读取位置
   z08: [
     '刚才那句话可以再往前推一步：如果 count 只在 graphicsLayer 的 lambda 里读，会怎样？那这次读取就登记在图层阶段，count 一变，只更新图层，重组、测量全部跳过。',
-  ],
-  z10: [
     '说白了：状态自己不知道该触发什么，读取发生在哪个阶段，哪个阶段就重新工作。',
     '顺带澄清一个常见误会：Column、Row、Box 都是 inline 函数，不是重组作用域。在它们的大括号里读状态，登记的还是外面那个函数。想缩小重组范围，得把读取放进一个独立的 Composable，或者推迟到 lambda 里。',
   ],
@@ -234,8 +218,6 @@ window.TALK_SCRIPT = {
   // 收尾
   z01: [
     '回头看这一下点击：事件命中按钮，ClickableNode 调用 increment；状态写入，Counter 失效；下一帧重新执行，对照 SlotTable 生成 ChangeList；Applier 改树，NodeChain 比较修饰符；最后测量、放置、绘制。',
-  ],
-  z07: [
     '每一步都只做必要的事：状态对象没换，卡片节点没换，五个修饰符节点只新建了一个。Compose 的性能，很大程度上就来自这种有原则的偷懒。',
   ],
 };
