@@ -11,21 +11,24 @@ window.TALK = {
   // video stretches play a little faster than the original narration; the presenter speaks over them
   videoRate: 1.3,
   // extra seconds after a video cue's narration, for visuals the talk adds on top of the video scene
-  extend: { t09: 5, m02: 3 },
+  extend: { t09: 5 },
+  // hide ch07 chapter card and renumber subsequent video chapter cards for the talk (without modifying script.json)
+  chapterCards: { ch07: false, ch08: '07', ch09: '08', ch12: '09' },
 
   sections: [
     { name: '开场', min: 1.8, hud: false, items: ['o_cover', 'o_live', 'o_map'] },
-    { num: '01', name: '旅程 · 从点击到重组', rail: '点击→重组', min: 7.0, items: [
+    { num: '01', name: '旅程 · 从点击到重组', rail: '点击→重组', min: 7.5, items: [
       ['c06', 'c08'], ['c09', 'c10'], ['c11', 'c13'],
       ['p01', 'p02'], 'p07',
       ['s01', 's02'], 's03', 's04', 's05', 's06', 's07', ['s08', 's09'], ['s10', 's11'],
       ['d01', 'd03'], ['d04', 'd06'], ['d07', 'd08'], 'd09',
-      'r01', ['r02', 'r03'], ['r08', 'r09'], 'r12'] },
+      'r01', ['r02', 'r03'], ['r08', 'r09'], 'r12',
+      ['m01', 'm02'], ['m08', 'm09']] },
     { num: '02', name: '跳过判定与稳定性', rail: '跳过判定', star: true, min: 10.5, items: [
       'a_q', 'a_what', 'a_strong', 'a_gen', 'a_unknown', 'a_quiz', 'a_ans', 'a_live', 'a_why', 'a_traps',
       'c_case', 'c_diag', 'c_fix', 'c_res'] },
-    { num: '03', name: '旅程 · SlotTable 与应用', rail: 'SlotTable', min: 3.0, items: [
-      ['t01', 't03'], 't09', 'b_rev', 'b_qr', ['m01', 'm02'], ['m08', 'm09'], 'm11', ['a01', 'a03'], 'a04'] },
+    { num: '03', name: '旅程 · SlotTable 与应用', rail: 'SlotTable', min: 2.5, items: [
+      ['t01', 't03'], 't09', 'b_rev', 'b_qr', 'm11', ['a01', 'a03'], 'a04'] },
     { num: '04', name: '旅程 · Modifier', rail: 'Modifier', min: 3.0, items: [
       ['o01', 'o03'], 'o04', 'n_two', 'n_mat', ['o05', 'o06'], ['o07', 'o10']] },
     { num: '05', name: '自己写 Modifier：composed 还是 Modifier.Node', rail: '写 Modifier', star: true, min: 3.5, items: [

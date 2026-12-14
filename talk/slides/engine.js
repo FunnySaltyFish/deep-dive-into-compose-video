@@ -29,10 +29,12 @@
 
   // ---------- chapter cards ----------
   const cards = document.getElementById('cards');
+  const cardCfg = TALK.chapterCards || {};
   chs.forEach((c) => {
-    if (c.body - c.t0 < 1) return; // talk sections without a card
+    if (c.body - c.t0 < 1 || cardCfg[c.id] === false) return; // talk sections without a card, or suppressed
+    const num = typeof cardCfg[c.id] === 'string' ? cardCfg[c.id] : c.num;
     const card = div(cards, 'ccard' + (c.talk ? ' dive' : ''), 0, 0,
-      `${c.talk ? '<div class="kick">深挖</div>' : ''}<div class="n">${c.num}</div><div class="t">${c.name}</div>`);
+      `${c.talk ? '<div class="kick">深挖</div>' : ''}<div class="n">${num}</div><div class="t">${c.name}</div>`);
     const n = card.querySelector('.n'), t = card.querySelector('.t');
     tl.fromTo(card, { opacity: 0 }, { opacity: 1, duration: 0.3, ...IR }, c.t0);
     tl.fromTo(n, { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.6, ease: 'expo.out', ...IR }, c.t0);
@@ -65,7 +67,7 @@
   // a chapter card directly before a cue belongs to the step that starts with that cue
   const startOf = (c) => {
     const ch = chs.find((h) => Math.abs(c.start - h.body) < 0.01);
-    return ch ? ch.t0 : c.start;
+    return ch && cardCfg[ch.id] !== false ? ch.t0 : c.start;
   };
   const steps = [];
   TALK.sections.forEach((sec, si) => {

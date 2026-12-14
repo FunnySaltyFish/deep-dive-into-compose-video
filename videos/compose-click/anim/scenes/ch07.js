@@ -42,14 +42,12 @@ Column {
   show(kw('m02', '同一个位置'), rule, { sfx: 'ding', g: 0.45 });
   pop(kw('m02', '对照旧表'), cur, { sfx: 'tick' });
 
-  // talk only: recall the opening question (it was asked ~25 pages earlier), and say the rule holds for both SlotTables
+  // talk only: recall the opening question (it was asked ~20 pages earlier)
   const talkExtras = [];
   if (window.TALK) {
     const recall = blk(L, '还记得开头的问题吗？<br>再点一次：卡片节点<b>留下</b>，分支节点<b>换掉</b> —— 凭什么？', 90, 640, C.upd, { fs: 26 });
     show(kw('m01', '最初的问题'), recall, { dy: 12 });
-    const both = tag(L, 'GapBuffer、LinkBuffer 都一样：表怎么存，不影响怎么认', C.keep, 740, 836, { fs: 22 });
-    show(kw('m02', '同一个位置') + 1.0, both);
-    talkExtras.push(recall, both);
+    talkExtras.push(recall);
   }
 
   // ---- m03..m06: ReusableContent ----
