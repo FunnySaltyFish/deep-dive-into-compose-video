@@ -97,6 +97,44 @@ fun Badge(style: UnstableStyle, $composer: Composer, $changed: Int) {
     show(tt + 0.1, n, { dx: -16, dy: 0 });
   });
 
+  // ================= a_unknown: Unknown / List<T> runtime check =================
+  t = vs('a_unknown') - 0.2;
+  clear(t);
+  head('a_unknown', '如果参数是 List 这样的接口（Unknown）', '两条路都生成，运行时看调用方传的 <em>0b1000</em>');
+  const uCallee = codeBox(L, `
+fun Tags(tags: List<String>, $composer: Composer, $changed: Int) {
+    var $dirty = $changed
+    if ($changed and 0b0110 == 0) {                // 调用方没给“变没变”结论
+        $dirty = $dirty or if (
+            if ($changed and 0b1000 == 0)          // ← 看第 3 位（不稳定标志位）
+                $composer.changed(tags)            //   0 → equals（逐元素比较）
+            else
+                $composer.changedInstance(tags)    //   1 → ===（只比引用）
+        ) 0b0100 else 0b0010
+    }
+}`, { x: 120, y: 260, w: 1240, fs: 20, title: '被调方 · Tags(tags: List<String>) 反编译示意' });
+  const uCaller = codeBox(L, `
+// ① 实参静态类型是 List<String>（接口 · Unknown）或稳定类型 → 第 3 位为 0
+Tags(getTags(), $composer, 0b0000)            // bit3 = 0 → 走 changed (equals)
+
+// ② 实参静态类型明确不稳定（MutableList / ArrayList）→ 第 3 位置 1
+Tags(mutableListOf("a"), $composer, 0b1000)   // bit3 = 1 → 走 changedInstance (===)`, { x: 120, y: 690, w: 1240, fs: 20, title: '调用方 · 根据实参静态类型决定传给 $changed 的第 3 位', ln: false });
+  keep(uCallee.el, uCaller.el);
+  show(t + 0.3, uCallee.el, { dy: 14 });
+  show(t + 3.4, uCaller.el, { dy: 14 });
+  const U = [
+    [uCallee, 5, 8, C.a1, '① 被调方：双分支', '<code>List</code> 是接口（Unknown），编译期定不下来<br>两条路都生成，运行时看 <code>$changed &amp; 0b1000</code>', 280, 1.4],
+    [uCaller, 2, 2, C.keep, '② 传 0b0000 → equals', '实参仍是 <code>List</code> 接口（如 <code>listOf</code> / <code>filter</code>）<br>调用方没标不稳定，第 3 位为 <code>0</code> → 走 <code>equals</code>', 525, 4.4],
+    [uCaller, 5, 5, C.gone, '③ 传 0b1000 → ===', '实参明确是 <code>MutableList</code> / <code>ArrayList</code><br>调用方把第 3 位置 <code>1</code> → 走 <code>changedInstance</code>', 765, 6.4],
+  ];
+  U.forEach(([box, a, b, c, k, d, ny, delay]) => {
+    const h = keep(box.hl(a, b, c));
+    const n = keep(div(L, 'gnote', 1400, ny, `<b>${k}</b><span>${d}</span>`));
+    n.style.setProperty('--c', c);
+    fade(t + delay, h, 1, 0.3);
+    show(t + delay + 0.1, n, { dx: -16, dy: 0 });
+  });
+
   // ================= a_quiz =================
   t = vs('a_quiz') - 0.2;
   clear(t);

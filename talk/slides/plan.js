@@ -22,7 +22,7 @@ window.TALK = {
       ['d01', 'd03'], ['d04', 'd06'], ['d07', 'd08'], 'd09',
       'r01', ['r02', 'r03'], ['r08', 'r09'], 'r12'] },
     { num: '02', name: '跳过判定与稳定性', rail: '跳过判定', star: true, min: 10.5, items: [
-      'a_q', 'a_what', 'a_strong', 'a_gen', 'a_quiz', 'a_ans', 'a_live', 'a_why', 'a_traps',
+      'a_q', 'a_what', 'a_strong', 'a_gen', 'a_unknown', 'a_quiz', 'a_ans', 'a_live', 'a_why', 'a_traps',
       'c_case', 'c_diag', 'c_fix', 'c_res'] },
     { num: '03', name: '旅程 · SlotTable 与应用', rail: 'SlotTable', min: 3.0, items: [
       ['t01', 't03'], 't09', 'b_rev', ['m01', 'm02'], ['m08', 'm09'], 'm11', ['a01', 'a03'], 'a04'] },
@@ -50,6 +50,7 @@ window.TALK = {
     { id: 'a_what', dur: 10, text: '门口要比参数，前提是 Compose 敢信任这个参数，这就叫稳定性，Stability。一个类型算稳定，要满足三条：equals 的结果不会随时间变；有会变的公开属性，变的时候 Compose 能收到通知，比如 MutableState；公开属性的类型也都稳定。按这个标准分成三类。Int、String、enum、全是 val 的 data class，稳定。有 var 的 data class、Java 类，不稳定，它能被偷偷改掉，Compose 却不知道。List 这样的接口，说不准，编译期不知道它背后是不是一个可变的 ArrayList。这里我特意标出一行：别的模块里、没开 Compose 编译器的类，哪怕全是 val，也一律不稳定。这一行先记住，待会儿的实战案例就栽在它身上。稳定的参数，Compose 放心用 equals 比；那不稳定的呢？看下一页。' },
     { id: 'a_strong', dur: 7, text: '这就要说到 Strong Skipping，Kotlin 2.0.20 起默认开启。它改的就是“不稳定”这一行：以前只要有一个不稳定参数，这个函数就永远不跳过，相当于门是焊死的；现在也能跳，只是改用三等号比，只认是不是同一个实例。另外，lambda 一律自动 remember，捕获的值当 key。顺便一提：Kotlin 2.4 里，在 Gradle 里关掉它的开关已经是 ERROR 级弃用，2.5 直接移除。官方的态度很明确：别关了。' },
     { id: 'a_gen', dur: 8, text: '规则讲完，看看这扇门在代码里长什么样。这是一个 Badge 组件反编译后整理的样子，参数是一个不稳定的 data class。第一段是比较：如果调用方没告诉它参数变没变，它就自己比。稳定的类型调 changed，用的是 equals；不稳定的调 changedInstance，用的是三等号。第二段就是那扇门，shouldExecute：有参数变了，就执行函数体；否则 skipToGroupEnd，一行都不跑。右边这个例子最能说明两者的区别：内容一模一样、但每次都新 new 出来的对象，equals 说相同，三等号说不同。' },
+    { id: 'a_unknown', dur: 9, text: '那如果参数是 List 这样的接口呢？编译 Tags 的时候，编译器不知道调用方会传一个不可变列表，还是一个 ArrayList，所以它干脆两条路都生成出来，运行时看 $changed 的第 3 位，也就是 0b1000。这一位由调用方决定：调用方看到实参明确不稳定，比如 MutableList 或 ArrayList，就把第 3 位置成 1，传 0b1000，被调方就走 changedInstance，用三等号比；如果实参的静态类型依然是 List 接口，或者明确稳定，调用方就不置这一位，传 0b0000，被调方就走 changed，用 equals 逐个元素比。记住这个细节，马上用得上。' },
     { id: 'a_quiz', dur: 5, text: '好，规则都在手里了，来做个小测验。还是这个计数器，count 只在 Counter 里读了一次。下面调了 8 个子组件，参数五花八门：新建的对象、remember 住的对象、List、lambda，还有一个被原地修改的对象。注意右边这两个 data class，唯一的区别是一个 val、一个 var。问题是：点三次加一，这 8 个里有几个会重新执行？给大家十秒钟，答案可以打在弹幕里。我先打个预防针：这题不是送分题。' },
     { id: 'a_ans', dur: 6, text: '公布答案，而且有两个。关掉 Strong Skipping，也就是 2.0.20 以前的行为：4 个，②、③、⑦、⑧。今天的默认模式：只有 1 个，②。全答对的朋友，接下来这几页你可以直接跳过。当然，口说无凭，我们现场跑一遍。' },
     { id: 'a_live', dur: 9, text: '这两个都是真的 Compose，同一份源码编译了两次：左边关掉 Strong Skipping，右边是今天的默认。我按三次加一，右下角是每个函数体执行的次数，变红就是重新执行了。……左边，2、3、7、8 都在重组；右边，只剩 2 号。和刚才的答案一模一样。' },
