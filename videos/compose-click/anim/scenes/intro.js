@@ -95,7 +95,31 @@ H.scene('intro', (L) => {
   tl.to(plB, { opacity: 1, duration: 0.4 }, t6 + 0.9);
   sfx(t6 + 0.3, 'whoosh', 0.6);
 
-  const CODE = [
+  const CODE = window.TALK ? [
+    '<span class="an">@Composable</span>',
+    '<span class="kw">fun</span> <span class="fn">Counter</span>() {',
+    '    <span class="kw">val</span> count = <span class="fn">remember</span> { <span class="fn">mutableIntStateOf</span>(<span class="nu">0</span>) }',
+    '    <span class="kw">val</span> n = count.<span class="pr">intValue</span>',
+    '    <span class="kw">val</span> even = n % <span class="nu">2</span> == <span class="nu">0</span>',
+    '    <span class="kw">val</span> increment = <span class="fn">remember</span>(count) { { count.<span class="pr">intValue</span> += <span class="nu">1</span> } }',
+    '',
+    '    <span class="fn">Column</span>(Modifier.<span class="fn">padding</span>(<span class="nu">16</span>.dp)) {',
+    '        <span class="fn">ReusableContent</span>(even) {',
+    '            <span class="kw">val</span> prefix = <span class="fn">remember</span> { <span class="kw">if</span> (even) <span class="st">"Even"</span> <span class="kw">else</span> <span class="st">"Odd"</span> }',
+    '            <span class="fn">CounterTile</span>(label = <span class="st">"$prefix $n"</span>, <span class="fold">⋯</span>)',
+    '        }',
+    '        <span class="kw">if</span> (even) {',
+    '            <span class="fn">BasicText</span>(<span class="st">"Even branch"</span>)',
+    '        } <span class="kw">else</span> {',
+    '            <span class="fn">Column</span> {',
+    '                <span class="fn">BasicText</span>(<span class="st">"Odd branch"</span>)',
+    '                <span class="fn">BasicText</span>(<span class="st">"Extra line"</span>)',
+    '            }',
+    '        }',
+    '        <span class="fn">IncrementControl</span>(onClick = increment)',
+    '    }',
+    '}',
+  ] : [
     '<span class="an">@Composable</span>',
     '<span class="kw">fun</span> <span class="fn">Counter</span>() {',
     '    <span class="kw">val</span> count = <span class="fn">remember</span> { <span class="fn">mutableIntStateOf</span>(<span class="nu">0</span>) }',
@@ -119,7 +143,7 @@ H.scene('intro', (L) => {
     '}',
   ];
   const code = el('div', 'code', L);
-  gsap.set(code, { x: 100, y: 150 });
+  gsap.set(code, { x: 100, y: window.TALK ? 130 : 150 });
   el('div', 'bar', code, '<i></i><i></i><i></i><span>Counter.kt · 部分代码已折叠</span>');
   const hl = (from, to, color) => {
     const h = el('div', 'hl', code);
@@ -133,12 +157,12 @@ H.scene('intro', (L) => {
   tl.fromTo(lines, { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.35, stagger: 0.035, ease: 'power2.out', ...IR }, t6 + 0.6);
 
   const hCount = hl(2, 2, C.keep);
-  const hCol = hl(7, 19, C.col);
+  const hCol = hl(7, window.TALK ? 21 : 19, C.col);
   const olC = outline(R.C, C.col, 'Column');
   tl.to(hCount, { opacity: 1, duration: 0.3 }, seg('c07', 0) + 0.3);
   const cntPop = el('div', 'chip', L, 'count');
   cntPop.style.setProperty('--c', C.keep);
-  gsap.set(cntPop, { left: 760, top: 140 + 56 + 2 * 31 - 6, fontSize: '20px', padding: '4px 12px' });
+  gsap.set(cntPop, { left: 760, top: (window.TALK ? 120 : 140) + 56 + 2 * 31 - 6, fontSize: '20px', padding: '4px 12px' });
   tl.fromTo(cntPop, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.35, ease: 'back.out(2)', ...IR }, seg('c07', 0) + 1.6);
   sfx(seg('c07', 0) + 1.6, 'tick', 0.5);
   const t7b = seg('c07', 1);
@@ -148,7 +172,9 @@ H.scene('intro', (L) => {
   sfx(t7b, 'tick', 0.5);
 
   const t8a = seg('c08', 1), t8b = t8a + (segEnd('c08', 1) - t8a) * 0.5, t8c = seg('c08', 2);
-  const hTile = hl(8, 8, C.a1), hBr = hl(10, 17, C.a2), hBtn = hl(18, 18, C.a3);
+  const hTile = window.TALK ? hl(8, 11, C.a1) : hl(8, 8, C.a1);
+  const hBr = window.TALK ? hl(12, 19, C.a2) : hl(10, 17, C.a2);
+  const hBtn = window.TALK ? hl(20, 20, C.a3) : hl(18, 18, C.a3);
   const olP = outline(R.P, C.a1, '卡片'), olE = outline(R.E, C.a2, '分支'), olI = outline(R.I, C.a3, '按钮');
   tl.to(hCol, { opacity: 0.25, duration: 0.3 }, seg('c08', 0) + 0.2);
   [[hTile, olP, t8a], [hBr, olE, t8b], [hBtn, olI, t8c]].forEach(([h, o, t]) => {
