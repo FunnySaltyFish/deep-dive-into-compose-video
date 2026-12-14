@@ -17,18 +17,18 @@ window.TALK = {
 
   sections: [
     { name: '开场', min: 1.8, hud: false, items: ['o_cover', 'o_live', 'o_map'] },
-    { num: '01', name: '旅程 · 从点击到重组', rail: '点击→重组', min: 7.5, items: [
+    { num: '01', name: '旅程 · 从点击到重组', rail: '点击→重组', min: 7.0, items: [
       ['c06', 'c08'], ['c09', 'c10'], ['c11', 'c13'],
       ['p01', 'p02'], 'p07',
-      ['s01', 's02'], 's03', 's04', 's05', 's06', 's07', ['s08', 's09'], ['s10', 's11'],
+      ['s01', 's02'], 's03', 's04', 's06', 's07', ['s08', 's09'], ['s10', 's11'],
       ['d01', 'd03'], ['d04', 'd06'], ['d07', 'd08'], 'd09',
       'r01', ['r02', 'r03'], ['r08', 'r09'], 'r12',
       ['m01', 'm02'], ['m08', 'm09']] },
     { num: '02', name: '跳过判定与稳定性', rail: '跳过判定', star: true, min: 10.5, items: [
       'a_q', 'a_what', 'a_strong', 'a_gen', 'a_unknown', 'a_quiz', 'a_ans', 'a_live', 'a_why', 'a_traps',
       'c_case', 'c_diag', 'c_fix', 'c_res'] },
-    { num: '03', name: '旅程 · SlotTable 与应用', rail: 'SlotTable', min: 2.5, items: [
-      ['t01', 't03'], 't09', 'b_rev', 'b_qr', 'm11', ['a01', 'a03'], 'a04'] },
+    { num: '03', name: '旅程 · SlotTable 与应用', rail: 'SlotTable', min: 2.2, items: [
+      ['t01', 't03'], 't09', 'b_rev', 'b_qr', ['a01', 'a03'], 'a04'] },
     { num: '04', name: '旅程 · Modifier', rail: 'Modifier', min: 3.0, items: [
       ['o01', 'o03'], 'o04', 'n_two', 'n_mat', ['o05', 'o06'], ['o07', 'o10']] },
     { num: '05', name: '自己写 Modifier：composed 还是 Modifier.Node', rail: '写 Modifier', star: true, min: 3.5, items: [
@@ -37,7 +37,7 @@ window.TALK = {
       'g_layer', 'g_rec', 'g_out'] },
     { num: '07', name: '读取位置', rail: '读取位置', star: true, min: 2.5, items: [
       ['z08', 'z09'], 'z10', 'r_code', 'r_live', 'r_table'] },
-    { name: '收尾', rail: '收尾', min: 2.0, items: [['z01', 'z06'], 'z07', 'z_list', 'z_thanks'] },
+    { name: '收尾', rail: '收尾', min: 1.6, items: [['z01', 'z06'], 'z_list', 'z_thanks'] },
   ],
 
   cues: [
