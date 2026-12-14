@@ -128,6 +128,21 @@ fun Counter(composer: Composer, changed: Int) {
   tl.fromTo(s0, { boxShadow: `inset 0 0 0 1.5px ${C.edge}` }, { boxShadow: `inset 0 0 0 3px ${C.nw}`, duration: 0.25, ...IR }, tHit);
   const same2 = tag(L, '还是原来那个 S0', C.keep, 100, 660, { fs: 22 });
   show(kw('r09', '原来那个'), same2);
+  // talk only: bottom-left abbreviation legend (r04..r07 are skipped, so explain RC / S0 / → X right on the slide)
+  if (window.TALK) {
+    const abbr = blk(L,
+      '<div style="font-size:18px;font-weight:700;color:var(--ink2);margin-bottom:8px;letter-spacing:.04em">表内缩写说明</div>' +
+      '<div style="font-size:18px;line-height:1.75;color:var(--ink);font-family:var(--sans)">' +
+      '<b style="color:var(--a2);font-family:var(--mono)">RC</b> = Counter 重组作用域　·　' +
+      '<b style="color:var(--keep);font-family:var(--mono)">S0</b> = <code>count</code> 状态对象<br>' +
+      '<b style="color:var(--keep);font-family:var(--mono)">→ 字母</b> = 对应的 <code>LayoutNode</code> 引用：<br>' +
+      '<span style="font-family:var(--mono);font-size:16px;color:var(--ink2)">' +
+      'C=Column · P=卡片 · T=卡片文字 · E=偶数文字 · I=按钮 · IT=+1文字' +
+      '</span></div>',
+      100, 750, C.ink2, { w: 740 });
+    abbr.style.padding = '16px 22px';
+    show(t8 + 0.35, abbr, { dy: 10 });
+  }
   // n = 1, even = false
   const t10 = vs('r10');
   tl.to(hl1, { top: low.pt + 3 * low.lh, duration: 0.3 }, t10);
