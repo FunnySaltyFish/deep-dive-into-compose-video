@@ -48,9 +48,22 @@ fun Counter(composer: Composer, changed: Int) {
   const cacheT = tag(L, 'remember → 读写缓存', C.keep, 1500, low.top(3) - 2, { fs: 18 });
   show(kw('r03', '读写缓存'), cacheT);
 
+  // talk only: bridge directly from composer.cache (r03) to SlotTable reader (r08), since r04..r07 are skipped
+  const r03TalkExtras = [];
+  if (window.TALK) {
+    const qBox = blk(L, 'composer.cache 从哪里读数据？<small>缓存总得找个地方存</small>', 110, 650, C.upd, { fs: 28, w: 800 });
+    const aBox = blk(L, '从 SlotTable 里读<small>组合的记忆：首次按顺序写入，重组时游标沿旧表逐格读回</small>', 1070, 650, C.keep, { fs: 28, w: 800, cls: 'solid' });
+    const qArr = path(ov, `M${qBox.bx + qBox.bw + 12},${qBox.cy} L${aBox.bx - 12},${aBox.cy}`, C.keep, { arrow: true, w: 4 });
+    const tBridge = kw('r03', '读写缓存') + 0.35;
+    show(tBridge, qBox, { dy: 12 });
+    drawIn(tBridge + 0.35, qArr, 0.35);
+    show(tBridge + 0.6, aBox, { dy: 12, sfx: 'ding', g: 0.35 });
+    r03TalkExtras.push(qBox, qArr, aBox);
+  }
+
   // ---- r04/r05: SlotTable appears ----
   const t4 = vs('r04') - 0.2;
-  hide(t4, [src.el, hR, comp, flow, cacheT, hP, ...hG, hC]);
+  hide(t4, [src.el, hR, comp, flow, cacheT, hP, ...hG, hC, ...r03TalkExtras]);
   tl.to([low.el], { left: 100, top: 170, scale: 0.86, duration: 0.7, ease: 'power3.inOut', transformOrigin: '0 0' }, t4);
   const tblTitle = blk(L, 'SlotTable<small>组合的记忆</small>', 1100, 160, C.keep, { cls: 'm solid', fs: 30 });
   const tST = kw('r04', 'SlotTable');
