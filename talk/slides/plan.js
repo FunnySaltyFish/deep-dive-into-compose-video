@@ -25,7 +25,7 @@ window.TALK = {
       'a_q', 'a_what', 'a_strong', 'a_gen', 'a_unknown', 'a_quiz', 'a_ans', 'a_live', 'a_why', 'a_traps',
       'c_case', 'c_diag', 'c_fix', 'c_res'] },
     { num: '03', name: '旅程 · SlotTable 与应用', rail: 'SlotTable', min: 3.0, items: [
-      ['t01', 't03'], 't09', 'b_rev', ['m01', 'm02'], ['m08', 'm09'], 'm11', ['a01', 'a03'], 'a04'] },
+      ['t01', 't03'], 't09', 'b_rev', 'b_qr', ['m01', 'm02'], ['m08', 'm09'], 'm11', ['a01', 'a03'], 'a04'] },
     { num: '04', name: '旅程 · Modifier', rail: 'Modifier', min: 3.0, items: [
       ['o01', 'o03'], 'o04', 'n_two', 'n_mat', ['o05', 'o06'], ['o07', 'o10']] },
     { num: '05', name: '自己写 Modifier：composed 还是 Modifier.Node', rail: '写 Modifier', star: true, min: 3.5, items: [
@@ -65,6 +65,7 @@ window.TALK = {
     // ================= 主线顺路：LinkBuffer（一页） =================
     { id: 'kB', chapter: '', name: '', hold: 0.01, talk: true },
     { id: 'b_rev', dur: 10, text: '所以新版 Compose 里多了一套实现，叫 LinkBuffer。我们来反转一个列表。上面是现在的 GapBuffer：子树必须连续，每个 group 连同整棵子树都要复制到新位置，相当于搬家，连人带家具一起搬。下面是 LinkBuffer：五个 group 一个都不动，只改 next 链接，相当于只换门牌号。真机上 600 行反转，从 112 毫秒降到 7.8 毫秒。不过它在 1.13.0 里默认还关着，属于实验性 API，今天先看个热闹。我们马上能做的是：列表给稳定的 key，这件事在两种实现下都重要。' },
+    { id: 'b_qr', dur: 2, text: '关于 LinkBuffer 的具体实现，我单独写过一篇源码解析，感兴趣的朋友可以扫码看看。' },
 
     // ================= 深挖二：Modifier =================
     // ================= 主线 Modifier 段：Element + Node、materialize（两页） =================

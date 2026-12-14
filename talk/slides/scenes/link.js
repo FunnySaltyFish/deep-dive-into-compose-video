@@ -64,4 +64,12 @@ H.scene('kB', (L) => {
   show(T2 + 1.5, lc, { dx: -10, dy: 0 });
   const fair = keep(div(L, 'depnote', 140, 940, '真机 · 600 行反转：<b>112 ms → 7.8 ms</b>　·　Compose 1.13.0 里默认<b>关闭</b>，仍是实验性 API　·　能马上做的：<b>列表给稳定的 key</b>', 1640));
   show(T2 + 2.6, fair, { dy: 8 });
+
+  // ================= b_qr: click to show article QR card =================
+  t = vs('b_qr') - 0.1;
+  tl.to([lbl1, ...gb, counter, sub, lbl2, ...ln, ...back, head2, lc, fair], { opacity: 0.16, duration: 0.4 }, t);
+  const qr = div(L, 'repo repo-qr', 340, 410,
+    `<img class="qr" src="media/linkbuffer-qr.svg" alt="LinkBuffer 文章二维码" width="220" height="220"><div class="rinfo"><b style="font-family:var(--sans);font-size:32px;color:var(--ink)">什么？Compose 把 GapBuffer 换成了 LinkBuffer？</b><span>感兴趣可以扫码阅读这篇源码解析<br><code style="font-size:20px;color:var(--keep)">juejin.cn/post/7612599599946383395</code></span></div>`,
+    1240);
+  show(t + 0.15, qr, { dy: 18, d: 0.45 });
 });

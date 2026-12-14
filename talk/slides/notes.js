@@ -53,6 +53,7 @@ window.TALK_NOTES = {
   t01: 'SlotTable 的内存结构：groups（每个 group 5 个 Int）+ slots 两个扁平数组。',
   t09: 'gap buffer：像文本编辑器的光标，在哪改就把空隙挪到哪。页面上标出代价（挪 gap 时中间的格子整段搬），再用“整个列表重排呢？”引到下一页的反转对比。',
   b_rev: 'LinkBuffer 一页带过：反转列表时 GapBuffer 整棵子树复制，LinkBuffer 只改链接；真机 112 → 7.8 ms。1.13.0 默认关闭、实验性；能马上做的是列表给 key。',
+  b_qr: '延伸阅读：弹出 LinkBuffer 源码解析文章二维码（掘金），感兴趣可扫码阅读。',
   m01: '承上：重提开头的问题（卡片留下、分支换掉，凭什么）。答案：边执行边对照旧表，同一位置 + 同一 key = 同一个东西。这条规则 GapBuffer、LinkBuffer 都一样，LinkBuffer 只让“挪位置”更便宜。',
   m08: '偶数分支整段删除，奇数分支全新创建。',
   m11: 'IncrementControl 参数没变，门口判定跳过 → skipToGroupEnd：读游标直接跳到这个 group 的结尾，整棵子树不执行，旧表里的数据和节点原样保留。呼应跳过判定那页代码里的 else 分支。',
