@@ -112,7 +112,7 @@ fun Counter(composer: Composer, changed: Int) {
   curL.classList.add('m');
   const tCur = kw('r08', '读取游标');
   pop(tCur, [cur, curL], { sfx: 'tick' });
-  const exec = tag(L, '第二次执行 · n 将读到 1', C.upd, 100, 610, { fs: 22 });
+  const exec = tag(L, '第二次执行 · n 将读到 1', C.upd, 100, window.TALK ? 496 : 610, { fs: 22 });
   show(t8 + 0.3, exec);
   const hl1 = low.hl(2, 2, C.upd);
   tl.set(hl1, { opacity: 0 }, t0);
@@ -126,34 +126,37 @@ fun Counter(composer: Composer, changed: Int) {
   tl.set(hit, { left: TX + 400, top: T.G_Counter.y - 34 }, t0);
   pop(tHit, hit, { sfx: 'ding', g: 0.45 });
   tl.fromTo(s0, { boxShadow: `inset 0 0 0 1.5px ${C.edge}` }, { boxShadow: `inset 0 0 0 3px ${C.nw}`, duration: 0.25, ...IR }, tHit);
-  const same2 = tag(L, '还是原来那个 S0', C.keep, 100, 660, { fs: 22 });
+  const same2 = tag(L, '还是原来那个 S0', C.keep, window.TALK ? 410 : 100, window.TALK ? 496 : 660, { fs: 22 });
   show(kw('r09', '原来那个'), same2);
   // talk only: bottom-left abbreviation legend (r04..r07 are skipped, so explain RC / S0 / → X right on the slide)
   if (window.TALK) {
     const chipS = (bg, bd, fg) =>
-      `display:inline-flex;align-items:center;justify-content:center;font:600 14px/1 var(--mono);padding:4px 8px;border-radius:7px;background:${bg};border:1.5px solid ${bd};color:${fg};flex:none`;
-    const cKeep = chipS('rgba(13,148,136,.07)', 'rgba(13,148,136,.45)', 'var(--keep)');
-    const cScope = chipS('rgba(124,58,237,.06)', 'rgba(124,58,237,.35)', 'var(--a2)');
-    const cNode = chipS('rgba(13,148,136,.06)', 'rgba(13,148,136,.38)', 'var(--keep)');
-    const nodes = [['→ C', 'Column'], ['→ P', '卡片 CounterTile'], ['→ T', '卡片文字'], ['→ E', '偶数分支文字'], ['→ I', '+1 按钮'], ['→ IT', '按钮文字']]
-      .map(([k, v]) => `<div style="display:flex;align-items:center;gap:8px"><span style="${cNode};min-width:50px">${k}</span><span style="font-size:15px;color:var(--ink2);white-space:nowrap">${v}</span></div>`)
+      `display:inline-flex;align-items:center;justify-content:center;font:600 17px/1 var(--mono);padding:6px 11px;border-radius:8px;background:${bg};border:1.5px solid ${bd};color:${fg};flex:none`;
+    const cKeep = chipS('rgba(13,148,136,.08)', 'rgba(13,148,136,.45)', 'var(--keep)');
+    const cScope = chipS('rgba(124,58,237,.07)', 'rgba(124,58,237,.38)', 'var(--a2)');
+    const cNode = chipS('rgba(13,148,136,.07)', 'rgba(13,148,136,.38)', 'var(--keep)');
+    const nodes = [
+      ['→ C', '外层 Column'], ['→ P', '卡片 CounterTile'],
+      ['→ T', '卡片文字 ("Even 0")'], ['→ E', '偶数分支文字'],
+      ['→ I', '+1 按钮 Box'], ['→ IT', '按钮文字 ("+1")'],
+    ].map(([k, v]) => `<div style="display:flex;align-items:center;gap:12px"><span style="${cNode};min-width:62px">${k}</span><span style="font-size:19px;color:var(--ink2);white-space:nowrap">${v}</span></div>`)
       .join('');
-    const abbr = div(L, '', 100, 748,
-      `<div style="display:flex;align-items:center;gap:24px;padding-bottom:12px;border-bottom:1px solid var(--line)">` +
-        `<div style="display:flex;align-items:center;gap:8px"><span style="${cScope}">RC</span><span style="font-size:16px;color:var(--ink)">Counter 重组作用域</span></div>` +
-        `<div style="display:flex;align-items:center;gap:8px"><span style="${cKeep}">S0</span><span style="font-size:16px;color:var(--ink)"><code>count</code> 状态对象</span></div>` +
+    const abbr = div(L, '', 100, 628,
+      `<div style="display:flex;align-items:center;gap:32px;padding-bottom:16px;border-bottom:1px solid var(--line)">` +
+        `<div style="display:flex;align-items:center;gap:10px"><span style="${cScope}">RC</span><span style="font-size:20px;color:var(--ink)">Counter 重组作用域</span></div>` +
+        `<div style="display:flex;align-items:center;gap:10px"><span style="${cKeep}">S0</span><span style="font-size:20px;color:var(--ink)"><code>count</code> 状态对象</span></div>` +
       `</div>` +
-      `<div style="font-size:13px;font-weight:600;color:var(--ink3);letter-spacing:.06em;margin:11px 0 9px">LAYOUTNODE 节点引用</div>` +
-      `<div style="display:grid;grid-template-columns:180px 240px 1fr;gap:10px 14px">${nodes}</div>`,
+      `<div style="font-size:15px;font-weight:600;color:var(--ink3);letter-spacing:.06em;margin:15px 0 13px">LAYOUTNODE 节点引用</div>` +
+      `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px 24px">${nodes}</div>`,
       688);
     Object.assign(abbr.style, {
       position: 'absolute',
       opacity: '0',
-      padding: '16px 20px',
-      borderRadius: '14px',
-      background: 'rgba(255,255,255,.78)',
+      padding: '22px 26px',
+      borderRadius: '16px',
+      background: 'rgba(255,255,255,.82)',
       border: '1px solid var(--line)',
-      boxShadow: '0 4px 18px rgba(28,37,54,.05)',
+      boxShadow: '0 6px 22px rgba(28,37,54,.06)',
       fontFamily: 'var(--sans)',
       boxSizing: 'border-box',
     });
