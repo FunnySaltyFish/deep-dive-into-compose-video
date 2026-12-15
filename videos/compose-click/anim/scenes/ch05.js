@@ -196,13 +196,11 @@ fun Counter(composer: Composer, changed: Int) {
   // ---- r12: position = identity ----
   const t12 = vs('r12');
   hide(t12 - 0.1, [hit, hit2, exec, same2, nv, hl1, curL, cur]);
-  tl.to([low.el], { opacity: 0.2, duration: 0.4 }, t12);
+  if (!window.TALK) tl.to([low.el], { opacity: 0.2, duration: 0.4 }, t12);
   const pos = div(L, 'stmt', 0, 0, '代码的<em>位置</em>，就是身份');
   pos.style.width = '900px'; pos.style.left = '100px'; pos.style.top = '520px'; pos.style.textAlign = 'left';
-  show(kw('r12', '代码的位置'), pos, { sfx: 'ding', g: 0.5 });
   // ripple of row index tags
   const idx = rows.map((r, i) => { const e = tag(L, `#${i}`, C.ink2, TX - 64, T[r.id].y + 8, { fs: 16 }); e.classList.add('m'); return e; });
-  show(kw('r12', '调用位置'), idx, { st: 0.05, dy: 0, d: 0.3 });
   // which rows are recompose scopes: inline calls and branches are groups too, but belong to Counter
   const scopeOf = { G_Column: 'inline · 属于 Counter', G_Reuse: 'inline · 属于 Counter', G_Even: '分支 · 属于 Counter' };
   const marks = rows.map((r) => {
@@ -213,12 +211,18 @@ fun Counter(composer: Composer, changed: Int) {
     gsap.set(e, { xPercent: -100 });
     return e;
   });
-  const tScope = kw('r12', '一种身份');
-  show(tScope, marks, { st: 0.06, dx: -10, dy: 0, d: 0.3, sfx: 'tick', g: 0.3 });
   const legend = div(L, 'lbl', TX - 160, TY + rows.length * T._rh + 14,
     '每一行都是 group；带 <b style="color:var(--keep)">RC</b> 的才是能单独重组、能被跳过的作用域（共 6 个）');
   legend.style.fontSize = '19px';
-  show(tScope + 0.5, legend, { dy: 0 });
+  if (window.TALK) {
+    tl.fromTo([pos, ...idx, ...marks, legend], { opacity: 0 }, { opacity: 1, duration: 0.18, ...IR }, t12 - 0.12);
+  } else {
+    show(kw('r12', '代码的位置'), pos, { sfx: 'ding', g: 0.5 });
+    show(kw('r12', '调用位置'), idx, { st: 0.05, dy: 0, d: 0.3 });
+    const tScope = kw('r12', '一种身份');
+    show(tScope, marks, { st: 0.06, dx: -10, dy: 0, d: 0.3, sfx: 'tick', g: 0.3 });
+    show(tScope + 0.5, legend, { dy: 0 });
+  }
 
   hide(t1 - 0.5, [...L.children]);
 });
