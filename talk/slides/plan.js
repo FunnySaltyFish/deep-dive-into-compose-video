@@ -35,8 +35,8 @@ window.TALK = {
       'm_three', 'm_bad', 'm_composed', 'm_eq', 'm_live', 'm_bench'] },
     { num: '06', name: '旅程 · 布局与绘制', rail: '布局绘制', min: 1.5, items: [
       'g_layer'] },
-    { num: '07', name: '读取位置', rail: '读取位置', star: true, min: 2.5, items: [
-      ['z08', 'z09'], 'z10', 'r_code', 'r_live', 'r_table'] },
+    { num: '07', name: '读取位置', rail: '读取位置', star: true, min: 2.2, items: [
+      'z08', 'r_code', 'r_live', 'r_table'] },
     { name: '收尾', rail: '收尾', min: 1.6, items: [['z01', 'z06'], 'z_list', 'z_thanks'] },
   ],
 

@@ -56,25 +56,57 @@ val count = remember { mutableIntStateOf(0) }
 // 外面不读 count
 Modifier.graphicsLayer {
     alpha = if (count.intValue % 2 == 0) 1f else 0.65f
-}`, { x: 160, y: 200, w: 1000, fs: 26, title: '变体 · 只在 graphicsLayer 里读' });
-  show(t8 + 0.2, code.el, { dx: -30, dy: 0, sfx: 'whoosh', g: 0.4 });
+}`, { x: 160, y: window.TALK ? 185 : 200, w: 1000, fs: 26, title: '变体 · 只在 graphicsLayer 里读' });
   const hR = code.hl(4, 4, C.upd);
-  fade(kw('z08', '读取'), hR, 1, 0.3);
   const phases = [['重组', C.a2], ['测量', C.a3], ['放置', C.a3], ['图层属性', C.upd], ['绘制', C.a1]].map(([t, c], i) =>
-    blk(L, t, 1260 + (i % 2) * 280, 200 + Math.floor(i / 2) * 130, c, { fs: 28, w: 250 }));
-  show(vs('z09'), phases, { st: 0.08, dy: 10 });
-  const tObs = kw('z09', '观察范围');
-  const obsT = tag(L, 'layer 参数的 snapshot 读观察', C.upd, 160, 560, { fs: 24 });
-  show(tObs, obsT, { sfx: 'tick' });
-  tl.fromTo(phases[3], { boxShadow: 'inset 0 0 0 2.5px var(--c)' }, { boxShadow: `inset 0 0 0 4px ${C.upd}, 0 0 30px rgba(251,191,36,.35)`, duration: 0.3, ...IR }, kw('z09', '更新图层属性'));
-  const tSkip = kw('z09', '跳过');
-  tl.to([phases[0], phases[1], phases[2], phases[4]], { opacity: 0.25, duration: 0.4 }, tSkip);
+    blk(L, t, 1260 + (i % 2) * 280, (window.TALK ? 185 : 200) + Math.floor(i / 2) * 130, c, { fs: 28, w: 250 }));
+  const obsT = tag(L, 'layer 参数的 snapshot 读观察', C.upd, 160, window.TALK ? 520 : 560, { fs: 24 });
   const skips = [0, 1, 2].map((i) => { const p = phases[i]; const x = div(L, 'qmark', p.cx, p.cy, '✗'); x.style.fontSize = '44px'; x.style.color = C.gone; return x; });
-  skips.forEach((x, i) => pop(tSkip + i * 0.1, x, { sfx: i ? false : 'remove' }));
+  const talkZ10 = [];
+  if (window.TALK) {
+    const tIn = t8 + 0.08;
+    const pills = [['组合', C.a2], ['布局', C.a3], ['图层', C.upd], ['绘制', C.a1]]
+      .map(([lb, col]) => `<span style="display:inline-flex;align-items:center;font:700 22px var(--sans);color:${col};background:color-mix(in srgb, ${col} 9%, #fff);border:1.5px solid color-mix(in srgb, ${col} 45%, transparent);padding:6px 22px;border-radius:11px">${lb}</span>`)
+      .join('');
+    const prin = div(L, '', 160, 650,
+      `<div style="display:flex;align-items:center;justify-content:space-between;gap:28px">` +
+        `<div>` +
+          `<div style="font:800 36px/1.3 var(--sans);color:var(--ink)">读取发生在<em style="font-style:normal;color:var(--keep)">哪个阶段</em>，就决定了哪个阶段要重新工作</div>` +
+          `<div style="font:500 21px/1.55 var(--sans);color:var(--ink2);margin-top:14px">` +
+            `<b>常见误区</b>：<code>Column</code> / <code>Row</code> / <code>Box</code> 都是 <b>inline</b> 函数，不是重组作用域；想缩小范围，得拆独立 Composable 或推迟到 lambda 里读` +
+          `</div>` +
+        `</div>` +
+        `<div style="display:flex;gap:12px;flex:none">${pills}</div>` +
+      `</div>`,
+      1630);
+    Object.assign(prin.style, {
+      position: 'absolute',
+      opacity: '0',
+      padding: '28px 34px',
+      borderRadius: '20px',
+      background: 'var(--paper)',
+      boxShadow: 'var(--shadow), inset 0 0 0 2px rgba(13,148,136,.38)',
+      boxSizing: 'border-box',
+    });
+    talkZ10.push(prin);
+    tl.fromTo([code.el, hR, obsT, phases[3], ...skips, prin], { opacity: 0 }, { opacity: 1, duration: 0.18, ...IR }, tIn);
+    tl.fromTo([phases[0], phases[1], phases[2], phases[4]], { opacity: 0 }, { opacity: 0.25, duration: 0.18, ...IR }, tIn);
+    tl.set(phases[3], { boxShadow: `inset 0 0 0 4px ${C.upd}, 0 0 30px rgba(251,191,36,.35)` }, tIn);
+  } else {
+    show(t8 + 0.2, code.el, { dx: -30, dy: 0, sfx: 'whoosh', g: 0.4 });
+    fade(kw('z08', '读取'), hR, 1, 0.3);
+    show(vs('z09'), phases, { st: 0.08, dy: 10 });
+    const tObs = kw('z09', '观察范围');
+    show(tObs, obsT, { sfx: 'tick' });
+    tl.fromTo(phases[3], { boxShadow: 'inset 0 0 0 2.5px var(--c)' }, { boxShadow: `inset 0 0 0 4px ${C.upd}, 0 0 30px rgba(251,191,36,.35)`, duration: 0.3, ...IR }, kw('z09', '更新图层属性'));
+    const tSkip = kw('z09', '跳过');
+    tl.to([phases[0], phases[1], phases[2], phases[4]], { opacity: 0.25, duration: 0.4 }, tSkip);
+    skips.forEach((x, i) => pop(tSkip + i * 0.1, x, { sfx: i ? false : 'remove' }));
+  }
 
   // ---- z10: the principle ----
   const t10 = vs('z10') - 0.2;
-  hide(t10, [code.el, hR, obsT, ...phases, ...skips]);
+  hide(t10, [code.el, hR, obsT, ...phases, ...skips, ...talkZ10]);
   const st = div(L, 'stmt', 0, 380, '读取发生在<em>哪个阶段</em><small>就决定了哪个阶段要重新工作</small>');
   show(kw('z10', '读取发生'), st, { sfx: 'ding', g: 0.6 });
   const lanes = [['组合', C.a2], ['布局', C.a3], ['图层', C.upd], ['绘制', C.a1]].map(([t, c], i) =>

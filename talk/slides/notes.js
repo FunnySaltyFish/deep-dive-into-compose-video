@@ -79,8 +79,7 @@ window.TALK_NOTES = {
   g_layer: '一页总览，对照左侧 CounterTile 代码讲清三步：① 布局测量与放置（按钮跳过组合照样下移）；② graphicsLayer 对应 RenderNode，只改属性不用重录显示列表；③ 边框/文字变化重录显示列表 → RenderThread → GPU 上屏（代码返回 ≠ 像素上屏），自然铺垫下一节「读取位置」。',
 
   // 07 ★ 读取位置
-  z08: '如果只在 graphicsLayer 的 lambda 里读 count：读取登记在图层阶段，只更新图层，重组和测量都跳过。',
-  z10: '核心一句话：读取发生在哪个阶段，哪个阶段就重新工作。补充：Column / Row / Box 是 inline，不能缩小重组范围。',
+  z08: '只在 graphicsLayer 的 lambda 里读 count：读取登记在图层阶段，重组和测量都跳过。核心原则：读取发生在哪个阶段，哪个阶段就重新工作（Column / Row / Box 是 inline，不是重组作用域）。',
   r_code: '先看代码：左边在 Screen 函数体里读 progress 再传值；右边只传 lambda，在 Bar 的 drawBehind 里（绘制阶段）才读。',
   r_live: '跑起来：左边 Screen 每帧重组，右边 ×1；真机 3 秒 183 次对 1 次。',
   r_table: '速查表：内容 / 结构在函数体读；位置 / 尺寸用 offset、layout 的 lambda；颜色 / 透明度 / 变换用 drawBehind、graphicsLayer 的 lambda。',
@@ -226,8 +225,6 @@ window.TALK_SCRIPT = {
   // 07 ★ 读取位置
   z08: [
     '刚才那句话可以再往前推一步：如果 count 只在 graphicsLayer 的 lambda 里读，会怎样？那这次读取就登记在图层阶段，count 一变，只更新图层，重组、测量全部跳过。',
-  ],
-  z10: [
     '说白了：状态自己不知道该触发什么，读取发生在哪个阶段，哪个阶段就重新工作。',
     '顺带澄清一个常见误会：Column、Row、Box 都是 inline 函数，不是重组作用域。在它们的大括号里读状态，登记的还是外面那个函数。想缩小重组范围，得把读取放进一个独立的 Composable，或者推迟到 lambda 里。',
   ],
