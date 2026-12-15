@@ -87,35 +87,40 @@ if (old != 1) {
 
   // ---- s05: why records & snapshots ----
   // one object, a chain of records; each snapshot picks the record it is allowed to see
-  const t5 = vs('s05');
-  hide(t5 - 0.1, [snap, rd, rdT, cmp, rwCode.el]);
-  const box5 = div(L, 'panel', 1040, 570, '<div class="ph">示意 · 一个对象，一串记录</div>', 760, 370);
-  show(t5 + 0.1, box5, { op: 1 });
-  const vA = blk(L, 'StateRecord<small>snapshotId 3 · value = 0</small>', 1070, 630, C.a1, { cls: 'm', fs: 22, w: 310 });
-  const vB = blk(L, 'StateRecord<small>snapshotId 5 · value = 1</small>', 1460, 630, C.a1, { cls: 'm', fs: 22, w: 310 });
-  const nx = path(ov, `M${vA.bx + vA.bw + 6},${vA.cy} L${vB.bx - 10},${vB.cy}`, C.a1, { arrow: true });
-  const nxT = div(L, 'lbl m', 1392, vA.cy + 6, 'next');
-  const sA = tag(L, '快照 A（写入前开启）', C.a2, 1070, 800, { fs: 20 });
-  const sB = tag(L, '全局快照（已写入）', C.a3, 1460, 800, { fs: 20 });
-  const pA = path(ov, `M${vA.cx},796 L${vA.cx},${vA.by + vA.bh + 10}`, C.a2, { arrow: true });
-  const pB = path(ov, `M${vB.cx},796 L${vB.cx},${vB.by + vB.bh + 10}`, C.a3, { arrow: true });
-  const tDiff = kw('s05', '隔离');
-  show(tDiff - 0.6, vA, { sfx: 'tick' });
-  drawIn(tDiff - 0.4, nx, 0.3); show(tDiff - 0.3, nxT);
-  show(tDiff - 0.2, vB);
-  show(tDiff, [sA, sB], { st: 0.2 });
-  drawIn(tDiff + 0.2, pA, 0.35); drawIn(tDiff + 0.4, pB, 0.35);
-  const db = tag(L, '≈ 数据库的多版本（MVCC）：读时按快照挑版本', C.ink2, 1070, 852, { fs: 20 });
-  show(kw('s05', '数据库'), db, { sfx: 'tick' });
-  const note5 = div(L, 'lbl', 1072, 900, '注：只有旧快照还开着、仍需要旧值时，才会保留旧记录；否则写入直接覆盖原来那条。');
-  note5.style.fontSize = '17px';
-  show(kw('s05', '数据库') + 0.3, note5);
+  // talk mode skips s05, so keep s04's rwCode/snap/cmp visible until s06 dims the whole screen together
+  if (!window.TALK) {
+    const t5 = vs('s05');
+    hide(t5 - 0.1, [snap, rd, rdT, cmp, rwCode.el]);
+    const box5 = div(L, 'panel', 1040, 570, '<div class="ph">示意 · 一个对象，一串记录</div>', 760, 370);
+    show(t5 + 0.1, box5, { op: 1 });
+    const vA = blk(L, 'StateRecord<small>snapshotId 3 · value = 0</small>', 1070, 630, C.a1, { cls: 'm', fs: 22, w: 310 });
+    const vB = blk(L, 'StateRecord<small>snapshotId 5 · value = 1</small>', 1460, 630, C.a1, { cls: 'm', fs: 22, w: 310 });
+    const nx = path(ov, `M${vA.bx + vA.bw + 6},${vA.cy} L${vB.bx - 10},${vB.cy}`, C.a1, { arrow: true });
+    const nxT = div(L, 'lbl m', 1392, vA.cy + 6, 'next');
+    const sA = tag(L, '快照 A（写入前开启）', C.a2, 1070, 800, { fs: 20 });
+    const sB = tag(L, '全局快照（已写入）', C.a3, 1460, 800, { fs: 20 });
+    const pA = path(ov, `M${vA.cx},796 L${vA.cx},${vA.by + vA.bh + 10}`, C.a2, { arrow: true });
+    const pB = path(ov, `M${vB.cx},796 L${vB.cx},${vB.by + vB.bh + 10}`, C.a3, { arrow: true });
+    const tDiff = kw('s05', '隔离');
+    show(tDiff - 0.6, vA, { sfx: 'tick' });
+    drawIn(tDiff - 0.4, nx, 0.3); show(tDiff - 0.3, nxT);
+    show(tDiff - 0.2, vB);
+    show(tDiff, [sA, sB], { st: 0.2 });
+    drawIn(tDiff + 0.2, pA, 0.35); drawIn(tDiff + 0.4, pB, 0.35);
+    const db = tag(L, '≈ 数据库的多版本（MVCC）：读时按快照挑版本', C.ink2, 1070, 852, { fs: 20 });
+    show(kw('s05', '数据库'), db, { sfx: 'tick' });
+    const note5 = div(L, 'lbl', 1072, 900, '注：只有旧快照还开着、仍需要旧值时，才会保留旧记录；否则写入直接覆盖原来那条。');
+    note5.style.fontSize = '17px';
+    show(kw('s05', '数据库') + 0.3, note5);
+    const t6 = vs('s06');
+    const all5 = [box5, vA, vB, nx, nxT, sA, sB, pA, pB, db, note5];
+    hide(t6 - 0.1, all5);
+  }
 
   // ---- s06: nothing re-executed yet ----
-  const t6 = vs('s06');
-  const all5 = [box5, vA, vB, nx, nxT, sA, sB, pA, pB, db, note5];
-  hide(t6 - 0.1, all5);
-  const dimSet = [code.el, obj, rec, val, valLbl, link, cap, capT];
+  const dimSet = window.TALK
+    ? [code.el, obj, rec, val, valLbl, link, cap, capT, snap, rd, rdT, cmp, rwCode.el]
+    : [code.el, obj, rec, val, valLbl, link, cap, capT];
   fade(kw('s06', '可是'), dimSet, 0.18);
   const P = makePhone(L).place(760, 150, 0.85);
   P.setEven(t0);
@@ -128,7 +133,9 @@ if (old != 1) {
   // ---- s07: the state doesn't know its readers ----
   // open the object up: it holds the record chain, and no list of readers
   const t7 = vs('s07');
-  hide(t7 - 0.1, [P.el, olT, notRun, code.el, cap, capT]);
+  hide(t7 - 0.1, window.TALK
+    ? [P.el, olT, notRun, code.el, cap, capT, snap, rd, rdT, cmp, rwCode.el]
+    : [P.el, olT, notRun, code.el, cap, capT]);
   fade(t7, [obj, rec, val, valLbl, link], 1);
   const inside = blk(L,
     '<div style="font-size:26px;font-weight:700;margin-bottom:14px">SnapshotMutableIntStateImpl 里有什么？</div>' +
