@@ -1,127 +1,218 @@
-# 点一下 +1，Compose 里到底发生了什么？
+# 探微 Compose：从点下按钮到页面加一，背后发生了什么
 
-一个代码生成的视频仓库，每支视频可以有独立的中英文版本。
+> **Kotlin 2026 中文开发者大会 · 线上专场（40 分钟）** 配套仓库  
+> 包含可交互网页幻灯片（含 4 处 **Compose for Web / Kotlin Wasm** 实时嵌入）、演讲备注与讲稿，以及全部可复现的 KMP 实验代码与真机实测数据。
 
-`compose-click` 从一个计数器按钮出发，基于 **Jetpack Compose 1.12.1** 的默认 GapComposer 实现，解释从点击到屏幕刷新的全过程。中文版约 19 分钟，英文版约 22 分钟。
+- **在线观看幻灯片**：[https://www.funnysaltyfish.fun/kotlin2026/](https://www.funnysaltyfish.fun/kotlin2026/)（建议使用 Chrome / Edge 119+ 以支持 WasmGC；按 `N` 可同步查看每页要点与讲稿）
+- **延伸阅读（LinkBuffer 源码解析）**：[什么？Compose 把 GapBuffer 换成了 LinkBuffer？](https://juejin.cn/post/7612599599946383395)
+- **分支说明**：当前 `talk/kotlin-2026` 分支聚焦本次大会演讲的幻灯片与实验 Demo；原 19 分钟中英文动画视频的配音与渲染工具链请查看 [`main`](https://github.com/FunnySaltyFish/deep-dive-into-compose-video/tree/main) 分支。
 
-| 章节 | 内容 |
+---
+
+## 演讲讲什么？
+
+从最简单的计数器按钮出发，沿着「点一下 `+1`」的十几毫秒走完 Jetpack Compose 全链路，并在路上最容易踩坑的 **3 个关键节点**停下来深挖源码、现场演示、对照真机数据，最终落回日常开发能直接照做的 6 条建议。
+
+| 章节 | 核心内容 | 亮点 / 演示 |
+| --- | --- | --- |
+| **开场** | 计数器示例、版本说明、全场路线图 | **LIVE**：幻灯片内直接运行真 Compose 计数器 |
+| **01 旅程 · 从点击到重组** | `AndroidComposeView`、`ClickableNode`、快照写入与读观察、`Recomposer` 调度、编译器改写、`SlotTable` 对照与分支替换 | 复用自制动画逐格拆解组合与位置身份 |
+| **02 ★ 跳过判定与稳定性** | Stability 三类、Strong Skipping、`$dirty` / `shouldExecute`、`List`（Unknown）运行时 `0b1000` 判定、原地修改陷阱、跨模块 `model` 导致列表全量重组实战 | **小测验 + LIVE 双开对照**（关闭 vs 默认 Strong Skipping）+ 真机录屏与数据 |
+| **03 旅程 · SlotTable 与应用** | `groups`/`slots` 扁平数组、GapBuffer 搬运代价、LinkBuffer 对比、`ChangeList` 与 `Applier` | 600 行反转真机数据 + 源码解析文章二维码 |
+| **04 旅程 · Modifier** | `Modifier.Element` 与 `Modifier.Node` 链、`materialize`、`NodeChain` 比较与复用 | 回扣开头 `ClickableNode` |
+| **05 ★ 自己写 Modifier** | 普通扩展函数 vs `composed { }`、`ComposedModifier` 欠条与缺失 `equals` 问题、`Modifier.Node` 替代方案 | **LIVE 现场对照**（`composed` 工厂 ×12 vs `Node` 零重组）+ 200 行真机数据 |
+| **06 旅程 · 布局与绘制** | 对照 `CounterTile` 代码一页串讲：布局测量放置 → `RenderNode` 图层属性 → 重录显示列表与 GPU 上屏 | 铺垫下一节「读取位置」 |
+| **07 ★ 读取位置** | 读在函数体 vs 读在 `drawBehind` / `graphicsLayer` lambda、`inline` 容器为何挡不住重组、阶段速查表 | **LIVE 进度条对照**（真机 3 秒 183 次 vs 1 次） |
+| **收尾** | 全链路回顾、明天就能用上的 **6 条实践清单**、仓库二维码与 Q&A | 实用排查与编码 Checklist |
+
+---
+
+## 快速运行幻灯片
+
+> **重要**：幻灯片会从仓库根目录加载 `videos/compose-click/` 中的共享动画与脚本，**必须以仓库根目录作为静态服务根目录**，不能直接双击 `talk/slides/index.html`。
+
+### 方式一：零构建直接预览（30 秒启动）
+
+不需要安装依赖，用 Node.js 18+ 或 Python 3 任选其一即可启动：
+
+```bash
+# 推荐：零依赖 Node 服务（同时支持普通放映与 ?review 备注/留言）
+node talk/slides/server/review.mjs --static .
+# 打开 http://127.0.0.1:4174/talk/slides/
+
+# 或使用 Python 内置静态服务器
+python3 -m http.server 4173
+# 打开 http://127.0.0.1:4173/talk/slides/
+```
+
+> 方式一可以流畅观看全部 66 页动画、代码高亮、真机录屏与讲稿；但 4 处 `LIVE` 嵌入需要经过方式二编译 Kotlin/Wasm 产物后才会加载。
+
+### 方式二：完整运行（含 4 处 Compose for Web 实时嵌入）
+
+环境要求：**JDK 21**、**Node.js 18+**、支持 WasmGC 的现代浏览器（**Chrome / Edge 119+**）。
+
+**macOS / Linux：**
+
+```bash
+cd talk/slides
+npm run labs        # 首次编译 :web 与 :webClassic（Kotlin/Wasm），产物复制到 talk/slides/labs/
+npm run review      # 启动本地服务，打开 http://127.0.0.1:4174/talk/slides/
+```
+
+**Windows（PowerShell）：**
+
+```powershell
+# 1. 编译 Compose for Web 嵌入模块（如遇工具链锁冲突可加 "-Dorg.gradle.java.home=$env:JAVA_HOME"）
+Set-Location talk\demo
+.\gradlew.bat :web:wasmJsBrowserDistribution :webClassic:wasmJsBrowserDistribution
+
+# 2. 复制产物到 talk/slides/labs/
+Set-Location ..\..
+if (Test-Path talk\slides\labs) { Remove-Item talk\slides\labs -Recurse -Force }
+New-Item -ItemType Directory -Path talk\slides\labs -Force | Out-Null
+Copy-Item talk\demo\web\build\dist\wasmJs\productionExecutable talk\slides\labs\strong -Recurse
+Copy-Item talk\demo\webClassic\build\dist\wasmJs\productionExecutable talk\slides\labs\classic -Recurse
+
+# 3. 启动本地服务
+node talk/slides/server/review.mjs --static .
+# 浏览器打开 http://127.0.0.1:4174/talk/slides/
+```
+
+### 幻灯片操作快捷键
+
+| 按键 | 说明 |
 | --- | --- |
-| 开场 | 计数器、UI 树、节点保留与替换 |
-| 点击 | AndroidComposeView、命中测试、ClickableNode 三轮派发 |
-| 状态 | mutableIntStateOf、快照写入、读写观察 |
-| 调度 | Recomposer、作用域失效、等待下一帧 |
-| 重组 | 编译器改写、remember、调用位置 |
-| SlotTable | groups、slots、gap buffer |
-| 比较 | ReusableContent、分支替换、跳过 |
-| 应用 | ChangeList、Applier、LayoutNode 树 |
-| Modifier | CombinedModifier、遍历顺序、NodeChain 比较与复用 |
-| 布局与绘制 | 约束、测量、放置、图层、RenderNode |
-| 回顾与彩蛋 | 全链路、延迟读取、LinkBuffer |
+| `→` / `空格` / `PageDown` | 下一步（动画播放中再按一次直接跳到当前步结尾） |
+| `←` / `PageUp` | 回到上一步结尾状态 |
+| `N` | 开关**备注视图**（在下方查看本页要点与完整讲稿，或点左下角「备注」） |
+| `P` | 打开**演讲者视图**（双屏同步：讲稿、下一步提示、计时与快慢提醒） |
+| `O` | 打开**大纲**，快速跳转到任意章节 |
+| `F` / `B` / `R` | 全屏 · 黑场 · 计时归零 |
+| `+` / `-` | 调整动画播放速度 |
 
-> 动画是基于源码推演的教学示意，细节以官方源码为准。
+---
 
-## 目录与复用
+## 运行与复现 KMP 实验 Demo（`talk/demo`）
+
+`talk/demo` 是一个 Kotlin Multiplatform 工程，包含演讲中全部 5 个交互实验（`SkipLab`、`ReadLab`、`CaseLab`、`SlotLab`、`ModLab`）。详见 [talk/demo/README.md](talk/demo/README.md)。
+
+### 1. 桌面端直接体验（最省事，无需手机）
+
+```bash
+cd talk/demo
+./gradlew :desktopApp:run       # Windows 请使用 .\gradlew.bat :desktopApp:run
+```
+
+### 2. Android 真机运行与自动采集数据
+
+```bash
+cd talk/demo
+./gradlew :androidApp:assembleDebug :androidApp:assembleRelease :androidApp:assembleLinkRelease
+adb install -r androidApp/build/outputs/apk/release/androidApp-release.apk
+
+# 自动运行指定实验并输出日志到 logcat（tag: ComposeTalk）
+adb logcat -c
+adb shell am start -S -n com.fish.cmpdemo/.MainActivity --es lab skip --ez auto true   # 可选：skip | read | case | slot | mod
+adb logcat -d -s ComposeTalk:I
+```
+
+### 3. 切换编译器参数与查看稳定性报告
+
+| 参数 / 变体 | 用途 |
+| --- | --- |
+| `-PstrongSkipping=false` | 关闭 Strong Skipping 做对照（Kotlin 2.4 中 Gradle DSL 对应开关已是 ERROR 级弃用） |
+| `-PstabilityConfig=true` | 启用 [stability_config.conf](talk/demo/stability_config.conf)，将纯 Kotlin `model` 模块标为稳定 |
+| `assembleLinkRelease` | 构建开启 LinkBuffer（通过 R8 `-assumevalues`）的对比包（包名 `com.fish.cmpdemo.link`） |
+| `shared/build/compose-reports/` | 编译器稳定性报告输出目录（切换参数后建议附带 `--rerun-tasks --no-build-cache`） |
+
+---
+
+## 实验环境与核心真机数据
+
+- **工具链版本**：Kotlin `2.4.21`（含 Compose 编译器插件）· Compose `1.13.0`（Android 端强制解析至 `androidx 1.13.0`）· Compose Multiplatform `1.12.2`（Web / Desktop）· AGP `9.1.1` · Gradle `9.5.1`
+- **测试设备**：Redmi K30 Ultra · Android 12 · 60 Hz（帧耗时取自 `FrameMetrics`，其中“动画阶段”为 `ANIMATION_DURATION`，对应 Choreographer 的重组与应用阶段）
+
+<details>
+<summary><strong>点击展开全部实测数据表（与幻灯片一致）</strong></summary>
+
+### 1. 跳过判定矩阵（点 3 次 `+1`，各函数体执行次数；`1` = 仅首次组合）
+
+| # | 调用 | 关闭 Strong Skipping | 默认（开启） |
+| --- | --- | ---: | ---: |
+| ① | `Badge(StableStyle(…))` | 1 | 1 |
+| ② | `Badge(UnstableStyle(…))` | 4 | 4 |
+| ③ | `Badge(kept)` | 4 | 1 |
+| ④ | `Tags(listOf(…))` | 1 | 1 |
+| ⑤ | `Tags(all.filter { … })` | 1 | 1 |
+| ⑥ | `Button({ count++ })` | 1 | 1 |
+| ⑦ | `Log({ history.add(…) })` | 4 | 1 |
+| ⑧ | `Badge(style)`（原地修改 `var`） | 4 | **1（显示旧值！）** |
+
+### 2. 实战案例：数据层模块导致列表全量重组（240 次刷新，单位 ms）
+
+| 构建与修法 | 重组行数 / 次 | 帧中位数 | 帧 p90 | 动画阶段中位数 |
+| --- | ---: | ---: | ---: | ---: |
+| debug · 直接传 `Message` | 9.0 | 23.14 | 42.72 | 6.92 |
+| debug · UI 模型 | 0.3 | 12.61 | 15.80 | 3.90 |
+| release + R8 · 直接传 `Message` | 9.0 | 12.07 | 14.45 | 3.63 |
+| release + R8 · UI 模型 | **0.3** | **10.88** | **11.63** | **2.14** |
+| release + R8 · 稳定性配置文件 | **0.3** | 11.48 | 13.16 | 2.73 |
+
+### 3. SlotTable：600 行带 `key` 列表结构操作（release + R8，动画阶段中位数 / 整帧中位数，单位 ms）
+
+| 操作 | GapBuffer | LinkBuffer |
+| --- | --- | --- |
+| 反转 | 112.3（248.7） | **7.8（40.3）** |
+| 删前 100 / 加回 | 82.2（176.5） | **9.9（83.4）** |
+| 末尾移到开头 | 4.45（45.9） | **3.11（40.4）** |
+| 只改文字（对照） | 17.2（115.9） | 23.2（116.2） |
+
+### 4. 自定义 Modifier（200 行，父组件每帧重组，release + R8，两轮动画阶段中位数，单位 ms）
+
+| 写法 | 每帧重组行数 | 行本可跳过 | 每行都要重组 |
+| --- | ---: | --- | --- |
+| 不带 key 的 `composed { }` | 200 | 5.04 / 3.87 | 5.38 / 4.48 |
+| 带 key 的 `composed("highlight", color) { }` | 0 | 2.47 / 1.85 | 4.65 / 4.49 |
+| `Modifier.Node`（`data class` Element） | **0** | **2.17 / 1.80** | **4.36 / 4.22** |
+
+### 5. 读取位置（无限进度条，3 秒内 `Screen` 重组次数）
+
+- 在函数体中读取：`183` 次
+- 推迟到 `drawBehind { }` 中读取：**`1` 次**
+
+> 以上数据为单机单次实测，旨在说明数量级差异与相对趋势，请勿作为绝对基准引用。
+
+</details>
+
+---
+
+## 目录结构
 
 ```text
-tools/                           所有视频共用的制作工具
-studio/                          共用配音工作台
+talk/
+  abstract.md                 演讲摘要与受众说明
+  README.md                   演讲内部说明与详细实验记录
+  slides/                     交互式幻灯片（GSAP，无需前端构建）
+    index.html                幻灯片入口
+    plan.js                   章节编排、页面顺序与深挖讲稿
+    notes.js                  每页要点（备注视图）与视频片段讲稿
+    boot.js / engine.js       时间轴合成、分步播放、演讲者视图与快捷键
+    scenes/                   深挖与定制场景（open / skip / link / node / mod / draw / read / end）
+    media/                    录屏素材与二维码 SVG
+    server/                   零依赖 Node 静态与评审留言服务
+  demo/                       KMP 实验工程（model / shared / androidApp / desktopApp / web / webClassic）
 videos/
   compose-click/
-    video.json                   视频信息
-    anim/                        本视频共享的动画逻辑、组件和样式
-    ref/                         源码参考文档、Counter.kt
-    locales/
-      zh-CN/
-        script.json              中文旁白、字幕、章节标题、配音设置
-        labels.json              中文画面标签
-        cover/                   中文封面及导出脚本
-      en-US/
-        script.json              英文旁白、字幕、章节标题、配音设置
-        labels.json              英文画面标签
-        strings.json             完整英文短句与 HTML 标签的翻译
-build/
-  compose-click/
-    zh-CN/                       中文生成产物
-    en-US/                       英文生成产物
+    anim/                     复用的核心源码动画场景与组件
+    locales/zh-CN/            共享中文动画脚本
+    ref/                      Compose 1.12.1 源码全链路参考笔记与 Counter.kt
 ```
 
-**中英文文案分别维护。** 两版保留一致的 cue ID 与章节结构，便于对照和共享动画；每版可以独立调整表达、读法、语气和停顿。字幕来自对应语言的脚本，不在运行时翻译。
-
-动画、代码示例、音乐、音效逻辑共用。`tools/prepare.py` 根据语言资源生成对应的动画页面，完整英文短句优先于片段翻译。共享动画中的中文标签也是语言资源的查找键；英文生成页面会替换显示文字，保留代码中的 API 名称。
-
-英文脚本的 `segments` 表示动画用的语义分段，连接后必须等于 `text`。字幕可以进一步按单词长度切分，但不会改变动画引用的分段编号。`anchors` 把共享动画的关键词映射到英文旁白里的实际短语。修改英文文案时，要同时检查分段与关键词；只修改发音可以使用 `tts` 字段。
-
-新视频放入 `videos/<video-id>/`，准备本视频的 `anim/`、`video.json` 和语言资源即可。工具使用 `--video`、`--lang` 选择目标；默认是 `compose-click`、`zh-CN`。配音缓存、录音历史、时间线、截图、混音和视频产物都按视频和语言隔离。
-
-## 安装
-
-需要 Python 3.11+、Node.js、ffmpeg 和一个 [MiMo API Key](https://platform.xiaomimimo.com)。
-
-```powershell
-npm install
-pip install -r requirements.txt
-playwright install chromium
-Copy-Item .env.example .env
-```
-
-在 `.env` 填入 `MIMO_API_KEY`。Chromium 不可用时，渲染会尝试本机 Edge。
-
-## 生成视频
-
-以英文版为例：
-
-```powershell
-python tools/tts.py --video compose-click --lang en-US
-python tools/timing.py --video compose-click --lang en-US
-python tools/review.py --video compose-click --lang en-US
-python tools/render_all.py --video compose-click --lang en-US --w 960 --jobs 12
-```
-
-输出为 `build/compose-click/en-US/preview_960.mp4`，包含英文画面、旁白、字幕、音乐和音效。将 `--lang` 改成 `zh-CN` 即可生成中文版。正式导出可以指定：
-
-```powershell
-python tools/render_all.py --lang en-US --w 1920 --jobs 12 --out build/compose-click/en-US/final_1080.mp4
-```
-
-`--jobs` 控制并行浏览器数量；`--fps` 默认 30。配音按内容、音色、风格和录音版本缓存，未修改的句子不重复合成。
-
-`timing.py` 根据真实音频中的停顿排时间线，同时生成独立字幕 `captions.srt` 和可预览的 `anim/index.html`。关键词定位仍是基于字幕字符位置的估计，并非逐词强制对齐；Preview 用于检查术语发音、字幕切换和动作节奏。
-
-英文配音使用 **MiMo v2.5 TTS · 白桦 · Friendly**：温暖、有交流感，节奏轻快，语调小幅变化，重音克制。英文朗读规范化把驼峰名称拆成词、代码的点读作 dot、小数点读作 point；特殊名称和尺寸可用 `tts` 明确读法。
-
-## 检查画面
-
-```powershell
-python tools/render.py --lang en-US --stills 120,742:810:4 --w 1920
-python tools/sheet.py --lang en-US 742 810
-python tools/review.py --lang en-US
-```
-
-截图位于对应语言的 `stills/`，拼图为 `sheet.png`。`review.py` 检查每句的三个时间点，生成 `review/report.json` 和每章三帧的 `review/chapters.jpg`。检查包括初始化错误、残留中文和文字超出画布；画面内部的重叠仍需查看截图。
-
-运行任意静态服务器后，可以打开 `build/compose-click/en-US/anim/index.html?play&t=60` 预览无声动画。页面支持 `window.seek(t)` 确定地定位任意一帧，配音工作台提供有声预览。
-
-## 配音工作台
-
-```powershell
-python tools/studio.py --video compose-click --lang en-US
-```
-
-打开 `http://127.0.0.1:8765/studio/`，边看动画边听英文配音。可以逐句试听、重新生成、调整字幕、朗读文本、语气和句后停顿，也可以从历史版本切回旧录音。编辑中文版时使用 `--lang zh-CN`。
-
-修改会写回所选语言的 `script.json`，并重新对齐时间线。英文字幕需要同时修改分段，每行一段，保持原有段数与顺序，合起来与字幕一致。动画引用的关键词也需要保留。快捷键：空格播放/暂停，↑↓ 切换句子，Enter 试听本句，R 重新生成。
-
-**替换音频：** 选中一句，先保存文案，再选择 WAV、MP3 或 M4A 并点击“导入并使用”。文件最大 50 MB，录音不超过 5 分钟。导入的录音会转为单声道 24 kHz WAV，保存在对应语言的 `audio/`，脚本的 `audio` 字段指向它；旧录音保留在历史版本中。只改停顿或分段会继续使用导入录音，修改字幕、朗读文本、语气或点击“重新生成”则使用新合成配音。导入音频应读出本句字幕，字幕时间仍按音频停顿估计。
-
-工作台修改后，需重新导出 Preview 才会更新 MP4。`build/` 不纳入 Git，录音及历史请单独备份；脚本中引用的导入音频也需要一起保留。
-
-服务仅监听 `127.0.0.1`。页面导出使用当前视频和语言的独立产物目录。
-
-工作台的音频导入、录音切换和字幕分段校验可通过 `python -m unittest discover -s tests -v` 验证，测试不会请求配音服务。
+---
 
 ## 许可证
 
-- 代码，包括动画、工具、工作台和封面脚本：[MIT](LICENSE)。
-- 视频、文案、参考文档、画面翻译和封面图片：[CC BY-NC 4.0](LICENSE-CONTENT)，允许署名转载和改编，不得商用。
+- 代码（幻灯片引擎、动画、工具与实验 Demo）：[MIT](LICENSE)
+- 演讲文案、参考文档与画面素材：[CC BY-NC 4.0](LICENSE-CONTENT)（允许署名转载与改编，不得商用）
 
 参考文档引用的 Jetpack Compose 源码版权归 The Android Open Source Project 所有，采用 Apache License 2.0。
