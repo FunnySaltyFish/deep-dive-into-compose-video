@@ -12,7 +12,7 @@ window.TALK_NOTES = {
   c06: '贯穿全场的示例代码：Counter 用 remember 保存 count，Column 里有卡片、分支文字和 +1 按钮。',
   c09: '心智模型：屏幕上的每个方块都是 LayoutNode，按父子关系组成 UI 树。',
   c11: '再点一次，看 UI 树的变化：分支被替换，卡片节点被复用、只改了内容。引出问题：Compose 怎么决定留哪些、换哪些。',
-  p01: '整个 Compose 界面只有一个 View（AndroidComposeView）；事件转成指针事件后，沿 LayoutNode 树做命中测试。',
+  p01: '整个 Compose 界面只有一个 View（AndroidComposeView）；命中测试后按 PointerEventPass 三轮派发：Initial（父→子拦截）→ Main（子→父主力处理）→ Final（父→子收尾）。',
   p07: '真正处理点击的是 clickable 留在节点上的 ClickableNode。后面讲 Modifier.Node 时会再提到它。',
   p10: '点击最终调用的就是我们传入的 increment。',
   s01: 'increment 只做一件事：count.intValue += 1。它捕获的是状态对象，不是当时读到的数字。',
@@ -117,7 +117,7 @@ window.TALK_SCRIPT = {
   ],
   p01: [
     '手指碰到屏幕，系统把触摸事件交给窗口里的 View。这里有个可能有点反直觉的事实：整个 Compose 界面只有一个 View，叫 AndroidComposeView。按钮、卡片、文字，统统不是 View。',
-    '它把事件转成 Compose 自己的指针事件，拿着坐标沿着 LayoutNode 树往下找，看手指落在了谁身上。',
+    '它把事件转成 Compose 自己的指针事件，沿 LayoutNode 树命中按钮后，按三轮派发：先 Initial 从父到子给父容器拦截机会，再 Main 从子到父主力处理，最后 Final 从父到子收尾观察。',
   ],
   p07: [
     '找到了，是按钮。那真正处理点击的是谁？是 clickable 修饰符在节点上留下的一个对象，叫 ClickableNode。这个名字先记住，后面讲自己写 Modifier 的时候，它还会出场。',

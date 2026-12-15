@@ -46,8 +46,108 @@ H.scene('ch02', (L, { t0, t1, body }) => {
     show(tNot + i * 0.22 + 0.1, tg, { dy: 0 });
     return tg;
   });
+  // talk only: show Compose's 3-pass pointer dispatch (Initial ↓ / Main ↑ / Final ↓) in the empty bottom-right space
+  const p02TalkExtras = [];
+  if (window.TALK) {
+    const tPass = tNot + 0.85;
+    const passCard = div(L, '', 760, 412,
+      `<div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid var(--line)">` +
+        `<span style="font:700 22px var(--sans);color:var(--ink)">Compose 指针事件 · 三轮派发</span>` +
+        `<span style="font:600 15px var(--mono);color:var(--ink2);background:rgba(28,37,54,.06);padding:4px 12px;border-radius:8px">PointerEventPass</span>` +
+      `</div>`,
+      1030, 505);
+    Object.assign(passCard.style, {
+      position: 'absolute',
+      opacity: '0',
+      padding: '20px 26px',
+      borderRadius: '20px',
+      background: 'rgba(255,255,255,.86)',
+      border: '1px solid var(--line)',
+      boxShadow: 'var(--shadow)',
+      boxSizing: 'border-box',
+    });
+    show(tPass, passCard, { dy: 12 });
+    p02TalkExtras.push(passCard);
+
+    // Left hierarchy column inside the card: Column -> Box -> ClickableNode
+    const treeX = 796, treeW = 248;
+    const tSpecs = [
+      ['Column', '父容器', 518, C.col, false],
+      ['Box', '按钮节点', 632, C.a3, false],
+      ['ClickableNode', '点击目标', 746, C.upd, true],
+    ];
+    const tNodes = tSpecs.map(([nm, sub, y, col, solid], i) => {
+      const b = div(L, '', treeX, y,
+        `<b style="display:block;font:700 20px var(--mono);color:${solid ? '#fff' : col}">${nm}</b>` +
+        `<small style="display:block;font:500 14px var(--sans);color:${solid ? 'rgba(255,255,255,.88)' : 'var(--ink2)'};margin-top:2px">${sub}</small>`,
+        treeW, 64);
+      Object.assign(b.style, {
+        position: 'absolute',
+        opacity: '0',
+        padding: '10px 16px',
+        borderRadius: '13px',
+        background: solid ? col : 'var(--paper)',
+        boxShadow: solid ? '0 8px 20px rgba(217,119,6,.24)' : `inset 0 0 0 1.8px ${col}`,
+        boxSizing: 'border-box',
+      });
+      show(tPass + 0.12 + i * 0.08, b, { dx: -10, dy: 0 });
+      return b;
+    });
+    const passOv = overlay(L);
+    p02TalkExtras.push(passOv);
+    const tLinks = [[584, 630], [698, 744]].map(([y1, y2]) => {
+      const p = path(passOv, `M${treeX + treeW / 2},${y1} L${treeX + treeW / 2},${y2}`, C.dim, { w: 2.5 });
+      drawIn(tPass + 0.25, p, 0.25);
+      return p;
+    });
+    p02TalkExtras.push(...tNodes, ...tLinks);
+
+    // Right 3 passes: Initial (parent->child ↓), Main (child->parent ↑), Final (parent->child ↓)
+    const passes = [
+      { x: 1192, down: true, col: C.a1, name: '① Initial', dir: '父 → 子', desc: '父级优先拦截<br>如滚动容器预消费', hi: false },
+      { x: 1424, down: false, col: C.upd, name: '② Main ★', dir: '子 → 父', desc: '主力处理 · 向上冒泡<br>ClickableNode 在此消费', hi: true },
+      { x: 1656, down: true, col: C.a2, name: '③ Final', dir: '父 → 子', desc: '最终收尾观察<br>确认已消费 / 复位状态', hi: false },
+    ];
+    passes.forEach((ps, i) => {
+      const at = tPass + 0.45 + i * 0.55;
+      const colW = 212;
+      if (ps.hi) {
+        const bg = div(L, '', ps.x - colW / 2, 496, '', colW, 396);
+        Object.assign(bg.style, {
+          position: 'absolute',
+          opacity: '0',
+          borderRadius: '16px',
+          background: 'rgba(217,119,6,.07)',
+          boxShadow: 'inset 0 0 0 1.5px rgba(217,119,6,.32)',
+        });
+        L.insertBefore(bg, passOv);
+        show(at - 0.05, bg, { dy: 0 });
+        p02TalkExtras.push(bg);
+      }
+      const hdr = div(L, '', ps.x - colW / 2, 506,
+        `<b style="display:block;font:700 20px var(--mono);color:${ps.col}">${ps.name}</b>` +
+        `<span style="display:block;font:600 15px var(--sans);color:var(--ink2);margin-top:3px">${ps.dir}</span>`,
+        colW);
+      Object.assign(hdr.style, { position: 'absolute', opacity: '0', textAlign: 'center' });
+      const yTop = 576, yBot = 774;
+      const arr = path(passOv, ps.down ? `M${ps.x},${yTop} L${ps.x},${yBot}` : `M${ps.x},${yBot} L${ps.x},${yTop}`, ps.col, { w: 4.5, arrow: true });
+      const cap = div(L, '', ps.x - colW / 2, 798, ps.desc, colW);
+      Object.assign(cap.style, {
+        position: 'absolute',
+        opacity: '0',
+        textAlign: 'center',
+        font: '500 15px/1.55 var(--sans)',
+        color: ps.hi ? 'var(--ink)' : 'var(--ink2)',
+      });
+      show(at, hdr, { dy: 6 });
+      drawIn(at + 0.08, arr, 0.42);
+      travel(at + 0.14, arr, 0.55, ps.col, { sfx: 'swoosh', g: 0.25 });
+      show(at + 0.25, cap, { dy: 6 });
+      p02TalkExtras.push(hdr, arr, cap);
+    });
+  }
   const tEndP2 = ve('p02') + 0.3;
-  hide(tEndP2, [olT, olE, olI, ...nv, one]);
+  hide(tEndP2, [olT, olE, olI, ...nv, one, ...p02TalkExtras]);
   fade(tEndP2, big, 0.35);
 
   // ---- p03: MotionEvent -> PointerInputEvent -> processor ----

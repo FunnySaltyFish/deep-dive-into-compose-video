@@ -11,7 +11,7 @@ window.TALK = {
   // video stretches play a little faster than the original narration; the presenter speaks over them
   videoRate: 1.3,
   // extra seconds after a video cue's narration, for visuals the talk adds on top of the video scene
-  extend: { t09: 5, r03: 1.8 },
+  extend: { p02: 2.2, t09: 5, r03: 1.8 },
   // hide ch07 chapter card and renumber subsequent video chapter cards for the talk (without modifying script.json)
   chapterCards: { ch07: false, ch08: '07', ch09: '08', ch12: '09' },
 
