@@ -78,9 +78,7 @@ window.TALK_NOTES = {
   m_take: '本段落地：组合现有修饰符用扩展函数；需要状态用 Modifier.Node；老 composed 先加 key 再迁移。',
 
   // 06 旅程 · 布局与绘制
-  g_layer: '先一句带过布局：分支多一行，Column 放置时把按钮下移（组合跳过 ≠ 位置不动）。再讲图层结构：OwnedLayer ⊃ GraphicsLayer ⊃ RenderNode。RenderNode = 属性 + 显示列表；只改 alpha / scale 时不用重新录制。',
-  g_rec: '这次内容也变了：沿节点链重新录制（BorderNode drawContent → TextNode drawParagraph @ 20 → BorderNode 描边），录进显示列表，还不是像素。',
-  g_out: 'RenderNode → RenderThread → GPU 合成 → 屏幕；代码返回 ≠ 像素上屏。屏幕出现 Odd 1，一次点击走完。',
+  g_layer: '一页总览，对照左侧 CounterTile 代码讲清三步：① 布局测量与放置（按钮跳过组合照样下移）；② graphicsLayer 对应 RenderNode，只改属性不用重录显示列表；③ 边框/文字变化重录显示列表 → RenderThread → GPU 上屏（代码返回 ≠ 像素上屏），自然铺垫下一节「读取位置」。',
 
   // 07 ★ 读取位置
   z08: '如果只在 graphicsLayer 的 lambda 里读 count：读取登记在图层阶段，只更新图层，重组和测量都跳过。',

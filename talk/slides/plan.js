@@ -33,8 +33,8 @@ window.TALK = {
       ['o01', 'o03'], 'o04', 'n_two', 'n_mat', ['o05', 'o06'], ['o07', 'o10']] },
     { num: '05', name: '自己写 Modifier：composed 还是 Modifier.Node', rail: '写 Modifier', star: true, min: 3.3, items: [
       'm_three', 'm_bad', 'm_composed', 'm_eq', 'm_live', 'm_bench'] },
-    { num: '06', name: '旅程 · 布局与绘制', rail: '布局绘制', min: 2.2, items: [
-      'g_layer', 'g_rec', 'g_out'] },
+    { num: '06', name: '旅程 · 布局与绘制', rail: '布局绘制', min: 1.5, items: [
+      'g_layer'] },
     { num: '07', name: '读取位置', rail: '读取位置', star: true, min: 2.5, items: [
       ['z08', 'z09'], 'z10', 'r_code', 'r_live', 'r_table'] },
     { name: '收尾', rail: '收尾', min: 1.6, items: [['z01', 'z06'], 'z_list', 'z_thanks'] },
@@ -89,9 +89,7 @@ window.TALK = {
     // ================= 深挖三：读取位置 =================
     // ================= 主线 布局与绘制：画出来（一页，三步） =================
     { id: 'kG', chapter: '', name: '', hold: 0.01, talk: true },
-    { id: 'g_layer', dur: 11, text: '先补一句布局：卡片尺寸没变，只是分支多了一行，Column 在放置阶段把按钮往下挪；按钮的组合被跳过了，位置照样更新。跳过组合，不等于原地不动。好，最后一步，画出来。卡片带着 graphicsLayer，所以它有一个自己的图层：外面是 OwnedLayer，里面是 Compose 的 GraphicsLayer，在 Android 10 以上，最里面就是系统的 RenderNode。RenderNode 里存着两样东西：一组属性，和一份录好的绘制指令。透明度、缩放这些属于属性，直接改在 RenderNode 上。如果这一帧只改了属性，绘制代码一行都不用重新跑，渲染系统合成的时候自己就处理了。' },
-    { id: 'g_rec', dur: 9, text: '可这一次不止属性：边框换了，内边距变了，文字也变了，所以图层的内容得重新录一遍。录制的时候，沿着节点链，把每个绘制节点执行一次：BorderNode 先让里面的内容画出来，TextNode 在偏移 20 的位置画出排好版的段落，最后 BorderNode 再描一圈边。注意，这些指令此刻还不是像素，只是被录进了一份显示列表。' },
-    { id: 'g_out', dur: 8, text: '主线程的活到这里就干完了。剩下的交给渲染线程：它把 RenderNode 交给 GPU 合成，再提交到屏幕。顺便提醒一句：代码返回、GPU 画完、像素真正上屏，不是同一个时刻，量性能的时候别把它们混在一起。到这里，屏幕上终于出现了 Odd 1。一次点击，走完了。' },
+    { id: 'g_layer', dur: 6.5, text: '最后一步，把卡片摆好并画到屏幕上，对照左边的代码，大致分三件事。第一，布局：根据 width、height、padding 做测量和放置；分支多了一行，Column 顺手把按钮往下挪——注意，按钮虽然跳过了组合，位置照样更新。第二，图层：graphicsLayer 对应底层的 RenderNode，里面存着属性和显示列表；如果只改 alpha、scale 这些属性，绘制代码一行不用重跑。第三，绘制与上屏：这次边框和文字也变了，所以沿节点链重录一份显示列表，主线程交棒给 RenderThread 和 GPU 合成上屏。顺便提一句，代码返回、GPU 画完、像素上屏不是同一时刻，测性能别混在一起。到这里，屏幕上出现了 Odd 1，一次点击全程走完。' },
     { id: 'kD', chapter: '3', name: '读取位置：读在哪里，哪里重来', hold: 2.4, talk: true },
     { id: 'r_code', dur: 7, text: '放到真实场景里看。一个无限循环的进度条，两种写法只差一个地方。左边，在 Screen 的函数体里把 progress 读出来，再当参数传给 Bar：读取登记在 Screen 上，进度每帧都变，Screen 就每帧重组一次。右边，Screen 里不读，只往下传一个 lambda；真正读的地方，在 Bar 的 drawBehind 里，也就是绘制阶段。lambda 实例不变，Bar 可以跳过，每帧只需要重画。' },
     { id: 'r_live', dur: 8, text: '跑起来看。左边的数字一直在涨，那是 Screen 的重组次数；右边停在 1。真机上 3 秒，183 次对 1 次。一个天天加班，一个只干必要的活。' },
