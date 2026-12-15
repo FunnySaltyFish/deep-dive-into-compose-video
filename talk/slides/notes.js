@@ -69,10 +69,8 @@ window.TALK_NOTES = {
   o07: '同类型更新参数、不同类型才新建；五个节点只新建了一个。规则：能比较，才能复用。',
 
   // 05 ★ 自己写 Modifier
-  m_three: '三种写法先出 ① 普通扩展函数和 ② composed（之后每按一次 → 出一拍）。',
-  m_bad: '② composed 标上“不再推荐”。',
-  m_new: '③ Modifier.Node（主线里刚见过）作为替代出场，标“推荐”。',
-  m_why: '标题换成问题：composed 用了好多年，为什么不推荐了？回扣 materialize 的红色分支。',
+  m_three: '放大对比两种常见写法与示例代码：① 普通扩展函数（不读状态，纯组合现有修饰符）；② composed（过去用来读/记状态，如早期 clickable 读手势/按压状态）。',
+  m_bad: '② composed 标上“官方已不再推荐”，标题切为问题“composed 用了好多年，为什么不推荐了？”，直接回扣 materialize 红色分支进入拆解。',
   m_composed: '问题一：composed 往链上放的是“欠条”ComposedModifier，materialize 在组合里跑工厂兑换；宿主每次重组都再跑一遍。',
   m_eq: '问题二：不带 key 的 ComposedModifier 没有 equals，每次都是新对象 → 传给子组件永远跳不过；带 key 的按 key 比较。',
   m_live: '先看右边关键代码（父组件读 count；Tile 只收一个 Modifier；composed vs data class Element），再现场点三次：composed 版子组件每次都重组（工厂跑 12 次），Node 版一次都不重组。',

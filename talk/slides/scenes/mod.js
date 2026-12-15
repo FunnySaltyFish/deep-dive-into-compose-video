@@ -10,32 +10,52 @@ H.scene('kC', (L) => {
 
   // ================= m_three =================
   let t = vs('m_three');
-  const h3 = head('m_three', '自己写 Modifier', '自己写一个 Modifier，有<em>三种写法</em>');
-  const w1 = card(`<h3>① 普通扩展函数</h3><pre class="mini-code">fun Modifier.card() = this
+  const h3 = head('m_three', '自己写 Modifier', '除了刚见过的 Modifier.Node，还有<em>两种常见写法</em>');
+  const preS = 'font-size:20px;line-height:1.65;padding:18px 22px;margin:18px 0 22px;border-radius:14px';
+  const secS = 'border-top:1px solid var(--line);padding-top:18px;margin-top:4px';
+  const kS = 'font-size:15px;font-weight:700;letter-spacing:.08em;color:var(--ink3);margin-bottom:10px';
+  const w1 = card(
+    `<h3 style="font-size:34px">① 普通扩展函数<small>无状态组合</small></h3>` +
+    `<pre class="mini-code" style="${preS}">fun Modifier.cardStyle() = this
     .padding(12.dp)
-    .background(Gray, Shape)</pre><p>只是<b>组合现有修饰符</b>：<br>这就够了，什么都不用加</p><div class="pill good">✓ 够用就别套</div>`, 120, 290, 530, C.a1);
-  const w2 = card(`<h3>② composed { }</h3><pre class="mini-code">fun Modifier.highlight(c: Color) =
-    composed {
-        val x = remember { … }
-        drawBehind { … }
-    }</pre><p>需要状态、动画、CompositionLocal</p><div class="pill bad">✗ 不再推荐</div>`, 695, 290, 530, C.gone);
-  const w3 = card(`<h3>③ Modifier.Node</h3><pre class="mini-code">data class HighlightElement(
-    val color: Color
-) : ModifierNodeElement&lt;HighlightNode&gt;()
-
-class HighlightNode : Modifier.Node(),
-    DrawModifierNode { … }</pre><p>官方推荐 · 主线里刚见过</p><div class="pill good">✓ 推荐</div>`, 1270, 290, 530, C.keep);
+    .background(Gray, RoundedCornerShape(12.dp))
+    .clip(RoundedCornerShape(12.dp))</pre>` +
+    `<div style="${secS}">` +
+      `<div style="${kS}">适用场景</div>` +
+      `<p style="font-size:23px;line-height:1.65"><b>不读状态、无需 remember</b>，只是把现有修饰符串起来复用</p>` +
+      `<p style="font-size:21px;color:var(--ink3);margin-top:8px">例：统一卡片圆角、背景、间距、阴影等纯外观封装</p>` +
+    `</div>` +
+    `<div class="pill good" style="margin-top:auto;align-self:flex-start">✓ 够用就别套，直接用</div>`,
+    120, 270, 800, C.a1);
+  const w2 = card(
+    `<h3 style="font-size:34px">② composed { }<small>有状态工厂（旧写法）</small></h3>` +
+    `<pre class="mini-code" style="${preS}">fun Modifier.pressScale() = composed {
+    val src = remember { MutableInteractionSource() }
+    val pressed by src.collectIsPressedAsState()
+    graphicsLayer { scaleX = if (pressed) 0.96f else 1f }
+}</pre>` +
+    `<div style="${secS}">` +
+      `<div style="${kS}">适用场景（过去）</div>` +
+      `<p style="font-size:23px;line-height:1.65"><b>需要读状态 / 记状态</b>（<code>remember</code>、动画、<code>CompositionLocal</code>）</p>` +
+      `<p style="font-size:21px;color:var(--ink3);margin-top:8px">例：早期 <code>clickable</code> 读取手势、按压、焦点等状态并联动反馈</p>` +
+    `</div>` +
+    `<div class="pill bad" style="margin-top:auto;align-self:flex-start">✗ 官方已不再推荐</div>`,
+    1000, 270, 800, C.gone);
+  [w1, w2].forEach((c) => Object.assign(c.style, {
+    display: 'flex',
+    flexDirection: 'column',
+    minHeight: '640px',
+    padding: '32px 36px',
+    boxSizing: 'border-box',
+  }));
   const bad = w2.querySelector('.pill.bad');
   show(t + 0.4, w1, { dy: 18 });
-  show(t + 1.4, w2, { dy: 18 });
+  show(t + 1.2, w2, { dy: 18 });
   tl.set(bad, { opacity: 0 }, t);
-  // each beat is its own step (→): 不再推荐 · Modifier.Node · the question
+  // m_bad: mark composed as deprecated and pose the question directly
   pop(vs('m_bad') + 0.1, bad, { s: 0.6 });
-  tl.to(w2, { opacity: 0.75, duration: 0.3 }, vs('m_bad') + 0.6);
-  show(vs('m_new') + 0.1, w3, { dy: 18 });
-
-  // m_why: its own step (→): the question, back on the three-ways page
-  swap(vs('m_why') + 0.1, h3.querySelector('h2'), 'composed 用了好多年，<em>为什么不推荐了？</em>', { sfx: false });
+  tl.to(w2, { opacity: 0.78, duration: 0.3 }, vs('m_bad') + 0.5);
+  swap(vs('m_bad') + 0.6, h3.querySelector('h2'), 'composed 用了好多年，<em>为什么不推荐了？</em>', { sfx: false });
 
   // ================= m_composed: an IOU on the chain, cashed in by materialize =================
   t = vs('m_composed') - 0.2;

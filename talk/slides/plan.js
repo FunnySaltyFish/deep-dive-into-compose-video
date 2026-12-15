@@ -31,8 +31,8 @@ window.TALK = {
       ['t01', 't03'], 't09', 'b_rev', 'b_qr', ['a01', 'a03'], 'a04'] },
     { num: '04', name: '旅程 · Modifier', rail: 'Modifier', min: 3.0, items: [
       ['o01', 'o03'], 'o04', 'n_two', 'n_mat', ['o05', 'o06'], ['o07', 'o10']] },
-    { num: '05', name: '自己写 Modifier：composed 还是 Modifier.Node', rail: '写 Modifier', star: true, min: 3.5, items: [
-      'm_three', 'm_bad', 'm_new', 'm_why', 'm_composed', 'm_eq', 'm_live', 'm_bench'] },
+    { num: '05', name: '自己写 Modifier：composed 还是 Modifier.Node', rail: '写 Modifier', star: true, min: 3.3, items: [
+      'm_three', 'm_bad', 'm_composed', 'm_eq', 'm_live', 'm_bench'] },
     { num: '06', name: '旅程 · 布局与绘制', rail: '布局绘制', min: 2.2, items: [
       'g_layer', 'g_rec', 'g_out'] },
     { num: '07', name: '读取位置', rail: '读取位置', star: true, min: 2.5, items: [
@@ -76,8 +76,8 @@ window.TALK = {
     { id: 'n_two', dur: 9, text: '这种“描述加节点”的结构，也正是官方现在推荐的自定义 Modifier 写法，叫 Modifier.Node。拿一个画高亮框的修饰符举例。上面是 Element，一份描述。它每次执行都会重新创建，所以必须便宜、必须能比较，用 data class 最省事。它有两个方法：create 造节点，update 改节点。下面是 Node，真正干活的对象，长期挂在 LayoutNode 上，不跟着重组重建；有 onAttach、onDetach，有自己的协程作用域跑动画；颜色变了，只调 invalidateDraw 重画一下，连重组都不惊动。还记得开头的 ClickableNode 吗？foundation 里的 clickable，就是这么写的。' },
     { id: 'n_mat', dur: 9, text: '那这串描述，是在哪儿交给节点链的？答案在 Layout 里。Box、Text 这些，最后都会走到 Layout。它每被组合一次，就先调一次 materialize，把 Modifier 链展开，再通过 SetModifier 交给 LayoutNode，由 NodeChain 拿新旧 Element 一个个比。像刚才这种 Element 写法，materialize 扫一眼：全是 Element，原样返回，什么都不跑。下面这段红色分支是个例外，先留个悬念，第五段再说。顺便记住一句：子组件要是被跳过，Layout 不执行，这一整套都不会发生。好，现在来看 NodeChain 怎么比。' },
     { id: 'kC', chapter: '2', name: '自己写 Modifier：composed 还是 Modifier.Node', hold: 2.4, talk: true },
-    { id: 'm_three', dur: 3, text: '前面路过 Modifier 的时候，我们已经见过 Modifier.Node 了。那我们自己写 Modifier，常见的有三种写法。第一种，只是把现有的修饰符串起来，写个普通的扩展函数就够了。第二种，需要状态、动画、CompositionLocal 的时候，过去大家习惯用 composed。' },
-    { id: 'm_bad', dur: 1.2, text: '不过现在官方的态度很明确：不再推荐。' },
+    { id: 'm_three', dur: 3.5, text: '前面已经见过官方推荐的 Modifier.Node。那除了它，日常自己写 Modifier 还有两种常见写法。左边是普通扩展函数，适合不读状态、只是把现有修饰符串起来复用的场景；右边是 composed，过去只要需要读状态、记状态——比如早期 clickable 读取手势、按压状态，或者需要 remember、动画、CompositionLocal，大家都会这么写。' },
+    { id: 'm_bad', dur: 2, text: '但现在官方对 composed 的态度很明确：不再推荐，统一迁到刚才见过的 Modifier.Node。问题来了：composed 用了好多年，怎么就突然失宠了？还记得 materialize 里那段红色分支吗？' },
     { id: 'm_new', dur: 1.2, text: '那换成什么？第三种，就是刚才见过的 Modifier.Node，Element 加 Node，这是官方现在推荐的写法。' },
     { id: 'm_why', dur: 1, text: '问题来了：composed 用了这么多年，怎么就突然失宠了？还记得 materialize 里那段红色分支吗？' },
     { id: 'm_composed', dur: 7, text: 'composed 往链上放的不是 Element，而是一个 ComposedModifier，相当于一张欠条，里面揣着你的工厂函数。materialize 遇到它，才在组合里把工厂跑一遍，兑换成真正的修饰符。这是问题一：宿主每次重组，这张欠条都要重新兑换一次，工厂再跑一遍，里面的 remember 再查一遍。' },
