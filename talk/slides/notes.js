@@ -80,8 +80,7 @@ window.TALK_NOTES = {
 
   // 07 ★ 读取位置
   z08: '只在 graphicsLayer 的 lambda 里读 count：读取登记在图层阶段，重组和测量都跳过。核心原则：读取发生在哪个阶段，哪个阶段就重新工作（Column / Row / Box 是 inline，不是重组作用域）。',
-  r_code: '先看代码：左边在 Screen 函数体里读 progress 再传值；右边只传 lambda，在 Bar 的 drawBehind 里（绘制阶段）才读。',
-  r_live: '跑起来：左边 Screen 每帧重组，右边 ×1；真机 3 秒 183 次对 1 次。',
+  r_code: '代码与实时演示同屏：左侧 LIVE 进度条对照（每帧重组 vs ×1，真机 3 秒 183 次对 1 次）；右侧两个代码框分别展示在 Screen 函数体读与推迟到 Bar 的 drawBehind 里读，并在各自底部附结论。',
   r_table: '速查表：内容 / 结构在函数体读；位置 / 尺寸用 offset、layout 的 lambda；颜色 / 透明度 / 变换用 drawBehind、graphicsLayer 的 lambda。',
 
   // 收尾

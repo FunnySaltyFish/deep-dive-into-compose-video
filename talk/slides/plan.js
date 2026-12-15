@@ -35,8 +35,8 @@ window.TALK = {
       'm_three', 'm_bad', 'm_composed', 'm_eq', 'm_live', 'm_bench'] },
     { num: '06', name: '旅程 · 布局与绘制', rail: '布局绘制', min: 1.5, items: [
       'g_layer'] },
-    { num: '07', name: '读取位置', rail: '读取位置', star: true, min: 2.2, items: [
-      'z08', 'r_code', 'r_live', 'r_table'] },
+    { num: '07', name: '读取位置', rail: '读取位置', star: true, min: 2.0, items: [
+      'z08', 'r_code', 'r_table'] },
     { name: '收尾', rail: '收尾', min: 1.6, items: [['z01', 'z06'], 'z_list', 'z_thanks'] },
   ],
 
@@ -91,8 +91,7 @@ window.TALK = {
     { id: 'kG', chapter: '', name: '', hold: 0.01, talk: true },
     { id: 'g_layer', dur: 6.5, text: '最后一步，把卡片摆好并画到屏幕上，对照左边的代码，大致分三件事。第一，布局：根据 width、height、padding 做测量和放置；分支多了一行，Column 顺手把按钮往下挪——注意，按钮虽然跳过了组合，位置照样更新。第二，图层：graphicsLayer 对应底层的 RenderNode，里面存着属性和显示列表；如果只改 alpha、scale 这些属性，绘制代码一行不用重跑。第三，绘制与上屏：这次边框和文字也变了，所以沿节点链重录一份显示列表，主线程交棒给 RenderThread 和 GPU 合成上屏。顺便提一句，代码返回、GPU 画完、像素上屏不是同一时刻，测性能别混在一起。到这里，屏幕上出现了 Odd 1，一次点击全程走完。' },
     { id: 'kD', chapter: '3', name: '读取位置：读在哪里，哪里重来', hold: 2.4, talk: true },
-    { id: 'r_code', dur: 7, text: '放到真实场景里看。一个无限循环的进度条，两种写法只差一个地方。左边，在 Screen 的函数体里把 progress 读出来，再当参数传给 Bar：读取登记在 Screen 上，进度每帧都变，Screen 就每帧重组一次。右边，Screen 里不读，只往下传一个 lambda；真正读的地方，在 Bar 的 drawBehind 里，也就是绘制阶段。lambda 实例不变，Bar 可以跳过，每帧只需要重画。' },
-    { id: 'r_live', dur: 8, text: '跑起来看。左边的数字一直在涨，那是 Screen 的重组次数；右边停在 1。真机上 3 秒，183 次对 1 次。一个天天加班，一个只干必要的活。' },
+    { id: 'r_code', dur: 7, text: '放到真实场景里看。一个无限循环的进度条，两种写法只差一个地方。右上角，在 Screen 的函数体里把 progress 读出来，再当参数传给 Bar：读取登记在 Screen 上，进度每帧都变，左边这个数字一直在涨，Screen 每帧都在重组。右下角，Screen 里不读，只往下传一个 lambda；真正读的地方，在 Bar 的 drawBehind 里，也就是绘制阶段。lambda 实例不变，Bar 可以跳过，左边对应这一侧稳稳停在 1。真机上 3 秒，183 次对 1 次。一个天天加班，一个只干必要的活。' },
     { id: 'r_table', dur: 5, text: '总结成一张表：改内容和结构，在函数体里读；改位置和尺寸，用 offset、layout 的 lambda 版本；改颜色、透明度、变换，用 drawBehind、graphicsLayer 的 lambda 版本。一句话：想改什么，就在哪里读。' },
 
     // ================= 收尾 =================
