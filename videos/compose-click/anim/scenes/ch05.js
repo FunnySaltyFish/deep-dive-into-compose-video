@@ -5,7 +5,14 @@ H.scene('ch05', (L, { t0, t1, body }) => {
   const ov = overlay(L);
 
   // ---- r01: the question ----
-  const src = codeBox(L, `
+  const src = codeBox(L, window.TALK ? `
+@Composable
+fun Counter() {
+    val count = remember { mutableIntStateOf(0) }
+    val n = count.intValue
+    val increment = remember(count) { { … } }
+    …
+}` : `
 @Composable
 fun Counter() {
     val count = remember { mutableIntStateOf(0) }
@@ -25,7 +32,17 @@ fun Counter() {
   hide(t2, [same, fresh]);
   const comp = div(L, 'compiler', 960, 360, '<span>Compose 编译器</span>');
   pop(kw('r02', '编译器'), comp, { sfx: 'whoosh', g: 0.5 });
-  const low = codeBox(L, `
+  const low = codeBox(L, window.TALK ? `
+fun Counter(composer: Composer, changed: Int) {
+    composer.startRestartGroup(K_COUNTER)
+    val count = composer.cache { mutableIntStateOf(0) }
+    val n = count.intValue
+    val increment = composer.cache(count) { { … } }
+    …
+    composer.endRestartGroup()?.updateScope { c, _ ->
+        Counter(c, changed or 1)
+    }
+}` : `
 fun Counter(composer: Composer, changed: Int) {
     composer.startRestartGroup(K_COUNTER)
     val count = composer.cache { mutableIntStateOf(0) }
@@ -40,7 +57,7 @@ fun Counter(composer: Composer, changed: Int) {
   drawIn(kw('r02', '改写'), flow, 0.6);
   const hP = low.hl(1, 1, C.upd);
   fade(kw('r02', 'Composer'), hP, 1, 0.3);
-  const hG = [low.hl(2, 2, C.a2), low.hl(6, 6, C.a2)];
+  const hG = [low.hl(2, 2, C.a2), low.hl(window.TALK ? 7 : 6, window.TALK ? 7 : 6, C.a2)];
   const tG = kw('r03', 'startRestartGroup');
   fade(tG, hG, 1, 0.3); sfx(tG, 'tick', 0.4);
   const hC = low.hl(3, 3, C.keep);
@@ -112,7 +129,7 @@ fun Counter(composer: Composer, changed: Int) {
   curL.classList.add('m');
   const tCur = kw('r08', '读取游标');
   pop(tCur, [cur, curL], { sfx: 'tick' });
-  const exec = tag(L, '第二次执行 · n 将读到 1', C.upd, 100, window.TALK ? 496 : 610, { fs: 22 });
+  const exec = tag(L, '第二次执行 · n 将读到 1', C.upd, 100, window.TALK ? 512 : 610, { fs: 22 });
   show(t8 + 0.3, exec);
   const hl1 = low.hl(2, 2, C.upd);
   tl.set(hl1, { opacity: 0 }, t0);
@@ -126,7 +143,7 @@ fun Counter(composer: Composer, changed: Int) {
   tl.set(hit, { left: TX + 400, top: T.G_Counter.y - 34 }, t0);
   pop(tHit, hit, { sfx: 'ding', g: 0.45 });
   tl.fromTo(s0, { boxShadow: `inset 0 0 0 1.5px ${C.edge}` }, { boxShadow: `inset 0 0 0 3px ${C.nw}`, duration: 0.25, ...IR }, tHit);
-  const same2 = tag(L, '还是原来那个 S0', C.keep, window.TALK ? 410 : 100, window.TALK ? 496 : 660, { fs: 22 });
+  const same2 = tag(L, '还是原来那个 S0', C.keep, window.TALK ? 410 : 100, window.TALK ? 512 : 660, { fs: 22 });
   show(kw('r09', '原来那个'), same2);
   // talk only: bottom-left abbreviation legend (r04..r07 are skipped, so explain RC / S0 / → X right on the slide)
   if (window.TALK) {
