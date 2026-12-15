@@ -42,12 +42,32 @@ Column {
   show(kw('m02', '同一个位置'), rule, { sfx: 'ding', g: 0.45 });
   pop(kw('m02', '对照旧表'), cur, { sfx: 'tick' });
 
-  // talk only: recall the opening question (it was asked ~20 pages earlier)
+  // talk only: recall the opening question and connect "same position + same key" to list keys
   const talkExtras = [];
   if (window.TALK) {
     const recall = blk(L, '还记得开头的问题吗？<br>再点一次：卡片节点<b>留下</b>，分支节点<b>换掉</b> —— 凭什么？', 90, 640, C.upd, { fs: 26 });
     show(kw('m01', '最初的问题'), recall, { dy: 12 });
-    talkExtras.push(recall);
+    const keyTip = div(L, '', 860, 692,
+      `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--line)">` +
+        `<b style="font:700 22px var(--sans);color:var(--ink)">为什么列表要给稳定的 key？</b>` +
+        `<code style="font:600 16px var(--mono);color:var(--keep);background:rgba(13,148,136,.08);padding:4px 12px;border-radius:8px">items(list, key = { it.id })</code>` +
+      `</div>` +
+      `<div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;font:500 19px/1.5 var(--sans);color:var(--ink2)">` +
+        `<div><b style="color:var(--gone);font-family:var(--mono);margin-right:8px">✗</b><b>不给 key（按下标认人）</b>：头部插入或排序后整排下标错位 → <code>remember</code> 状态串台、节点重做</div>` +
+        `<div><b style="color:var(--keep);font-family:var(--mono);margin-right:8px">✓</b><b>给稳定 key（业务 ID）</b>：认出<b>“同一个东西换了位置”</b> → 保留状态与节点，只挪动位置</div>` +
+      `</div>`,
+      960);
+    Object.assign(keyTip.style, {
+      position: 'absolute',
+      opacity: '0',
+      padding: '18px 24px',
+      borderRadius: '18px',
+      background: 'rgba(255,255,255,.88)',
+      boxShadow: 'var(--shadow), inset 0 0 0 1.8px rgba(13,148,136,.35)',
+      boxSizing: 'border-box',
+    });
+    show(kw('m02', '同一个位置') + 0.55, keyTip, { dy: 12 });
+    talkExtras.push(recall, keyTip);
   }
 
   // ---- m03..m06: ReusableContent ----
