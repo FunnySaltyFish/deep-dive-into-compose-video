@@ -65,18 +65,18 @@ Modifier.graphicsLayer {
   const talkZ10 = [];
   if (window.TALK) {
     const tIn = t8 + 0.08;
-    const pills = [['组合', C.a2], ['布局', C.a3], ['图层', C.upd], ['绘制', C.a1]]
-      .map(([lb, col]) => `<span style="display:inline-flex;align-items:center;font:700 22px var(--sans);color:${col};background:color-mix(in srgb, ${col} 9%, #fff);border:1.5px solid color-mix(in srgb, ${col} 45%, transparent);padding:6px 22px;border-radius:11px">${lb}</span>`)
+    const pills = [['组合', C.a2], ['布局（测量 / 放置）', C.a3], ['绘制', C.a1]]
+      .map(([lb, col]) => `<span style="display:inline-flex;align-items:center;font:700 20px var(--sans);color:${col};background:color-mix(in srgb, ${col} 9%, #fff);border:1.5px solid color-mix(in srgb, ${col} 45%, transparent);padding:7px 18px;border-radius:11px;white-space:nowrap">${lb}</span>`)
       .join('');
     const prin = div(L, '', 160, 650,
       `<div style="display:flex;align-items:center;justify-content:space-between;gap:28px">` +
-        `<div>` +
-          `<div style="font:800 36px/1.3 var(--sans);color:var(--ink)">读取发生在<em style="font-style:normal;color:var(--keep)">哪个阶段</em>，就决定了哪个阶段要重新工作</div>` +
-          `<div style="font:500 21px/1.55 var(--sans);color:var(--ink2);margin-top:14px">` +
+        `<div style="flex:1;min-width:0">` +
+          `<div style="font:800 34px/1.3 var(--sans);color:var(--ink)">读取发生在<em style="font-style:normal;color:var(--keep)">哪个阶段</em>，就决定了哪个阶段要重新工作</div>` +
+          `<div style="font:500 20px/1.55 var(--sans);color:var(--ink2);margin-top:14px">` +
             `<b>常见误区</b>：<code>Column</code> / <code>Row</code> / <code>Box</code> 都是 <b>inline</b> 函数，不是重组作用域；想缩小范围，得拆独立 Composable 或推迟到 lambda 里读` +
           `</div>` +
         `</div>` +
-        `<div style="display:flex;gap:12px;flex:none">${pills}</div>` +
+        `<div style="display:flex;gap:10px;flex:none">${pills}</div>` +
       `</div>`,
       1630);
     Object.assign(prin.style, {

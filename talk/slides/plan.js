@@ -12,8 +12,8 @@ window.TALK = {
   videoRate: 1.3,
   // extra seconds after a video cue's narration, for visuals the talk adds on top of the video scene
   extend: { p02: 2.2, d09: 1.5, t09: 5, r03: 1.8 },
-  // hide ch07 chapter card and renumber subsequent video chapter cards for the talk (without modifying script.json)
-  chapterCards: { ch07: false, ch08: '07', ch09: '08', ch12: '09' },
+  // hide ch07 & kD chapter cards and renumber subsequent video chapter cards for the talk (without modifying script.json)
+  chapterCards: { ch07: false, ch08: '07', ch09: '08', ch12: '09', kD: false },
 
   sections: [
     { name: '开场', min: 1.8, hud: false, items: ['o_cover', 'o_live', 'o_map'] },
