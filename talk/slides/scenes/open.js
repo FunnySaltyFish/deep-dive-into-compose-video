@@ -52,20 +52,22 @@ H.scene('k0', (L) => {
   marks.forEach((m, i) => show(tap + 0.5 + i * 0.35, m, { dx: 20, dy: 0 }));
 
   // ---------- map ----------
-  // Page 3 (c04..c05) sits between o_live and o_map, so hide o_live cleanly before o_map.start
-  // to avoid flashing o_live's phone when jumping back from c05 to o_map.
+  // hide o_live cleanly before o_map.start
   tl.set([phone, liveTag, liveNote, ...marks], { opacity: 0 }, vs('o_map') - 0.25);
   const t3 = vs('o_map') - 0.2;
-  H.heading(L, t3 + 0.1, '今天的路线', '沿着一次点击走完全程，<em>停下来挖三处</em>');
+  const mapEls = [];
+  mapEls.push(H.heading(L, t3 + 0.1, '今天的路线', '沿着一次点击走完全程，<em>停下来挖三处</em>'));
   const ST = ['点击', '状态', '调度', '重组', 'SlotTable', '应用', 'Modifier', '布局', '绘制'];
   const X0 = 170, GX = 197, Y = 470;
   const line = path(ov, `M${X0 - 40},${Y} L${X0 + GX * 8 + 40},${Y}`, C.edge2, { w: 6 });
   drawIn(t3 + 0.5, line, 1.2, 'power2.inOut');
+  mapEls.push(line);
   const stations = ST.map((s, i) => {
     const d = div(L, 'mapst', X0 + i * GX, Y, `<i></i><span>${s}</span>`);
     pop(t3 + 0.6 + i * 0.12, d, { s: 0.4, sfx: false });
     return d;
   });
+  mapEls.push(...stations);
   // [station, name, desc, card x, card y] — two rows so the drop lines never cross a card
   const DIG = [[3, '跳过判定', '稳定性 · Strong Skipping · 实战排查', 430, 760],
     [6, '写 Modifier', 'composed vs Modifier.Node', 1080, 590], [8, '读取位置', '读在哪里，哪里重来', 1510, 760]];
@@ -77,7 +79,110 @@ H.scene('k0', (L) => {
     drawIn(tt, p, 0.3);
     show(tt + 0.15, d, { dy: 12 });
     tl.to(stations[k], { '--c': C.upd, duration: 0.2 }, tt);
+    mapEls.push(p, d);
   });
   const legend = div(L, 'note', 120, 610, '<b>主线</b><br>沿着一次点击走完全程<br><br><b style="color:var(--upd)">深挖 × 3</b><br>停下来看原理和实战<br>每处都落回日常怎么写');
   show(t3 + 4.2, legend, { dy: 10 });
+  mapEls.push(legend);
+
+  // ---------- o_layout: every UI Composable -> Layout -> LayoutNode ----------
+  const t4 = vs('o_layout') - 0.2;
+  hide(t4, mapEls);
+  H.heading(L, vs('o_layout') + 0.05, '从函数到 UI 树', '每个 UI 组件，最底层都会调 <em>Layout → LayoutNode</em>');
+
+  // Left column: the high-level UI composables we just saw in Counter.kt
+  const leftSpecs = [
+    ['Column { … }', '纵向排列子项', C.col],
+    ['CounterTile(…)', '自定义卡片组件', C.a1],
+    ['BasicText("…")', '排版并绘制文本', C.a2],
+    ['Box { … }', '+1 按钮容器', C.a3],
+  ];
+  const leftCards = leftSpecs.map(([nm, desc, col], i) => {
+    const y = 282 + i * 120;
+    const c = div(L, '', 110, y,
+      `<b style="display:block;font:700 22px var(--mono);color:${col}">${nm}</b>` +
+      `<small style="display:block;font:500 16px var(--sans);color:var(--ink2);margin-top:4px">${desc}</small>`,
+      350, 92);
+    Object.assign(c.style, {
+      position: 'absolute',
+      opacity: '0',
+      padding: '16px 22px',
+      borderRadius: '15px',
+      background: 'var(--paper)',
+      boxShadow: `var(--shadow), inset 0 0 0 2px color-mix(in srgb, ${col} 55%, transparent)`,
+      boxSizing: 'border-box',
+    });
+    show(t4 + 0.35 + i * 0.14, c, { dx: -14, dy: 0 });
+    return { el: c, cy: y + 46, col };
+  });
+
+  // Middle column: Layout() -> ReusableComposeNode(factory = LayoutNode.Constructor)
+  const layCode = H.codeBox(L, `
+@Composable inline fun Layout(
+    content: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    measurePolicy: MeasurePolicy,
+) {
+    val materialized = currentComposer.materialize(modifier)
+    ReusableComposeNode<ComposeUiNode, Applier<Any>>(
+        factory = ComposeUiNode.Constructor,   // → ::LayoutNode
+        update = {
+            set(measurePolicy, SetMeasurePolicy)
+            set(materialized, SetModifier)
+        },
+        content = content
+    )
+}`, { x: 545, y: 265, w: 830, fs: 19, title: 'Layout.kt · androidx.compose.ui（简化）', ln: false });
+  show(t4 + 1.1, layCode.el, { dy: 14 });
+  const hFac = layCode.hl(8, 8, C.keep);
+  const hUpd = layCode.hl(10, 11, C.upd);
+  tl.set([hFac, hUpd], { opacity: 0 }, t4);
+  fade(t4 + 2.0, hFac, 1, 0.3);
+  fade(t4 + 2.8, hUpd, 0.9, 0.3);
+
+  // Converging curves from the 4 UI composables into Layout.kt
+  leftCards.forEach((c, i) => {
+    const ty = 420 + i * 52;
+    const p = path(ov, `M468,${c.cy} C506,${c.cy} 504,${ty} 538,${ty}`, c.col, { arrow: true, w: 2.8 });
+    drawIn(t4 + 1.0 + i * 0.1, p, 0.35);
+  });
+
+  // Right column: the concrete LayoutNode instance created by factory
+  const lnCard = div(L, '', 1455, 282,
+    `<div style="padding:16px 22px;background:var(--keep);color:#fff;border-radius:16px 16px 0 0">` +
+      `<b style="display:block;font:800 26px var(--mono)">LayoutNode</b>` +
+      `<small style="display:block;font:500 16px var(--sans);opacity:.9;margin-top:3px">UI 树里的真实节点对象</small>` +
+    `</div>` +
+    `<div style="padding:20px 22px;display:flex;flex-direction:column;gap:14px;font-family:var(--sans)">` +
+      `<div style="padding:12px 14px;border-radius:11px;background:rgba(217,119,6,.07);border:1px solid rgba(217,119,6,.3)">` +
+        `<b style="display:block;font:700 17px var(--mono);color:var(--upd)">measurePolicy</b>` +
+        `<span style="font-size:15px;color:var(--ink2)">决定怎么测量尺寸、摆子项</span>` +
+      `</div>` +
+      `<div style="padding:12px 14px;border-radius:11px;background:rgba(37,99,235,.06);border:1px solid rgba(37,99,235,.28)">` +
+        `<b style="display:block;font:700 17px var(--mono);color:var(--a1)">nodes: NodeChain</b>` +
+        `<span style="font-size:15px;color:var(--ink2)">挂载 Modifier.Node 链</span>` +
+      `</div>` +
+      `<div style="padding:12px 14px;border-radius:11px;background:rgba(13,148,136,.07);border:1px solid rgba(13,148,136,.32)">` +
+        `<b style="display:block;font:700 17px var(--mono);color:var(--keep)">children: List&lt;LayoutNode&gt;</b>` +
+        `<span style="font-size:15px;color:var(--ink2)">挂着子节点，递归连成 UI 树</span>` +
+      `</div>` +
+    `</div>`,
+    355);
+  Object.assign(lnCard.style, {
+    position: 'absolute',
+    opacity: '0',
+    borderRadius: '18px',
+    background: 'var(--paper)',
+    boxShadow: 'var(--shadow-lg), inset 0 0 0 2px rgba(13,148,136,.45)',
+    boxSizing: 'border-box',
+  });
+  const toNode = path(ov, `M1382,${layCode.y(8)} L1446,${layCode.y(8)}`, C.keep, { arrow: true, w: 4 });
+  drawIn(t4 + 2.2, toNode, 0.35);
+  show(t4 + 2.45, lnCard, { dx: 16, dy: 0 });
+
+  // Bottom takeaway bridging straight to c09..c10 (LayoutNode tree)
+  const layFoot = div(L, 'depnote', 110, 838,
+    '<b>1 次 Layout 调用 = 种下 1 个 LayoutNode</b>　·　函数层层嵌套，就递归长出了下一页的 <b>LayoutNode 树</b>（不调 Layout 的 <code>ReusableContent</code> / <code>if</code> 不会产生节点）',
+    1700);
+  show(t4 + 3.4, layFoot, { dy: 8 });
 });

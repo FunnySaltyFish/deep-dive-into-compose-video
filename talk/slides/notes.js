@@ -10,6 +10,7 @@ window.TALK_NOTES = {
 
   // 01 旅程 · 从点击到重组
   c06: '贯穿全场的示例代码：Counter 用 remember 保存 count，Column 里有卡片、分支文字和 +1 按钮。',
+  o_layout: '关键衔接：Column / Box / BasicText / CounterTile 最底层都会调 Layout()，通过 ReusableComposeNode(factory = LayoutNode.Constructor) 创建真实 LayoutNode 并挂上 measurePolicy 与 Modifier；嵌套调用递归长出下一页的 UI 树。',
   c09: '心智模型：屏幕上的每个方块都是 LayoutNode，按父子关系组成 UI 树。',
   c11: '再点一次，看 UI 树的变化：分支被替换，卡片节点被复用、只改了内容。引出问题：Compose 怎么决定留哪些、换哪些。',
   p01: '整个 Compose 界面只有一个 View（AndroidComposeView）；命中测试后按 PointerEventPass 三轮派发：Initial（父→子拦截）→ Main（子→父主力处理）→ Final（父→子收尾）。',

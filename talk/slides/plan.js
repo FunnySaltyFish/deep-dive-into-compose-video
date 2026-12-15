@@ -17,8 +17,8 @@ window.TALK = {
 
   sections: [
     { name: '开场', min: 1.8, hud: false, items: ['o_cover', 'o_live', 'o_map'] },
-    { num: '01', name: '旅程 · 从点击到重组', rail: '点击→重组', min: 7.0, items: [
-      ['c06', 'c08'], ['c09', 'c10'], ['c11', 'c13'],
+    { num: '01', name: '旅程 · 从点击到重组', rail: '点击→重组', min: 7.3, items: [
+      ['c06', 'c08'], 'o_layout', ['c09', 'c10'], ['c11', 'c13'],
       ['p01', 'p02'], 'p07',
       ['s01', 's02'], 's03', 's04', 's06', 's07', ['s08', 's09'], ['s10', 's11'],
       ['d01', 'd03'], ['d04', 'd06'], ['d07', 'd08'], 'd09',
@@ -46,6 +46,7 @@ window.TALK = {
     { id: 'o_cover', dur: 3, text: '大家好，我是 FunnySaltyFish。今天只聊一件很小的事：在 Compose 里点一下按钮，数字加一。就这么一下，背后其实跑过了好几百行源码。今天所有的源码和实测，都基于 Kotlin 2.4.21 和 Compose 1.13.0。' },
     { id: 'o_live', dur: 5, text: '先看个真家伙。这个手机里跑的不是录屏，也不是 GIF，是真的 Compose，用 Compose for Web 编译成 WebAssembly 嵌进了幻灯片。我点一下加一：卡片换成了蓝色边框，变淡、缩小，下面的一行字变成了两行。' },
     { id: 'o_map', dur: 6, text: '路线是这样的：主线沿着这一次点击，从触摸事件一路走到屏幕刷新。路上有三个地方，我们会停下来往深处挖。第一，重组时子组件凭什么能跳过，这是今天的重头戏；第二，自己写 Modifier，为什么该用 Modifier.Node；第三，状态读在哪里，哪里就会重来。每挖完一处，都会落回一个很实际的问题：那我明天写代码，该怎么写？' },
+    { id: 'o_layout', dur: 5.5, text: '看树之前，先补上很关键的一环：我们写的是一个个普通的 Kotlin 函数，Column、Box、BasicText，它们是怎么变成界面上的节点的？答案在最底层：不管上面包了多少层，每一个 UI 组件最终都会调到同一个函数，叫 Layout。Layout 里面通过 ReusableComposeNode，用 LayoutNode 的构造器创建一个真正的 LayoutNode，再把 measurePolicy 和 Modifier 挂上去。函数层层嵌套，就顺着 content 递归种出父子节点——于是长出了下一页我们看到的 UI 树。像 ReusableContent 和 if 这样不调 Layout 的，就不会产生节点。' },
 
     // ================= 深挖一：跳过判定 =================
     { id: 'kA', chapter: '1', name: '跳过判定：子组件凭什么不执行', hold: 2.4, talk: true },
