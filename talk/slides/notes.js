@@ -56,8 +56,7 @@ window.TALK_NOTES = {
   b_rev: 'LinkBuffer 一页带过：反转列表时 GapBuffer 整棵子树复制，LinkBuffer 只改链接；真机 112 → 7.8 ms。1.13.0 默认关闭、实验性；能马上做的是列表给 key。',
   b_qr: '延伸阅读：弹出 LinkBuffer 源码解析文章二维码（掘金），感兴趣可扫码阅读。',
   m11: 'IncrementControl 参数没变，门口判定跳过 → skipToGroupEnd：读游标直接跳到这个 group 的结尾，整棵子树不执行，旧表里的数据和节点原样保留。呼应跳过判定那页代码里的 else 分支。',
-  a01: '重组时 Composer 不直接改 UI 树，而是把修改记进 ChangeList。',
-  a04: '重组结束后，Applier 统一执行 ChangeList，真正修改 LayoutNode 树。',
+  a01: '同屏对照：重组中 Composer 不直接改 UI 树（✗），而是把修改记进右侧 ChangeList；重组结束后由 Applier 按清单统一动手改 LayoutNode 树（✓）。',
 
   // 04 旅程 · Modifier
   o01: '卡片外观变了：Modifier 每次重新创建，但只是轻量的描述。',
@@ -203,8 +202,6 @@ window.TALK_SCRIPT = {
   ],
   a01: [
     '有意思的是，重组过程中 Composer 并不直接改 UI 树，而是先把要做的修改记进一份清单，叫 ChangeList：复用卡片、更新属性、删掉偶数分支、插入奇数分支。',
-  ],
-  a04: [
     '重组结束后，再由 Applier 统一执行这份清单，真正去改 LayoutNode 树。先列清单再动手，跟装修房子一个道理。',
   ],
 

@@ -5,18 +5,24 @@ H.scene('ch08', (L, { t0, t1, body }) => {
   const ov = overlay(L);
 
   // ---- a01/a02: composer doesn't touch the tree; it writes a list ----
-  const cmp = blk(L, 'Composer<small>重组中</small>', 140, 200, C.a2, { cls: 'm', fs: 30 });
+  const talkMode = !!window.TALK;
+  const cmp = blk(L, 'Composer<small>重组中</small>', talkMode ? 120 : 140, talkMode ? 195 : 200, C.a2, { cls: 'm', fs: 30 });
   show(body, cmp, { dx: -20, dy: 0 });
-  const treeHint = blk(L, 'LayoutNode 树', 140, 420, C.col, { fs: 28 });
+  const treeHint = blk(L, 'LayoutNode 树', talkMode ? 120 : 140, talkMode ? 445 : 420, C.col, { fs: 28 });
   show(body + 0.2, treeHint);
   const noTouch = path(ov, `M${cmp.cx},${cmp.by + cmp.bh + 8} L${cmp.cx},${treeHint.by - 12}`, C.gone, { dash: '8 8', w: 3 });
   drawIn(kw('a01', '并没有'), noTouch);
   const xx = div(L, 'qmark', cmp.cx + 30, (cmp.by + cmp.bh + treeHint.by) / 2, '✗'); xx.style.fontSize = '44px'; xx.style.color = C.gone;
   pop(kw('a01', '直接去改'), xx, { sfx: 'remove' });
-  const listP = div(L, 'panel', 560, 160, '<div class="ph">ChangeList · 示意（不是实测 operation 序列）</div>', 640, 620);
+  const listX = talkMode ? 1140 : 560, listY = talkMode ? 170 : 160, listW = talkMode ? 660 : 640;
+  const listP = div(L, 'panel', listX, listY, '<div class="ph">ChangeList · 示意（不是实测 operation 序列）</div>', listW, 620);
   show(kw('a02', 'ChangeList'), listP, { op: 1, sfx: 'whoosh', g: 0.4 });
-  const wr = path(ov, `M${cmp.bx + cmp.bw + 8},${cmp.cy} L${552},${cmp.cy}`, C.a2, { arrow: true });
+  const wr = path(ov, `M${cmp.bx + cmp.bw + 8},${cmp.cy} L${listX - 8},${cmp.cy}`, C.a2, { arrow: true, w: talkMode ? 3.5 : 3 });
   drawIn(kw('a02', '记进'), wr, 0.3);
+  if (talkMode) {
+    const wrLbl = tag(L, '① 重组中：先记进清单', C.a2, 620, cmp.cy - 46, { fs: 20 });
+    show(kw('a02', '记进') + 0.15, wrLbl, { dy: 6 });
+  }
 
   // ---- a03: list items ----
   const OPS = [
@@ -28,7 +34,7 @@ H.scene('ch08', (L, { t0, t1, body }) => {
     ['＋', 'insert O / O1 / O2', C.nw, 'ins'],
   ];
   const ops = OPS.map(([i, t, c], k) => {
-    const e = div(L, 'op', 590, 220 + k * 88, `<i>${i}</i><span>${t}</span>`);
+    const e = div(L, 'op', listX + 30, listY + 60 + k * 88, `<i>${i}</i><span>${t}</span>`);
     e.style.setProperty('--c', c);
     return e;
   });
@@ -41,14 +47,30 @@ H.scene('ch08', (L, { t0, t1, body }) => {
 
   // ---- a04/a05: Applier ----
   const t4 = vs('a04');
-  hide(t4, [noTouch, xx, treeHint, wr]);
-  tl.to(cmp, { opacity: 0.3, duration: 0.3 }, t4);
-  const comp = blk(L, 'Composition<small>applyChanges()</small>', 140, 380, C.a2, { cls: 'm', fs: 26 });
+  if (!talkMode) {
+    hide(t4, [noTouch, xx, treeHint, wr]);
+    tl.to(cmp, { opacity: 0.3, duration: 0.3 }, t4);
+  }
+  const comp = blk(L, 'Composition<small>applyChanges()</small>', talkMode ? 120 : 140, talkMode ? 695 : 380, C.a2, { cls: 'm', fs: 26 });
   show(kw('a04', 'Composition'), comp, { sfx: 'tick' });
-  const app = blk(L, 'Applier', 140, 560, C.keep, { cls: 'm solid', fs: 32 });
+  const app = blk(L, 'Applier', talkMode ? 540 : 140, talkMode ? 700 : 560, C.keep, { cls: 'm solid', fs: 32 });
   pop(kw('a04', 'Applier'), app, { s: 0.8 });
-  const ex = path(ov, `M${comp.cx},${comp.by + comp.bh + 6} L${comp.cx},${app.by - 10}`, C.dim, { arrow: true });
+  const ex = path(ov, talkMode
+    ? `M${comp.bx + comp.bw + 8},${comp.cy} L${app.bx - 12},${app.cy}`
+    : `M${comp.cx},${comp.by + comp.bh + 6} L${comp.cx},${app.by - 10}`, C.dim, { arrow: true });
   drawIn(kw('a04', '执行'), ex, 0.3);
+  if (talkMode) {
+    const fromList = path(ov, `M${listX - 8},${app.cy} L${app.bx + app.bw + 12},${app.cy}`, C.keep, { arrow: true, w: 3.5 });
+    const fromLbl = tag(L, '② 结束后：按清单执行', C.keep, 825, app.cy - 46, { fs: 20 });
+    const doTouch = path(ov, `M${app.cx},${app.by - 8} C${app.cx},${treeHint.cy} ${treeHint.bx + treeHint.bw + 90},${treeHint.cy} ${treeHint.bx + treeHint.bw + 12},${treeHint.cy}`, C.keep, { arrow: true, w: 4 });
+    const okMark = tag(L, '✓ 真正动手改树', C.keep, treeHint.bx + treeHint.bw + 54, treeHint.cy - 54, { fs: 22 });
+    const tDo = kw('a04', '执行');
+    drawIn(tDo, fromList, 0.35);
+    show(tDo + 0.1, fromLbl, { dy: 6 });
+    drawIn(tDo + 0.3, doTouch, 0.45);
+    travel(tDo + 0.3, doTouch, 0.55, C.keep, { sfx: 'ding', g: 0.35 });
+    pop(tDo + 0.45, okMark, { s: 0.8 });
+  }
   const t5 = vs('a05');
   const adapt = tag(L, 'runtime ⇄ 具体 UI 的适配器', C.ink2, 140, 660, { fs: 20 });
   show(kw('a05', '适配器'), adapt);

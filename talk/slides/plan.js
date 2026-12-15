@@ -27,8 +27,8 @@ window.TALK = {
     { num: '02', name: '跳过判定与稳定性', rail: '跳过判定', star: true, min: 9.8, items: [
       'a_q', 'a_what', 'a_strong', 'a_gen', 'a_unknown', 'a_quiz', 'a_ans', 'a_live', 'a_why',
       'c_case', 'c_diag', 'c_fix', 'c_res'] },
-    { num: '03', name: '旅程 · SlotTable 与应用', rail: 'SlotTable', min: 2.2, items: [
-      ['t01', 't03'], 't09', 'b_rev', 'b_qr', ['a01', 'a03'], 'a04'] },
+    { num: '03', name: '旅程 · SlotTable 与应用', rail: 'SlotTable', min: 2.0, items: [
+      ['t01', 't03'], 't09', 'b_rev', 'b_qr', ['a01', 'a04']] },
     { num: '04', name: '旅程 · Modifier', rail: 'Modifier', min: 3.0, items: [
       ['o01', 'o03'], 'o04', 'n_two', 'n_mat', ['o05', 'o06'], ['o07', 'o10']] },
     { num: '05', name: '自己写 Modifier：composed 还是 Modifier.Node', rail: '写 Modifier', star: true, min: 3.3, items: [
