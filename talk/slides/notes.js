@@ -26,7 +26,7 @@ window.TALK_NOTES = {
   d01: 'GlobalSnapshotManager 观察所有写入，发信号让主线程统一处理；一次点击改多个状态，也只通知一次。',
   d04: 'Recomposer 拿到 changed = { count }，查表找到 Counter，标记失效。到这里仍然只是记账，屏幕没变。',
   d07: 'Recomposer 向 Choreographer 预约下一帧；没有失效的作用域就什么都不做。',
-  d09: '下一帧到来，Recomposer 在可变快照里重新执行失效的作用域，这就是重组。',
+  d09: '下一帧到来，withFrameNanos 唤醒 Recomposer：取出失效列表 [Counter RC] → 在 MutableSnapshot 中重跑 Counter() 对照 SlotTable → 提交快照并交出 ChangeList，这一整步就是重组。',
   r01: '问题：Counter 重新执行时，remember 凭什么能拿回同一个 count？',
   r02: '编译器改写每个 Composable：加 Composer 参数，包进 startRestartGroup / endRestartGroup，remember 变成 composer.cache 读写缓存；底部引出缓存从 SlotTable 读取，顺畅过渡到下一页游标对照。',
   r08: '承接上一页：右边就是首次组合填好的 SlotTable；第二次执行时 Composer 拿 SlotReader 游标沿旧表逐格对照，命中 remember 直接取回 count。',
@@ -162,7 +162,7 @@ window.TALK_SCRIPT = {
     '记完账，Recomposer 向 Choreographer 预约下一帧。它不会每 16 毫秒把所有组件扫一遍：没有失效的作用域，它就什么都不做。',
   ],
   d09: [
-    '下一帧到了，Recomposer 开一个可变快照，在里面重新执行失效的作用域。这，才是我们常说的重组。',
+    '下一帧到了，withFrameNanos 回调唤醒 Recomposer。它只干三件事：取出刚才标红的失效列表，开一个可变快照重新执行 Counter 对照 SlotTable，最后提交快照、产出修改清单。这一整步，就是我们常说的重组。',
   ],
   r01: [
     '问题来了：Counter 重新执行一遍，remember 凭什么能拿回同一个 count，而不是又新建一个？',

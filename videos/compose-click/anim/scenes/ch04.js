@@ -124,14 +124,81 @@ H.scene('ch04', (L, { t0, t1, body }) => {
   tl.set(ph, { opacity: 0 }, t1);
   sfx(t9 + 0.6, 'tick', 0.6);
   hide(t9 + 0.4, [...scans, ...xx, idle]);
-  const snap = div(L, 'snapbox', fx0 + step * 2 + 30, fy + 90, '<div class="ph">可变快照 · MutableSnapshot</div>', 880, 230);
-  show(kw('d09', '可变快照'), snap, { op: 1, sfx: 'whoosh', g: 0.5 });
-  const rcIn = blk(L, 'Counter 的作用域 RC<small>重新执行</small>', fx0 + step * 2 + 72, fy + 160, C.a2, { cls: 'm solid', fs: 26 });
-  const tRe = kw('d09', '重新执行');
-  tl.to(ctr, { opacity: 0, duration: 0.3 }, tRe - 0.2);
-  pop(tRe, rcIn, { s: 0.8 });
-  const word = blk(L, '重组 · Recomposition', fx0 + step * 2 + 490, fy + 166, C.keep, { cls: 'solid', fs: 30 });
-  pop(kw('d09', '这，就是重组'), word, { sfx: 'ding', g: 0.6 });
+  if (window.TALK) {
+    const f2x = fx0 + step * 2;
+    const tGo = t9 + 0.55;
+    tl.to(ctr, { opacity: 0.28, duration: 0.35 }, tGo);
+    const flowBox = div(L, '', 160, 622,
+      `<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px">` +
+        `<span style="font:700 20px var(--mono);color:var(--a2)">withFrameNanos { … } · 帧 2 回调执行</span>` +
+        `<span style="font:700 17px var(--sans);color:var(--keep);background:rgba(13,148,136,.09);padding:5px 14px;border-radius:9px;border:1px solid rgba(13,148,136,.35)">这一整步 = 重组（Recomposition）</span>` +
+      `</div>`,
+      1600, 290);
+    Object.assign(flowBox.style, {
+      position: 'absolute',
+      opacity: '0',
+      padding: '20px 28px',
+      borderRadius: '20px',
+      background: 'rgba(255,255,255,.88)',
+      border: '2px dashed rgba(124,58,237,.42)',
+      boxShadow: 'var(--shadow)',
+      boxSizing: 'border-box',
+    });
+    const d9Ov = overlay(L);
+    const drop = path(d9Ov, `M${f2x},${fy + 22} L${f2x},614`, C.keep, { arrow: true, w: 4 });
+    const dropLbl = tag(L, '帧 2 到来 · 唤醒 Recomposer', C.keep, f2x + 18, fy + 40, { fs: 19 });
+    drawIn(tGo, drop, 0.35);
+    show(tGo + 0.1, dropLbl, { dx: -8, dy: 0 });
+    show(tGo + 0.25, flowBox, { dy: 12, sfx: 'whoosh', g: 0.4 });
+
+    const steps9 = [
+      {
+        x: 196, w: 430, col: C.gone, bg: 'var(--paper)', solid: false, delay: 0.55,
+        k: '① 取出失效列表', title: 'invalidations = [RC]',
+        sub: '只取出上一帧标红的 <b>Counter</b><br>无关组件完全不碰',
+      },
+      {
+        x: 700, w: 510, col: C.a2, bg: 'rgba(124,58,237,.05)', solid: false, delay: 1.35,
+        k: '② 开 MutableSnapshot 重跑', title: '重新执行 Counter()',
+        sub: '在可变快照里读到新值 <code>count = 1</code><br>对照 <code>SlotTable</code> 找出差异',
+      },
+      {
+        x: 1284, w: 440, col: C.keep, bg: 'rgba(13,148,136,.07)', solid: false, delay: 2.15,
+        k: '③ 提交快照 · 产出清单', title: 'ChangeList → Applier',
+        sub: '<code>snapshot.apply()</code> 提交本轮快照<br>把修改清单交出去改 UI 树',
+      },
+    ];
+    steps9.forEach((st, i) => {
+      const card = div(L, '', st.x, 694,
+        `<div style="font:700 15px var(--sans);color:${st.col};letter-spacing:.04em;margin-bottom:8px">${st.k}</div>` +
+        `<div style="font:700 24px var(--mono);color:var(--ink);margin-bottom:8px">${st.title}</div>` +
+        `<div style="font:500 18px/1.55 var(--sans);color:var(--ink2)">${st.sub}</div>`,
+        st.w, 186);
+      Object.assign(card.style, {
+        position: 'absolute',
+        opacity: '0',
+        padding: '18px 22px',
+        borderRadius: '15px',
+        background: st.bg,
+        boxShadow: `inset 0 0 0 2px ${st.col}`,
+        boxSizing: 'border-box',
+      });
+      show(tGo + st.delay, card, { dx: 12, dy: 0, sfx: i === 2 ? 'ding' : 'tick', g: 0.4 });
+    });
+    [[634, 692, 1.15, C.a2], [1218, 1276, 1.95, C.keep]].forEach(([x1, x2, delay, col]) => {
+      const a = path(d9Ov, `M${x1},787 L${x2},787`, col, { arrow: true, w: 3.5 });
+      drawIn(tGo + delay, a, 0.3);
+    });
+  } else {
+    const snap = div(L, 'snapbox', fx0 + step * 2 + 30, fy + 90, '<div class="ph">可变快照 · MutableSnapshot</div>', 880, 230);
+    show(kw('d09', '可变快照'), snap, { op: 1, sfx: 'whoosh', g: 0.5 });
+    const rcIn = blk(L, 'Counter 的作用域 RC<small>重新执行</small>', fx0 + step * 2 + 72, fy + 160, C.a2, { cls: 'm solid', fs: 26 });
+    const tRe = kw('d09', '重新执行');
+    tl.to(ctr, { opacity: 0, duration: 0.3 }, tRe - 0.2);
+    pop(tRe, rcIn, { s: 0.8 });
+    const word = blk(L, '重组 · Recomposition', fx0 + step * 2 + 490, fy + 166, C.keep, { cls: 'solid', fs: 30 });
+    pop(kw('d09', '这，就是重组'), word, { sfx: 'ding', g: 0.6 });
+  }
 
   hide(t1 - 0.5, [...L.children]);
 });
