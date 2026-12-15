@@ -14,11 +14,33 @@ H.scene('k0', (L) => {
     '<b>FunnySaltyFish</b>' +
     '<span>Kotlin 2.4.21 · Compose 1.13.0</span>' +
     '<small style="font:500 23px var(--sans);color:var(--ink2);margin-top:10px;letter-spacing:.04em">古法编程时代下的 Compose 精妙设计</small>');
+  const coverQr = div(L, '', 665, 774,
+    `<img src="media/slides-qr.svg" alt="在线 PPT 二维码" width="112" height="112" style="flex:none;border-radius:10px;background:#fff;padding:4px;box-shadow:inset 0 0 0 1px var(--line)">` +
+    `<div style="min-width:0">` +
+      `<b style="display:block;font:700 21px var(--sans);color:var(--ink)">扫码同步看 PPT</b>` +
+      `<code style="display:block;font:600 17px var(--mono);color:var(--keep);margin-top:6px;white-space:nowrap">funnysaltyfish.fun/kotlin2026</code>` +
+      `<span style="display:block;font:500 15px var(--sans);color:var(--ink3);margin-top:6px">支持手机跟随 · 按 N 看讲稿备注</span>` +
+    `</div>`,
+    505);
+  Object.assign(coverQr.style, {
+    position: 'absolute',
+    opacity: '0',
+    display: 'flex',
+    alignItems: 'center',
+    gap: '20px',
+    padding: '14px 22px 14px 16px',
+    borderRadius: '18px',
+    background: 'rgba(255,255,255,.88)',
+    border: '1px solid var(--line)',
+    boxShadow: 'var(--shadow)',
+    boxSizing: 'border-box',
+  });
   show(t0, kick, { dy: 10 });
   show(t0 + 0.1, title, { dy: 30, d: 0.8, ease: 'expo.out' });
   show(t0 + 0.3, sub, { dy: 20 });
   show(t0 + 0.5, tags, { dy: 12 });
   show(t0 + 0.6, who, { dy: 12 });
+  show(t0 + 0.72, coverQr, { dy: 12 });
 
   // the phone frame: static Counter mockup on cover (instant, zero blank flash),
   // seamlessly replaced by the real Compose for Web Counter on o_live (preloaded in background)
@@ -32,7 +54,7 @@ H.scene('k0', (L) => {
 
   // ---------- live ----------
   const t1 = vs('o_live');
-  hide(t1, [kick, sub, tags, who]);
+  hide(t1, [kick, sub, tags, who, coverQr]);
   tl.to(title, { opacity: 0, x: -40, duration: 0.4 }, t1);
   tl.to(phone, { left: 710, duration: 1, ease: 'power3.inOut' }, t1 + 0.1);
   tl.to(E.box, { opacity: 1, pointerEvents: 'auto', duration: 0.25 }, t1 + 0.8);
