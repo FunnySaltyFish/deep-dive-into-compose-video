@@ -229,14 +229,46 @@ data class UnstableStyle(
     ['⑦', 'Log({ history.add(…) })', 4, 1, '捕获 MutableList 也 remember'],
     ['⑧', 'Badge(style) // style.tint = n', 4, 1, '同一实例 → 跳过 → <b class="hot">显示旧值！</b>'],
   ];
-  const mt = keep(div(L, 'mtx-wrap', 150, 270, `<table class="mtx"><tr><th>#</th><th>调用</th><th>关闭</th><th>默认</th><th>默认模式下，为什么</th></tr>${M.map(([n, c, a, b, w]) =>
+  const mt = keep(div(L, 'mtx-wrap', 150, 250, `<table class="mtx"><tr><th>#</th><th>调用</th><th>关闭</th><th>默认</th><th>默认模式下，为什么</th></tr>${M.map(([n, c, a, b, w]) =>
     `<tr><td class="c">${n}</td><td class="m">${c}</td><td class="c ${a > 1 ? 'hot' : 'ok'}">${a}</td><td class="c ${b > 1 ? 'hot' : 'ok'}">${b}</td><td>${w}</td></tr>`).join('')}</table>`));
   show(t + 0.3, mt, { dy: 14 });
   const trs = [...mt.querySelectorAll('tr')].slice(1);
   tl.fromTo(trs.map((r) => r.children[4]), { opacity: 0 }, { opacity: 1, duration: 0.3, stagger: 0.45, ...IR }, t + 1.0);
   tl.fromTo(trs[7], { backgroundColor: 'rgba(225,29,72,0)' }, { backgroundColor: 'rgba(225,29,72,.08)', duration: 0.4, ...IR }, t + 5.6);
-  const foot = keep(div(L, 'note', 150, 980, '1 = 仅首次组合 · 4 = 首次 + 3 次点击都重新执行（真机 release + R8 实测结果一致）'));
-  foot.style.fontSize = '20px';
+  const stale = keep(div(L, '', 150, 816,
+    `<div style="display:flex;align-items:center;justify-content:space-between;gap:28px">` +
+      `<div style="flex:1;min-width:0">` +
+        `<b style="display:block;font-size:24px;color:var(--gone)">⑧ 原地修改：跳过了，但界面是错的</b>` +
+        `<span style="display:block;font-size:19px;color:var(--ink2);margin-top:6px;line-height:1.45">` +
+          `<code>===</code> 只认实例 —— 原地改对象里的 <code>var</code>，实例没变 → 跳过 → <b>界面卡在旧值</b>（从“慢”变成“错”）` +
+        `</span>` +
+      `</div>` +
+      `<div style="display:flex;align-items:center;gap:16px;flex:none">` +
+        `<div style="padding:10px 22px;border-radius:12px;background:rgba(28,37,54,.04);border:1px solid var(--line);text-align:center;min-width:142px">` +
+          `<small style="display:block;font-size:14px;color:var(--ink3)">实际 count</small>` +
+          `<b style="font:800 34px/1.15 var(--mono);color:var(--ink)">3</b>` +
+        `</div>` +
+        `<span style="font:800 26px var(--mono);color:var(--ink3)">≠</span>` +
+        `<div style="padding:10px 22px;border-radius:12px;background:rgba(225,29,72,.07);border:1.5px solid rgba(225,29,72,.42);text-align:center;min-width:168px">` +
+          `<small style="display:block;font-size:14px;color:var(--gone)">界面上的 tint</small>` +
+          `<b style="font:800 34px/1.15 var(--mono);color:var(--gone)">0</b>` +
+        `</div>` +
+      `</div>` +
+    `</div>`,
+    1720));
+  Object.assign(stale.style, {
+    position: 'absolute',
+    opacity: '0',
+    padding: '16px 26px',
+    borderRadius: '18px',
+    background: 'var(--paper)',
+    boxShadow: 'var(--shadow), inset 0 0 0 2px rgba(225,29,72,.42)',
+    fontFamily: 'var(--sans)',
+    boxSizing: 'border-box',
+  });
+  show(t + 5.8, stale, { dy: 12 });
+  const foot = keep(div(L, 'note', 150, 982, '1 = 仅首次组合 · 4 = 首次 + 3 次点击都重新执行（真机 release + R8 实测结果一致）'));
+  foot.style.fontSize = '19px';
   show(t + 1.0, foot, { dy: 6 });
 
   // the quiz's definitions and what strong skipping does to lambdas, beside the table
@@ -249,14 +281,14 @@ data class UnstableStyle(
 val kept = remember { UnstableStyle(…) }
 val style = remember { UnstableStyle(…) }
 style.tint = n.toLong()   // 原地改
-val history = remember { mutableListOf<Int>() }`, { x: 1330, y: 290, w: 540, fs: 17, title: '小测验里的定义 · ③⑦⑧', ln: false });
+val history = remember { mutableListOf<Int>() }`, { x: 1330, y: 255, w: 540, fs: 17, title: '小测验里的定义 · ③⑦⑧', ln: false });
   const lam = codeBox(L, `
 // Strong Skipping：编译器把 lambda 包进 remember，
 // 捕获的值当 key —— 它们没变，就还是同一个实例
 Button(onClick = remember(count) {
     { count.intValue++ } })                 // ⑥
 Log(onClick = remember(history, count) {
-    { history.add(count.intValue) } })      // ⑦`, { x: 1330, y: 615, w: 540, fs: 15, title: '⑥ ⑦ · 编译器改写后（示意）', ln: false });
+    { history.add(count.intValue) } })      // ⑦`, { x: 1330, y: 575, w: 540, fs: 15, title: '⑥ ⑦ · 编译器改写后（示意）', ln: false });
   keep(defs.el, lam.el);
   show(t + 0.6, defs.el, { dx: 20, dy: 0 });
   show(t + 3.4, lam.el, { dx: 20, dy: 0 });
