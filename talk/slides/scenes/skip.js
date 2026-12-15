@@ -326,11 +326,42 @@ Tags(all.filter { it.isNotEmpty() })
   keep(raw.box);
   show(t + 0.3, raw.box, { dy: 20 });
   raw.play(t + 0.4);
-  const facts = [['数据层每 600 ms 推一次新列表', '仓库 / 数据库 / 网络：每次都是新对象'], ['每次只有 1 条的已读状态变了', ''], ['可屏幕上 9 行全部重组', '红色闪烁 = 函数体被执行 · ×N = 执行次数']];
-  const fx = keep(facts.map(([a, b], i) => div(L, 'fact', 160, 330 + i * 150, `<span>${i + 1}</span><div><b>${a}</b><small>${b}</small></div>`)));
-  fx.forEach((f, i) => show(t + 0.8 + i * 1.2, f, { dx: -18, dy: 0 }));
-  const q = keep(div(L, 'bigq', 160, 800, '只有一条变了，<b>凭什么全部重来？</b>'));
-  show(t + 4.6, q, { dy: 10 });
+  const caseCode = codeBox(L, `
+// :model 模块 · 全是 val 的普通 data class
+data class Message(
+    val id: Long, val author: String, val text: String, val read: Boolean
+)
+
+// 数据层每 600 ms 刷新：每次 new 新 List<Message>，只有 1 条的 read 变化
+fun load(version: Int): List<Message> = List(60) { i ->
+    Message(id = i.toLong(), …, read = i < version)
+}
+
+LazyColumn { items(messages, key = { it.id }) { MessageRow(it) } }`, { x: 120, y: 246, w: 1100, fs: 19, title: 'Message.kt & 列表调用 · 真实 Demo 简化', ln: false });
+  keep(caseCode.el);
+  show(t + 0.5, caseCode.el, { dy: 14 });
+  const hMsg = keep(caseCode.hl(2, 4, C.a1));
+  const hLoad = keep(caseCode.hl(7, 9, C.upd));
+  tl.set([hMsg, hLoad], { opacity: 0 }, t);
+  fade(t + 1.0, hMsg, 0.85, 0.3);
+  fade(t + 1.8, hLoad, 0.9, 0.3);
+
+  const facts = [
+    ['1', '每 600 ms 推一次新列表', '<code>load()</code> 每次都 <code>new</code> 新 <code>Message</code>（模拟仓库 / DB / 网络反序列化）', C.a1],
+    ['2', '每次只有 1 条的 <code>read</code> 变了', '其余 59 条内容完全一致', C.upd],
+    ['3', '可右屏 9 行全部闪红重组', '红色闪烁 = <code>MessageRow</code> 被重新执行 · <code>×N</code> = 执行次数', C.gone],
+  ];
+  const fx = keep(facts.map(([n, a, b, c], i) => {
+    const row = div(L, '', 120, 652 + i * 64,
+      `<span style="flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:800 20px var(--mono);color:#fff;background:${c}">${n}</span>` +
+      `<div style="font:500 22px/1.35 var(--sans);color:var(--ink2)"><b style="color:var(--ink)">${a}</b>　<span style="font-size:19px">${b}</span></div>`,
+      1100);
+    Object.assign(row.style, { position: 'absolute', opacity: '0', display: 'flex', alignItems: 'center', gap: '16px' });
+    return row;
+  }));
+  fx.forEach((f, i) => show(t + 1.4 + i * 1.0, f, { dx: -16, dy: 0 }));
+  const q = keep(div(L, 'bigq', 120, 864, '只有一条变了，<b>凭什么全部重来？</b>'));
+  show(t + 4.5, q, { dy: 10 });
 
   // ================= c_diag =================
   t = vs('c_diag') - 0.2;
