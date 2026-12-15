@@ -31,20 +31,24 @@ H.scene('kA', (L) => {
   t = vs('a_what') - 0.2;
   clear(t);
   head('a_what', '先说概念 · Stability', '门口要比参数，前提是 Compose <em>能信任这个参数</em>');
+  const intro = keep(div(L, 'note', 120, 224,
+    '为此，Compose 引入了 <b>Stability</b> 的概念。参数可以被标记为 <b style="color:var(--keep)">Stable</b>、<b style="color:var(--gone)">Unstable</b> 或 <b style="color:var(--upd)">Unknown</b>。'));
+  intro.style.fontSize = '25px';
+  show(t + 0.25, intro, { dy: 10 });
   const def = card(`<h3>一个类型是 Stable，要同时满足三条</h3><ul>
     <li><b>equals 结果不会随时间变</b>：内容不会被偷偷改掉</li>
     <li><b>公开属性一变，Compose 能收到通知</b>：比如 MutableState</li>
-    <li><b>公开属性的类型也都稳定</b></li></ul>`, 160, 270, 1600, C.keep);
-  show(t + 0.4, def, { dy: 14 });
+    <li><b>公开属性的类型也都稳定</b></li></ul>`, 160, 292, 1600, C.keep);
+  show(t + 0.55, def, { dy: 14 });
   const kinds = [
     ['Stable · 稳定', C.keep, 'Int · String · enum<br>data class(<b>val</b> a: String)<br>MutableState&lt;T&gt;<br>标了 @Stable / @Immutable'],
     ['Unstable · 不稳定', C.gone, 'data class(<b class="hot">var</b> tint: Long)<br>Java 类<br><b class="hot">别的模块、没开 Compose 编译器的类</b>'],
     ['Unknown · 说不准', C.upd, 'List&lt;T&gt; · Map&lt;K, V&gt;<br>你自己的 interface<br><span style="color:var(--ink3)">编译期不知道实际实现</span>'],
-  ].map(([h, c, body], i) => card(`<h3>${h}</h3><p class="mono-list">${body}</p>`, 160 + i * 545, 540, 510, c));
+  ].map(([h, c, body], i) => card(`<h3>${h}</h3><p class="mono-list">${body}</p>`, 160 + i * 545, 562, 510, c));
   show(t + 3.2, kinds, { st: 1.1, dy: 14 });
-  const so = keep(div(L, 'note', 160, 860, '<b style="color:var(--keep)">稳定</b> → 放心用 <b>equals</b> 比，相等就整个跳过　·　<b style="color:var(--gone)">不稳定</b> → 怎么比，取决于 <b>Strong Skipping</b>'));
+  const so = keep(div(L, 'note', 160, 882, '<b style="color:var(--keep)">稳定</b> → 放心用 <b>equals</b> 比，相等就整个跳过　·　<b style="color:var(--gone)">不稳定</b> → 怎么比，取决于 <b>Strong Skipping</b>'));
   show(t + 7.6, so, { dy: 10 });
-  const wf = keep(div(L, 'warnflag', 1010, 516, '⚠ 实战最常见'));
+  const wf = keep(div(L, 'warnflag', 1010, 538, '⚠ 实战最常见'));
   pop(t + 6.4, wf, { s: 0.6 });
   tl.to(kinds[1], { boxShadow: `0 0 0 3px ${C.gone}, var(--shadow)`, duration: 0.3 }, t + 6.4);
 
