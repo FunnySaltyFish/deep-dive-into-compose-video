@@ -10,7 +10,10 @@ H.scene('k0', (L) => {
   const title = div(L, 'covert', 146, 300, '探微 Compose');
   const sub = div(L, 'coversub', 150, 470, '从点下按钮到页面加一，<br>背后发生了什么');
   const tags = div(L, 'covertags', 150, 650, ['跳过判定', '稳定性', 'Modifier.Node', '读取位置', '真机数据'].map((x) => `<span>${x}</span>`).join(''));
-  const who = div(L, 'coverwho', 150, 800, '<b>FunnySaltyFish</b><span>Kotlin 2.4.21 · Compose 1.13.0</span>');
+  const who = div(L, 'coverwho', 150, 788,
+    '<b>FunnySaltyFish</b>' +
+    '<span>Kotlin 2.4.21 · Compose 1.13.0</span>' +
+    '<small style="font:500 23px var(--sans);color:var(--ink2);margin-top:10px;letter-spacing:.04em">古法编程时代下的 Compose 精妙设计</small>');
   show(t0, kick, { dy: 10 });
   show(t0 + 0.1, title, { dy: 30, d: 0.8, ease: 'expo.out' });
   show(t0 + 0.3, sub, { dy: 20 });
