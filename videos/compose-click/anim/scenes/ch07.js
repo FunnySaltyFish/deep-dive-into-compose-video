@@ -38,25 +38,33 @@ Column {
   const curTo = (t, id) => tl.to(cur, { top: T[id].cy, duration: 0.35, ease: 'power2.inOut' }, t);
 
   // ---- m01/m02 ----
-  const rule = blk(L, '同一个位置 + 同一个 key = 同一个东西', 90, 820, C.keep, { fs: 30, cls: 'solid' });
+  // Bottom band follows the two columns of the top band: left column = code (90..1050),
+  // right column = slot table (1110..1820). Everything in the band starts at the same y.
+  const rule = blk(L, '同一个位置 + 同一个 key = 同一个东西', 90, 834, C.keep, { fs: 30, cls: 'solid' });
   show(kw('m02', '同一个位置'), rule, { sfx: 'ding', g: 0.45 });
   pop(kw('m02', '对照旧表'), cur, { sfx: 'tick' });
 
   // talk only: recall the opening question and connect "same position + same key" to list keys
   const talkExtras = [];
   if (window.TALK) {
-    const recall = blk(L, '还记得开头的问题吗？<br>再点一次：卡片节点<b>留下</b>，分支节点<b>换掉</b> —— 凭什么？', 90, 640, C.upd, { fs: 26 });
+    const recall = blk(L, '还记得开头的问题吗？<br>再点一次：卡片节点<b>留下</b>，分支节点<b>换掉</b> —— 凭什么？', 90, 680, C.upd, { fs: 26 });
     show(kw('m01', '最初的问题'), recall, { dy: 12 });
-    const keyTip = div(L, '', 860, 692,
+    const keyTip = div(L, '', 1110, 680,
       `<div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--line)">` +
         `<b style="font:700 22px var(--sans);color:var(--ink)">为什么列表要给稳定的 key？</b>` +
         `<code style="font:600 16px var(--mono);color:var(--keep);background:rgba(13,148,136,.08);padding:4px 12px;border-radius:8px">items(list, key = { it.id })</code>` +
       `</div>` +
       `<div style="margin-top:12px;display:flex;flex-direction:column;gap:10px;font:500 19px/1.5 var(--sans);color:var(--ink2)">` +
-        `<div><b style="color:var(--gone);font-family:var(--mono);margin-right:8px">✗</b><b>不给 key（按下标认人）</b>：头部插入或排序后整排下标错位 → <code>remember</code> 状态串台、节点重做</div>` +
-        `<div><b style="color:var(--keep);font-family:var(--mono);margin-right:8px">✓</b><b>给稳定 key（业务 ID）</b>：认出<b>“同一个东西换了位置”</b> → 保留状态与节点，只挪动位置</div>` +
+        `<div style="display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:baseline">` +
+          `<b style="color:var(--gone);font-family:var(--mono)">✗</b>` +
+          `<span><b>不给 key（按下标认人）</b>：头部插入或排序后整排下标错位 → <code>remember</code> 状态串台、节点重做</span>` +
+        `</div>` +
+        `<div style="display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:baseline">` +
+          `<b style="color:var(--keep);font-family:var(--mono)">✓</b>` +
+          `<span><b>给稳定 key（业务 ID）</b>：认出<b>“同一个东西换了位置”</b> → 保留状态与节点，只挪动位置</span>` +
+        `</div>` +
       `</div>`,
-      960);
+      710);
     Object.assign(keyTip.style, {
       position: 'absolute',
       opacity: '0',

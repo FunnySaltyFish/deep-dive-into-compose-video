@@ -88,4 +88,8 @@ fun Composer.materialize(modifier: Modifier): Modifier {
   const when = keep(div(L, 'note', 100, 900, '<b>子组件被跳过</b> → Layout 不执行 → 不展开、不比较，这一整套都不发生'));
   when.style.fontSize = '24px';
   show(t + 8.2, when, { dy: 8 });
+  // closing line: hand over to the NodeChain comparison on the next page
+  const nextUp = keep(div(L, 'note', 0, 986, '接下来我们来详细看看这个例子'));
+  Object.assign(nextUp.style, { width: '1920px', textAlign: 'center', fontSize: '26px' });
+  show(t + 8.8, nextUp, { dy: 8 });
 });
