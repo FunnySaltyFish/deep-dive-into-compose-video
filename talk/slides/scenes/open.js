@@ -68,6 +68,8 @@ H.scene('k0', (L) => {
   // ---------- map ----------
   // hide o_live cleanly before o_map.start
   tl.set([phone, liveTag, liveNote, ...marks], { opacity: 0 }, vs('o_map') - 0.25);
+  // the phone is gone: stop the (invisible) embed from eating clicks on the roadmap
+  tl.set(E.box, { pointerEvents: 'none' }, vs('o_map') - 0.25);
   const t3 = vs('o_map') - 0.2;
   const mapEls = [];
   mapEls.push(H.heading(L, t3 + 0.1, '今天的路线', '沿着一次点击走完全程，<em>停下来挖三处</em>'));

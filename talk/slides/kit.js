@@ -17,6 +17,9 @@
   H.embed = (parent, o) => {
     const box = div(parent, 'embed', o.x, o.y, '', o.w, o.h);
     if (o.bare) box.classList.add('bare');
+    // The slide content is click-through (see talk.css), so an embed has to opt back in:
+    // without this the iframe would never receive the click.
+    box.style.pointerEvents = o.pointerEvents || 'auto';
     const frame = el('iframe', '', box);
     frame.setAttribute('title', o.label || o.e);
     frame.setAttribute('loading', 'eager');

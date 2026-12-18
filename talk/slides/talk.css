@@ -269,6 +269,11 @@ body.presenter #presenter { display: flex; flex-direction: column; gap: 16px; po
 
 /* overlays must not swallow clicks meant for the live embeds */
 #hud, #fade, #cards, #bg, svg.overlay { pointer-events: none; }
+/* Slide content is click-through: elements that are only faded out (opacity: 0) still take
+   pointer events, so an invisible code panel sitting on top of a live demo would eat the click
+   and the deck would turn the page instead. Only the embeds (inline pointer-events: auto) and
+   the chrome below are interactive. */
+#world { pointer-events: none; }
 
 /* bottom-left hover control (outside the scaled stage, so it keeps its size) */
 #navzone { position: fixed; left: 0; bottom: 0; width: 260px; height: 140px; z-index: 80; }
